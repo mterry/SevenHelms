@@ -1,0 +1,25 @@
+[
+  {
+    "id": "orcspeak",
+    "use": "Ork battle starts",
+    "file": "files/orcspeak.wav",
+    "seconds": 0.3,
+    "sha256": "06c10685a1e531eeb6a1e51f8cde34a050720f454930b6839a721a1d9d09ca61"
+  },
+  {
+    "id": "undeadspeak",
+    "use": "Corpse and Wight Lord battles start",
+    "file": "files/undeadspeak.wav",
+    "seconds": 2.3,
+    "sha256": "d64594a3ea7ba9a2ae85a4f5f8b2d5aa7fe7212de9afb9f35a87482cfb2289ef",
+    "embeddedTag": { "engineer": "Glenn Stafford", "date": "1995-10-26" }
+  },
+  {
+    "id": "zombiespeak",
+    "use": "Only in the sound test menu",
+    "file": "files/zombiespeak.wav",
+    "seconds": 1.6,
+    "sha256": "bf4ab2b1440bd2c5569ead45978e4abe97ade3b8c1449fdff84df587885f5f10",
+    "embeddedTag": { "engineer": "Glenn Stafford", "date": "1995-09-27" }
+  }
+]

@@ -1,0 +1,204 @@
+[
+  {
+    "id": "ready-weapon",
+    "command": "ready weapon",
+    "when": [ "opening" ],
+    "text": "You readied your weapon.",
+    "effect": "Moves the fight from the opening round to the main round.",
+    "source": {
+      "lines": [ 6763, 6773 ]
+    }
+  },
+  {
+    "id": "run",
+    "command": "run",
+    "when": [ "opening", "main" ],
+    "text": "You ran away.",
+    "effect": "Always works, except against the two bosses. Running from the opening round still gives the reward.",
+    "source": {
+      "lines": [ 6774, 6777 ]
+    }
+  },
+  {
+    "id": "spit",
+    "command": "spit",
+    "when": [ "opening", "main" ],
+    "text": "You spit at the {enemy}'s face. The {enemy} is disgusted.  He shakes his head and cries out.",
+    "source": {
+      "lines": [ 6746, 6758 ]
+    }
+  },
+  {
+    "id": "kick",
+    "command": "kick",
+    "when": [ "opening", "main" ],
+    "text": "Aiming your foot, you lash out towards his groin.",
+    "chancePercent": 51,
+    "effect": "Kills the enemy at once.",
+    "success": "You nail the poor guy right in the groin.  He goes down and isn't coming back up.",
+    "failure": "The {enemy} is rather upset that his crown jewels were threatened. He is really PISSED.",
+    "source": {
+      "lines": [ 6778, 6792 ]
+    }
+  },
+  {
+    "id": "punch",
+    "command": "punch",
+    "when": [ "opening", "main" ],
+    "text": "You aim your punch at the {enemy}'s face.",
+    "chancePercent": 51,
+    "effect": "Kills the enemy at once. Needs speed at least equal to the enemy.",
+    "success": "You clock the {enemy} in the jaw.  He goes down with a woof.",
+    "failure": "The {enemy} is really upset that you dared to try to punch him. He is really PISSED.",
+    "source": {
+      "lines": [ 6793, 6808 ]
+    }
+  },
+  {
+    "id": "judge-enemy",
+    "command": "judge enemy",
+    "when": [ "opening", "main" ],
+    "text": "The {enemy}'s hitpoints appear to be {enemy-hitpoints}.",
+    "effect": "Shows the exact hitpoints 35% of the time, 5 too many 29% of the time, and 10 too many 36% of the time.",
+    "source": {
+      "lines": [ 6809, 6824 ]
+    }
+  },
+  {
+    "id": "slash",
+    "command": "slash",
+    "when": [ "main" ],
+    "text": "You slashed the {enemy} in the chest and he doesn't SEEM to LET it affect him.",
+    "damage": "strength + weapon damage + 2",
+    "source": {
+      "lines": [ 7034, 7058 ]
+    }
+  },
+  {
+    "id": "thrust",
+    "command": "thrust",
+    "when": [ "main" ],
+    "text": "You lunged forward and skewered the {enemy} in the chest and splashed blood all over.",
+    "damage": "strength + weapon damage + 5",
+    "source": {
+      "lines": [ 7059, 7083 ]
+    }
+  },
+  {
+    "id": "parry",
+    "command": "parry",
+    "when": [ "main" ],
+    "text": "You attempt to parry the {enemy}'s blow.",
+    "effect": "Works when 1d100 + shield parry bonus is 50 or more; otherwise the player takes 2 damage.",
+    "success": "You were successful in parrying the {enemy}'s blow.",
+    "failure": "You failed to parry the {enemy}'s blow.  You take 2 damage.",
+    "source": {
+      "lines": [ 7136, 7145 ]
+    }
+  },
+  {
+    "id": "dodge",
+    "command": "dodge",
+    "when": [ "main" ],
+    "text": "As the {enemy} attacks, you attempt to dodge his attack.",
+    "effect": "Works when 1d100 - dexterity is 45 or more, so high dexterity makes it worse. Otherwise the player takes 1 damage, although the text says 2.",
+    "success": "You were successfully able to dodge the {enemy}'s attack.",
+    "failure": "You were not successful at dodging the {enemy}'s attack. You take 2 damage.",
+    "source": {
+      "lines": [ 7175, 7185 ]
+    }
+  },
+  {
+    "id": "coup-de-grace",
+    "command": "coup de grace",
+    "when": [ "main" ],
+    "text": "You grasp the victim's head, draw back and lop off the {enemy} head.",
+    "effect": "Kills an enemy that has exactly 3 hitpoints.",
+    "success": "The {enemy} is dead.",
+    "source": {
+      "lines": [ 7096, 7191 ]
+    }
+  },
+  {
+    "id": "use-potion",
+    "command": "use potion",
+    "when": [ "opening", "main" ],
+    "text": "used potion",
+    "effect": "Heals 15.",
+    "failure": "you are out of potions",
+    "source": {
+      "lines": [ 6714, 6745 ]
+    }
+  },
+  {
+    "id": "call-familiar",
+    "command": "call familiar",
+    "when": [ "opening", "main" ],
+    "requires": "familiar-flute",
+    "text": "{familiar} arrives and takes your place",
+    "failure": "You don't have a familiar flute",
+    "fainted": "Your familiar has fainted.",
+    "source": {
+      "lines": [ 6687, 6713 ]
+    }
+  },
+  {
+    "id": "use-magic",
+    "command": "use magic",
+    "when": [ "opening", "main" ],
+    "classOnly": "mage",
+    "failure": "Only mages can use magic!",
+    "source": {
+      "lines": [ 6825, 6846 ]
+    }
+  },
+  {
+    "id": "throw-weapon",
+    "command": "throw weapon",
+    "when": [ "main" ],
+    "classOnly": "rogue",
+    "text": "You throw your weapon at the {enemy}",
+    "damage": "strength + 3 x weapon damage",
+    "success": "The {enemy} falls to the wound.",
+    "failure": "Only rogues can throw weapons.",
+    "retrieved": "You grab your fallen weapon.",
+    "source": {
+      "lines": [ 6878, 6922 ]
+    }
+  },
+  {
+    "id": "steal",
+    "command": "steal",
+    "when": [ "main" ],
+    "classOnly": "thief",
+    "text": "You jump forward and steal {item}",
+    "effect": "Works when 0-99 minus dexterity is 50 or less.",
+    "failure": "Only thieves can steal.",
+    "source": {
+      "lines": [ 13911, 13998 ]
+    }
+  },
+  {
+    "id": "play-music",
+    "command": "play music",
+    "when": [ "main" ],
+    "classOnly": "bard",
+    "text": "You start playing your insturment. You now feel much stronger!",
+    "effect": "Strength +5 when 0-99 minus vitality is 50 or less.",
+    "failure": "Only bards can play music.",
+    "noEffect": "The music has no effect on you.",
+    "source": {
+      "lines": [ 6587, 6597 ]
+    }
+  },
+  {
+    "id": "use-owl-spell",
+    "command": "use owl spell",
+    "when": [ "main" ],
+    "requiresFamiliar": "owl",
+    "failure": "You don't have an owl.",
+    "source": {
+      "lines": [ 7101, 7113 ]
+    }
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "brionne-surface",
+    "name": "Brionne, the surface camp",
+    "music": "encampment",
+    "sourceName": "Encampment"
+  },
+  {
+    "id": "labyrinth-level-1",
+    "name": "Labyrinth, level 1",
+    "music": "underground",
+    "sourceName": "Labrynth Lvl 1"
+  },
+  {
+    "id": "labyrinth-level-2",
+    "name": "Labyrinth, level 2",
+    "music": "underground",
+    "sourceName": "Labrynth Lvl 2"
+  },
+  {
+    "id": "xanathus-encampment",
+    "name": "Xanathus' encampment",
+    "music": "harem",
+    "sourceName": "Labrynth Lvl 3 / Necrotalia's labrynth LEVEL 1"
+  },
+  {
+    "id": "gem-hall",
+    "name": "Necrotalia's labyrinth, the gem hall",
+    "music": "necro",
+    "sourceName": "Necrotalia's labrynth LEVEL 2"
+  },
+  {
+    "id": "necrotalia-depths",
+    "name": "Necrotalia's labyrinth, the depths",
+    "music": "necro",
+    "sourceName": "Necrotalia's Labrynth Level 3"
+  }
+]

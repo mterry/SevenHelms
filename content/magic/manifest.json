@@ -1,0 +1,9 @@
+{
+  "id": "seven-helms/magic",
+  "version": "1.0.0",
+  "title": "Magic",
+  "description": "26 runes, 100 three-rune spells, 4 familiars and their magic.",
+  "files": [ "runes.json", "rune-spells.json", "familiars.json", "familiar-spells.json" ],
+  "dependsOn": [ "seven-helms/bestiary" ],
+  "extractedFrom": { "file": "src/MUD2.BAS", "commit": "28ab3c85baa503b8099ab8fc5f2eab450eb081b9" }
+}

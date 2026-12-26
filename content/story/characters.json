@@ -1,0 +1,88 @@
+[
+  {
+    "id": "player",
+    "name": "{player}",
+    "role": "Player character",
+    "known": [
+      "Lives in Helmsburg; the opening calls them a boy whichever sex is chosen.",
+      "Takes their father's sword from the wall when the orcs attack.",
+      "Is given the knowledge of how to fight as a gift from the gods.",
+      "Is named by the archangel as the one who will send the demons back to hell."
+    ]
+  },
+  {
+    "id": "sir-jacob",
+    "name": "Sir Jacob",
+    "role": "Companion",
+    "known": [
+      "One of the king's paladins.",
+      "Appears during the attack on Helmsburg and already knows about the gift and the quest.",
+      "Heals the player and offers to save the game wherever he stands.",
+      "Is pinned by a red magic field before the final fight, and is not mentioned again."
+    ]
+  },
+  {
+    "id": "samael",
+    "name": "Samael",
+    "role": "Shopkeeper",
+    "known": [
+      "Dwarf, one of the few survivors of the assault on Brionne.",
+      "Appointed himself shopkeeper.",
+      "Lost his pendant on the second level of the labyrinth."
+    ]
+  },
+  {
+    "id": "archangel",
+    "name": "The archangel",
+    "role": "Guide",
+    "known": [
+      "Saves Helmsburg and sends the player to Brionne.",
+      "Returns to cut Necrotalia in two and dies of its wound.",
+      "Its last words send the player to Helmsburg to find the daemon of poison."
+    ],
+    "pronounNote": "The text uses it, his and he."
+  },
+  {
+    "id": "xanathus",
+    "name": "Xanathus",
+    "role": "Boss",
+    "known": [
+      "Necromancer who commands the dead in the encampment.",
+      "According to the platform text, he was a target of kuja's parasitic soul, became a Necromancer, left hell's Fire world and sought out Necrotalia."
+    ]
+  },
+  {
+    "id": "necrotalia",
+    "name": "Necrotalia",
+    "role": "Final boss",
+    "known": [
+      "Daemon living beneath Brionne.",
+      "Fights with a glowing red sword and fire magic.",
+      "Served by the vampire, who calls her \"my lady\"."
+    ]
+  },
+  {
+    "id": "gem-hall-vampire",
+    "name": "The vampire",
+    "role": "Boss, then informant",
+    "known": [ "Guards the raised platform.", "Yields and sells puzzle hints for gold." ]
+  },
+  {
+    "id": "the-three-heroes",
+    "name": "Sir Terenas, Thor Beckmann and Thernard Vicktor",
+    "role": "Legend",
+    "known": [ "Three heroes of Tol Barad who banished the four daemons 10 000 years ago." ]
+  },
+  {
+    "id": "garland",
+    "name": "garland",
+    "role": "Lore",
+    "known": [ "Daemon of Hatred, who killed kuja for plotting against him." ]
+  },
+  {
+    "id": "kuja",
+    "name": "kuja",
+    "role": "Lore",
+    "known": [ "Daemon of Darkness, whose soul became a parasite that carries his powers into its targets." ]
+  }
+]

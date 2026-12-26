@@ -1,0 +1,29 @@
+[
+  { "id": "fighter", "name": "Fighter" },
+  {
+    "id": "mage",
+    "name": "Mage",
+    "ability": {
+      "command": "use magic",
+      "effect": "Combines three runes into a spell and finds a rune after every fight."
+    }
+  },
+  {
+    "id": "rogue",
+    "name": "Rogue",
+    "ability": {
+      "command": "throw weapon",
+      "effect": "Throws the held weapon for strength plus three times its damage, then fights without it until it is picked up."
+    }
+  },
+  {
+    "id": "thief",
+    "name": "Thief",
+    "ability": { "command": "steal", "effect": "Takes the item listed for the enemy in the bestiary." }
+  },
+  {
+    "id": "bard",
+    "name": "Bard",
+    "ability": { "command": "play music", "effect": "Raises strength by 5 for the fight." }
+  }
+]

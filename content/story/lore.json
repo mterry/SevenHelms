@@ -1,0 +1,22 @@
+[
+  {
+    "id": "platform-symbol",
+    "title": "Text under the platform symbol",
+    "room": "raised-platform",
+    "intro": "There is some text below it:",
+    "text": "it came upon one eve in hell that garland, the daemon of Hatred, sought out kuja, the daemon of Darkness.  garland soon arrived and found kuja plotting against him with Death, the destroyer of life.  angered by his deceit, garland fought the other Evil daemon for night and day until kuja finally died.  kuja's soul soon after became a parasite among the world.  when it entered it's target it brought kuja's powers along with it.  one of these targets was Xanathus,  soon after he became a Necromancer. he left the Fire world of hell and sought out the daemon Necrotalia..... (the rest of the text is written in some unknown tongue).",
+    "warning": "The capital letters are the clue to the gem-order puzzle. Change the wording and the puzzle together.",
+    "source": {
+      "lines": [ 10196, 10213 ]
+    }
+  },
+  {
+    "id": "pillar-inscription",
+    "title": "Inscription on the pillar",
+    "room": "lift-shaft-base",
+    "text": "Once, a long time ago, a great daemon opened a small hole from hell to the real world.  It was a gate which could teleport a single thing to another point, the hole had the shape of a burning chaos star surrounded in pillars.  However the daemon could not use the portal for the forces of heaven had interfered and killed the daemon whilst he used the gate. Afterwards it was said that no daemon would ever use the portal again.",
+    "source": {
+      "lines": [ 6383, 6395 ]
+    }
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "id": "seven-helms/rules",
+  "version": "1.0.0",
+  "title": "Rules",
+  "description": "Character creation, classes, levelling and combat moves as the original plays them.",
+  "files": [ "rules.json", "classes.json", "combat-actions.json" ],
+  "dependsOn": [ "seven-helms/items", "seven-helms/magic" ],
+  "extractedFrom": { "file": "src/MUD2.BAS", "commit": "28ab3c85baa503b8099ab8fc5f2eab450eb081b9" }
+}

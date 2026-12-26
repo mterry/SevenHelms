@@ -1,0 +1,237 @@
+[
+  {
+    "id": "camp-revisited",
+    "original": null,
+    "meaning": "The player has left the starting camp at least once. The original tracks this by jumping to a second copy of the area.",
+    "initial": false
+  },
+  {
+    "id": "shop-visited",
+    "original": "A1ShopEnter%",
+    "meaning": "The player has left the shop once; Samael stands behind the counter.",
+    "initial": false
+  },
+  {
+    "id": "samael-met",
+    "original": "A0CutsceneDone%",
+    "meaning": "The scene introducing Samael has played.",
+    "initial": false
+  },
+  {
+    "id": "shop-potion-taken",
+    "original": "A1ShopPotion%",
+    "meaning": "Potion on the shop floor taken.",
+    "initial": false
+  },
+  {
+    "id": "pit-ambush-done",
+    "original": "A1EnterPit%",
+    "meaning": "The one-time ambush at the bottom of the fiery pit has happened.",
+    "initial": false
+  },
+  {
+    "id": "pendant-quest",
+    "original": "Quest%",
+    "meaning": "Samael's pendant quest state.",
+    "initial": "open",
+    "values": [ "open", "complete" ]
+  },
+  {
+    "id": "storage-long-sword-taken",
+    "original": "A3LS%",
+    "meaning": "Long sword in the storage room taken.",
+    "initial": false
+  },
+  {
+    "id": "storage-corpse-examined",
+    "original": "A3Corpse%",
+    "meaning": "The corpse has been searched and has attacked.",
+    "initial": false
+  },
+  {
+    "id": "throne-switch-pressed",
+    "original": "ThroneSwitch%",
+    "meaning": "The passage behind the throne is open.",
+    "initial": false
+  },
+  {
+    "id": "golden-skull-taken",
+    "original": "GoldenSkullTaken%",
+    "meaning": "Golden skull taken from the throne.",
+    "initial": false
+  },
+  {
+    "id": "secret-room-shield-taken",
+    "original": "A12ShieldPlusTwo%",
+    "meaning": "Shield +2 taken.",
+    "initial": false
+  },
+  {
+    "id": "secret-room-sword-taken",
+    "original": "A12SwordPlusTwo%",
+    "meaning": "Sword +2 taken.",
+    "initial": false
+  },
+  {
+    "id": "cell-key-taken",
+    "original": "A14Key1%",
+    "meaning": "Type 1 key taken from the skeleton.",
+    "initial": false
+  },
+  {
+    "id": "chamber-star-inserted",
+    "original": "ChaosStarInsert%",
+    "meaning": "The chaos star pendant sits in the stand, which shrinks the fire in the pillared hall. The original also keeps A28ChaosStarSocket% in step with this.",
+    "initial": false
+  },
+  {
+    "id": "strange-pendant-taken",
+    "original": "StrangePendantTaken%",
+    "meaning": "Samael's pendant taken from the corpse in the fire.",
+    "initial": false
+  },
+  {
+    "id": "north-corpse-door-open",
+    "original": "A19Lvl1Door%",
+    "meaning": "Type 1 door between the north intersection and the corpse room is open.",
+    "initial": false
+  },
+  {
+    "id": "lift-door-open",
+    "original": "A19Lvl2Door%",
+    "meaning": "Type 2 door to the lift is open.",
+    "initial": false
+  },
+  {
+    "id": "east-corpse-door-open",
+    "original": "A20Lvl1Door%",
+    "meaning": "Type 1 door between the east intersection and the corpse room is open.",
+    "initial": false
+  },
+  {
+    "id": "familiar-flute-taken",
+    "original": "A23FamiliarFlute%",
+    "meaning": "Familiar flute taken.",
+    "initial": false
+  },
+  {
+    "id": "shrine-star",
+    "original": "A26ChaosStar%",
+    "meaning": "State of the chaos star pendant in the shrine.",
+    "initial": "protected",
+    "values": [ "protected", "unprotected", "taken" ]
+  },
+  {
+    "id": "gold-socket-filled",
+    "original": "A27GoldSocket% / A27GoldenSocket%",
+    "meaning": "Golden skull placed in the skull room. The original sets one spelling and reads the other.",
+    "initial": false
+  },
+  {
+    "id": "jade-socket",
+    "original": "A27JadeSocket%",
+    "meaning": "Jade skull socket in the skull room.",
+    "initial": "empty",
+    "values": [ "empty", "filled", "wall-open" ]
+  },
+  {
+    "id": "wight-lord-defeated",
+    "original": "WightLord%",
+    "meaning": "The Wight Lord fight is over.",
+    "initial": false
+  },
+  {
+    "id": "avenger-sword-taken",
+    "original": "A27AvengerSword%",
+    "meaning": "Avenger Sword +7 taken.",
+    "initial": false
+  },
+  {
+    "id": "lift-star",
+    "original": "A29StarSocket%",
+    "meaning": "Chaos star pendant in the lift.",
+    "initial": "empty",
+    "values": [ "empty", "inserted", "locked" ]
+  },
+  {
+    "id": "encampment-arrival-seen",
+    "original": "A34CutsceneDone%",
+    "meaning": "Sir Jacob's remarks at the entrance to Necrotalia's labyrinth have played.",
+    "initial": false
+  },
+  {
+    "id": "hidden-door-open",
+    "original": "A34SecretDoor%",
+    "meaning": "The hidden door between the ladder chamber and the hallway has been opened from the ladder side.",
+    "initial": false
+  },
+  {
+    "id": "xanathus-introduced",
+    "original": "A42Cutscene%",
+    "meaning": "The scene introducing Xanathus has played.",
+    "initial": false
+  },
+  {
+    "id": "encampment-gate-open",
+    "original": "A42LockedGate%",
+    "meaning": "The gate into the inner encampment is unlocked.",
+    "initial": false
+  },
+  {
+    "id": "xanathus-dead",
+    "original": "XanathusDead%",
+    "meaning": "Xanathus has been defeated.",
+    "initial": false
+  },
+  {
+    "id": "red-passage-open",
+    "original": "A48BSphere%",
+    "meaning": "The burning sphere has blown open the red passage.",
+    "initial": false
+  },
+  {
+    "id": "vampire",
+    "original": "A56VampFight%",
+    "meaning": "The vampire on the raised platform.",
+    "initial": "waiting",
+    "values": [ "waiting", "fighting", "yielded", "gone" ]
+  },
+  {
+    "id": "vampire-hints-bought",
+    "original": "Hint%",
+    "meaning": "Number of puzzle hints bought, 0 to 3.",
+    "initial": 0,
+    "values": [ 0, 1, 2, 3 ]
+  },
+  {
+    "id": "gems-pressed",
+    "original": "GemNum%",
+    "meaning": "How many gem buttons have been pressed in the right order, 0 to 8.",
+    "initial": 0,
+    "values": [ 0, 1, 2, 3, 4, 5, 6, 7, 8 ]
+  },
+  {
+    "id": "gem-puzzle-solved",
+    "original": "GemPuzzleDone%",
+    "meaning": "The platform will descend to the next level.",
+    "initial": false
+  },
+  {
+    "id": "rusted-sword-taken",
+    "original": "A67SwordTaken%",
+    "meaning": "Rusted sword taken from the archangel statue.",
+    "initial": false
+  },
+  {
+    "id": "statue-open",
+    "original": "A67SwordPuzzle%",
+    "meaning": "The archangel statue has swung open.",
+    "initial": false
+  },
+  {
+    "id": "chaos-star-gate-learned",
+    "original": "A67PillarOn%",
+    "meaning": "The pillar inscription has been read, so the chaos star gate can be used from either end.",
+    "initial": false
+  }
+]
