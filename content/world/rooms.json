@@ -3,7 +3,7 @@
   "rooms": [
     {
       "id": "camp",
-      "name": "The camp",
+      "name": "Encampment",
       "region": "brionne-surface",
       "description": [
         {
@@ -48,7 +48,7 @@
     },
     {
       "id": "abandoned-shop",
-      "name": "The abandoned shop",
+      "name": "Old Shop",
       "region": "brionne-surface",
       "description": [
         {
@@ -115,7 +115,7 @@
     },
     {
       "id": "fiery-pit",
-      "name": "The fiery pit",
+      "name": "The Fiery Pit",
       "region": "brionne-surface",
       "music": "underground",
       "description": [
@@ -152,7 +152,7 @@
     },
     {
       "id": "twin-hallway-room",
-      "name": "Small room with two hallways",
+      "name": "Tunnel",
       "region": "labyrinth-level-1",
       "description": [
         { "text": "You enter a small room with two adjoining hallways." }
@@ -172,7 +172,7 @@
     },
     {
       "id": "west-crossing",
-      "name": "Western crossing",
+      "name": "Hallway",
       "region": "labyrinth-level-1",
       "description": [
         {
@@ -195,7 +195,7 @@
     },
     {
       "id": "east-crossing",
-      "name": "Eastern crossing",
+      "name": "Hallway",
       "region": "labyrinth-level-1",
       "description": [
         {
@@ -218,7 +218,7 @@
     },
     {
       "id": "hall-junction",
-      "name": "Junction by the large hall",
+      "name": "Hallway",
       "region": "labyrinth-level-1",
       "description": [
         {
@@ -239,7 +239,7 @@
     },
     {
       "id": "storage-room",
-      "name": "The storage room",
+      "name": "Storage Room",
       "region": "labyrinth-level-1",
       "description": [
         {
@@ -286,7 +286,7 @@
     },
     {
       "id": "great-hall-west",
-      "name": "Hall of horror, west end",
+      "name": "Grand Hall",
       "region": "labyrinth-level-1",
       "description": [
         {
@@ -307,7 +307,7 @@
     },
     {
       "id": "great-hall-middle",
-      "name": "Hall of horror, middle",
+      "name": "Grand Hall",
       "region": "labyrinth-level-1",
       "description": [
         {
@@ -329,7 +329,7 @@
     },
     {
       "id": "great-hall-east",
-      "name": "Hall of horror, east end",
+      "name": "Grand Hall",
       "region": "labyrinth-level-1",
       "description": [
         {
@@ -350,7 +350,7 @@
     },
     {
       "id": "spiral-stair-top",
-      "name": "Spiral staircase, top",
+      "name": "Top of the Spiral Staircase",
       "region": "labyrinth-level-1",
       "description": [
         {
@@ -370,7 +370,7 @@
     },
     {
       "id": "throne-stage",
-      "name": "The stage and throne",
+      "name": "Stage",
       "region": "labyrinth-level-1",
       "description": [
         {
@@ -423,7 +423,7 @@
     },
     {
       "id": "secret-room",
-      "name": "Secret room behind the throne",
+      "name": "Throne Passage",
       "region": "labyrinth-level-1",
       "description": [
         {
@@ -485,7 +485,7 @@
     },
     {
       "id": "jail-corridor",
-      "name": "Jail corridor",
+      "name": "Small Passageway",
       "region": "labyrinth-level-1",
       "description": [
         {
@@ -508,7 +508,7 @@
     },
     {
       "id": "jail-cell-east",
-      "name": "Eastern jail cell",
+      "name": "Dungeon Cell",
       "region": "labyrinth-level-1",
       "description": [
         { "text": "You enter a jail cell inhabited by one skeleton." },
@@ -541,7 +541,7 @@
     },
     {
       "id": "jail-cell-south",
-      "name": "Southern jail cell",
+      "name": "Dungeon Cell",
       "region": "labyrinth-level-1",
       "description": [
         { "text": "You enter this cell which, except for a few skeletons, seems to be bare." }
@@ -559,7 +559,7 @@
     },
     {
       "id": "jail-cell-west",
-      "name": "Western jail cell",
+      "name": "Dungeon Cell",
       "region": "labyrinth-level-1",
       "description": [
         { "text": "The western jail cell is completely bare and devoid of any objects." }
@@ -577,7 +577,7 @@
     },
     {
       "id": "spiral-stair-bottom",
-      "name": "Spiral staircase, bottom",
+      "name": "Bottom of the Spiral Staircase",
       "region": "labyrinth-level-2",
       "description": [
         {
@@ -598,7 +598,7 @@
     },
     {
       "id": "pillared-hall",
-      "name": "Pillared hall of the burning star",
+      "name": "Large Room",
       "region": "labyrinth-level-2",
       "description": [
         { "text": "You have entered a large room with stone walls.  Several pillars dominate the area." },
@@ -652,7 +652,7 @@
     },
     {
       "id": "north-intersection",
-      "name": "Northern intersection",
+      "name": "Long Tunnel",
       "region": "labyrinth-level-2",
       "description": [
         { "text": "You have entered a small intersection with four exits." },
@@ -724,7 +724,7 @@
     },
     {
       "id": "east-intersection",
-      "name": "Eastern intersection",
+      "name": "Long Tunnel",
       "region": "labyrinth-level-2",
       "description": [
         {
@@ -773,7 +773,7 @@
     },
     {
       "id": "west-intersection",
-      "name": "Three-way intersection",
+      "name": "Long Tunnel",
       "region": "labyrinth-level-2",
       "description": [
         {
@@ -795,7 +795,7 @@
     },
     {
       "id": "south-intersection",
-      "name": "Southern intersection",
+      "name": "Long Tunnel",
       "region": "labyrinth-level-2",
       "description": [
         {
@@ -818,7 +818,7 @@
     },
     {
       "id": "flute-room",
-      "name": "Pit room with the U-shaped walkway",
+      "name": "Altar to the Familiar",
       "region": "labyrinth-level-2",
       "description": [
         {
@@ -853,7 +853,7 @@
     },
     {
       "id": "corpse-room",
-      "name": "Corpse room with the blood pool",
+      "name": "Corpse-filled Room",
       "region": "labyrinth-level-2",
       "description": [
         {
@@ -889,7 +889,7 @@
     },
     {
       "id": "blood-pool",
-      "name": "The pool of blood",
+      "name": "Pool of Blood",
       "region": "labyrinth-level-2",
       "description": [
         {
@@ -908,7 +908,7 @@
     },
     {
       "id": "chaos-shrine",
-      "name": "The chaos shrine",
+      "name": "Profane Shrine",
       "region": "labyrinth-level-2",
       "description": [
         {
@@ -952,7 +952,7 @@
     },
     {
       "id": "skull-room",
-      "name": "The skull room",
+      "name": "Altar to the Vorpal Blade",
       "region": "labyrinth-level-2",
       "description": [
         {
@@ -1043,7 +1043,7 @@
     },
     {
       "id": "star-stand-room",
-      "name": "Room with the star stand",
+      "name": "Profane Altar",
       "region": "labyrinth-level-2",
       "description": [
         {
@@ -1089,7 +1089,7 @@
     },
     {
       "id": "lift-level-2",
-      "name": "The lift, level 2",
+      "name": "Lift Level 2",
       "region": "labyrinth-level-2",
       "description": [
         {
@@ -1152,7 +1152,7 @@
     },
     {
       "id": "chasm-west",
-      "name": "The chasm, west side",
+      "name": "Chasm",
       "region": "labyrinth-level-2",
       "description": [
         {
@@ -1171,7 +1171,7 @@
     },
     {
       "id": "chasm-east",
-      "name": "The chasm, east side",
+      "name": "Chasm",
       "region": "labyrinth-level-2",
       "description": [
         {
@@ -1190,7 +1190,7 @@
     },
     {
       "id": "lift-level-3",
-      "name": "The lift, level 3",
+      "name": "Lift Level 3",
       "region": "xanathus-encampment",
       "description": [
         {
@@ -1251,7 +1251,7 @@
     },
     {
       "id": "ladder-chamber",
-      "name": "Ladder chamber",
+      "name": "Bottom of the Ladder",
       "region": "xanathus-encampment",
       "description": [
         {
@@ -1277,7 +1277,7 @@
     },
     {
       "id": "hidden-hallway",
-      "name": "Hallway outside the lift",
+      "name": "Labyrinth Entrance",
       "region": "xanathus-encampment",
       "description": [
         {
@@ -1324,7 +1324,7 @@
     },
     {
       "id": "encampment-northwest",
-      "name": "Encampment, northwest",
+      "name": "Northwestern Proving Grounds",
       "region": "xanathus-encampment",
       "description": [
         {
@@ -1345,7 +1345,7 @@
     },
     {
       "id": "encampment-west",
-      "name": "Encampment, west",
+      "name": "Western Proving Grounds",
       "region": "xanathus-encampment",
       "description": [
         { "text": "You are now standing in the western area of the encampment." }
@@ -1363,7 +1363,7 @@
     },
     {
       "id": "encampment-southwest",
-      "name": "Encampment, southwest",
+      "name": "Southwestern Proving Grounds",
       "region": "xanathus-encampment",
       "description": [
         {
@@ -1384,7 +1384,7 @@
     },
     {
       "id": "encampment-south",
-      "name": "Encampment, south",
+      "name": "Southern Proving Grounds",
       "region": "xanathus-encampment",
       "description": [
         { "text": "You are now standing in the southern area" }
@@ -1402,7 +1402,7 @@
     },
     {
       "id": "encampment-southeast",
-      "name": "Encampment, southeast",
+      "name": "Southeastern Proving Grounds",
       "region": "xanathus-encampment",
       "description": [
         {
@@ -1423,7 +1423,7 @@
     },
     {
       "id": "encampment-east",
-      "name": "Encampment, east",
+      "name": "Eastern Proving Grounds",
       "region": "xanathus-encampment",
       "description": [
         { "text": "You are now standing in the eastern area" }
@@ -1441,7 +1441,7 @@
     },
     {
       "id": "encampment-northeast",
-      "name": "Encampment, northeast",
+      "name": "Northeastern Proving Grounds",
       "region": "xanathus-encampment",
       "description": [
         {
@@ -1462,7 +1462,7 @@
     },
     {
       "id": "encampment-north",
-      "name": "Encampment, north",
+      "name": "Northern Proving Grounds",
       "region": "xanathus-encampment",
       "description": [
         { "text": "You have entered the northern area of this encampment." }
@@ -1509,7 +1509,7 @@
     },
     {
       "id": "watchtower-northwest",
-      "name": "Northwestern watchtower",
+      "name": "Watch Tower",
       "region": "xanathus-encampment",
       "description": [
         { "text": "You are now standing on the northwestern guard tower." }
@@ -1526,7 +1526,7 @@
     },
     {
       "id": "watchtower-southwest",
-      "name": "Southwestern watchtower",
+      "name": "Watch Tower",
       "region": "xanathus-encampment",
       "description": [
         { "text": "You are now standing on the southwestern watch tower" }
@@ -1543,7 +1543,7 @@
     },
     {
       "id": "watchtower-southeast",
-      "name": "Southeastern watchtower",
+      "name": "Watch Tower",
       "region": "xanathus-encampment",
       "description": [
         { "text": "You are now standing on the southeastern watch tower" }
@@ -1560,7 +1560,7 @@
     },
     {
       "id": "watchtower-northeast",
-      "name": "Northeastern watchtower",
+      "name": "Watch Tower",
       "region": "xanathus-encampment",
       "description": [
         { "text": "You are now standing on the northeastern watch tower" }
@@ -1577,7 +1577,7 @@
     },
     {
       "id": "inner-encampment",
-      "name": "Inside the encampment",
+      "name": "Armoury",
       "region": "xanathus-encampment",
       "description": [
         {
@@ -1596,7 +1596,7 @@
     },
     {
       "id": "stairwell-room",
-      "name": "Room at the foot of the stairs",
+      "name": "Dark Stairway",
       "region": "gem-hall",
       "description": [
         { "text": "You have descended down the stairwell into a poorly lit square room." },
@@ -1637,7 +1637,7 @@
     },
     {
       "id": "orange-gem-passage",
-      "name": "Red passage with the orange gem",
+      "name": "Red Passage",
       "region": "gem-hall",
       "description": [
         {
@@ -1668,7 +1668,7 @@
     },
     {
       "id": "red-passage-middle",
-      "name": "Red passage, middle",
+      "name": "Passage",
       "region": "gem-hall",
       "description": [
         {
@@ -1688,7 +1688,7 @@
     },
     {
       "id": "red-passage-fork",
-      "name": "Red passage, fork",
+      "name": "Passage",
       "region": "gem-hall",
       "description": [
         {
@@ -1709,7 +1709,7 @@
     },
     {
       "id": "gem-hall-southwest",
-      "name": "Great hall, southwest",
+      "name": "Southwestern Hall",
       "region": "gem-hall",
       "description": [
         {
@@ -1733,7 +1733,7 @@
     },
     {
       "id": "gem-hall-southeast",
-      "name": "Great hall, southeast",
+      "name": "Southeastern Hall",
       "region": "gem-hall",
       "description": [
         {
@@ -1757,7 +1757,7 @@
     },
     {
       "id": "gem-hall-northeast",
-      "name": "Great hall, northeast",
+      "name": "Northeastern Hall",
       "region": "gem-hall",
       "description": [
         {
@@ -1781,7 +1781,7 @@
     },
     {
       "id": "gem-hall-northwest",
-      "name": "Great hall, northwest",
+      "name": "Northwestern Hall",
       "region": "gem-hall",
       "description": [
         {
@@ -1805,7 +1805,7 @@
     },
     {
       "id": "raised-platform",
-      "name": "The raised platform",
+      "name": "Raised Platform",
       "region": "gem-hall",
       "description": [
         {
@@ -1881,7 +1881,7 @@
     },
     {
       "id": "east-spur-junction",
-      "name": "Eastern spur junction",
+      "name": "Bending Passageway",
       "region": "gem-hall",
       "description": [
         {
@@ -1902,7 +1902,7 @@
     },
     {
       "id": "grey-gem-shrine",
-      "name": "Shrine of the grey gem",
+      "name": "Shrine of Death",
       "region": "gem-hall",
       "description": [
         {
@@ -1932,7 +1932,7 @@
     },
     {
       "id": "red-gem-shrine",
-      "name": "Shrine of the red gem",
+      "name": "Shrine of Fire",
       "region": "gem-hall",
       "description": [
         {
@@ -1962,7 +1962,7 @@
     },
     {
       "id": "north-spur-junction",
-      "name": "Northern spur junction",
+      "name": "Bending Passageway",
       "region": "gem-hall",
       "description": [
         {
@@ -1983,7 +1983,7 @@
     },
     {
       "id": "black-gem-shrine",
-      "name": "Shrine of the black gem",
+      "name": "Shrine of Shadow",
       "region": "gem-hall",
       "description": [
         {
@@ -2013,7 +2013,7 @@
     },
     {
       "id": "jade-gem-shrine",
-      "name": "Shrine of the jade gem",
+      "name": "Shrine of the Mother",
       "region": "gem-hall",
       "description": [
         {
@@ -2043,7 +2043,7 @@
     },
     {
       "id": "west-spur-junction",
-      "name": "Western spur junction",
+      "name": "Bending Passageway",
       "region": "gem-hall",
       "description": [
         {
@@ -2064,7 +2064,7 @@
     },
     {
       "id": "blood-gem-shrine",
-      "name": "Shrine of the blood gem",
+      "name": "Shrine of Blood",
       "region": "gem-hall",
       "description": [
         {
@@ -2094,7 +2094,7 @@
     },
     {
       "id": "white-gem-shrine",
-      "name": "Shrine of the white gem",
+      "name": "Shrine of Unlife",
       "region": "gem-hall",
       "description": [
         {
@@ -2124,7 +2124,7 @@
     },
     {
       "id": "blue-gem-shrine",
-      "name": "Shrine of the blue gem",
+      "name": "Shrine of the Son",
       "region": "gem-hall",
       "description": [
         {
@@ -2154,7 +2154,7 @@
     },
     {
       "id": "lift-shaft-base",
-      "name": "Base of the lift shaft",
+      "name": "Below the Platform",
       "region": "necrotalia-depths",
       "description": [
         {
@@ -2237,7 +2237,7 @@
     },
     {
       "id": "necrotalia-throne-room",
-      "name": "The throne room of bones",
+      "name": "Summoning Necrotalia",
       "region": "necrotalia-depths",
       "description": [
         {

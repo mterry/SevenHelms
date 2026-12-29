@@ -62,6 +62,19 @@ def check_manifests():
             check(d.split("/")[1] in PACKAGES, f"{p}: unknown dependency {d}")
 
 
+def check_layout():
+    layout = load("world/layout.json")
+    rooms = {r["id"] for r in load("world/rooms.json")["rooms"]}
+    size = layout["roomSize"]
+    placed = list(layout["positions"].items())
+    check({i for i, _ in placed} == rooms, "layout.json does not place exactly the rooms in rooms.json")
+    check((ROOT / "world" / layout["map"]).exists(), f"missing map {layout['map']}")
+    for n, (a, p) in enumerate(placed):
+        for b, q in placed[n + 1:]:
+            check(abs(p["x"] - q["x"]) >= size or abs(p["y"] - q["y"]) >= size,
+                  f"layout.json: {a} overlaps {b}")
+
+
 class Content:
     def __init__(self):
         world = load("world/rooms.json")
@@ -320,6 +333,7 @@ def main():
     ap.add_argument("--source", help="path to the original MUD2.BAS")
     args = ap.parse_args()
     check_manifests()
+    check_layout()
     c = Content()
     check_references(c)
     check_audio(c)

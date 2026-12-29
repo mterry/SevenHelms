@@ -4,7 +4,7 @@ The content of the original game, taken out of `src/MUD2.BAS` and stored as plai
 
 | Package | Holds |
 | --- | --- |
-| `world/` | 70 rooms in 6 regions, exits, room objects and their commands, story flags, the gem puzzle |
+| `world/` | 70 rooms in 6 regions, their map positions, exits, room objects and their commands, story flags, the gem puzzle |
 | `story/` | 18 scenes, dialogue, lore texts, characters, places, ambient text |
 | `items/` | 66 items and Samael's shop |
 | `bestiary/` | 20 enemies, how they fight, random encounter tables |
@@ -19,6 +19,8 @@ Two other files matter: [`KNOWN-ISSUES.md`](KNOWN-ISSUES.md) lists the original'
 ## How the data works
 
 **Ids.** Everything is referred to by a lower-case id such as `throne-room` or `sword-plus-1`. Treat ids as permanent and change names instead.
+
+**Map.** `world/map.drawio.png` is a map of the game. It can be opened and edited in draw.io. The room names in `rooms.json` come from it, because the code only numbers its rooms. Names repeat (there are four Watch Towers), so use ids to tell rooms apart. `world/layout.json` holds each room's position on the map. Exits in `rooms.json` follow the code; the few places where the map differs are in `KNOWN-ISSUES.md`.
 
 **Source.** `source.lines` gives the first and last line in `src/MUD2.BAS` that an entry came from.
 
