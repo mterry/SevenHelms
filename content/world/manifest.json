@@ -1,9 +1,9 @@
 {
   "id": "seven-helms/world",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "title": "World",
-  "description": "70 rooms in 6 regions, with exits, locks, room objects, random encounters, story flags and the gem puzzle.",
-  "files": [ "regions.json", "rooms.json", "flags.json", "puzzles.json" ],
+  "description": "70 rooms in 6 regions, with a map, exits, locks, room objects, random encounters, story flags and the gem puzzle.",
+  "files": [ "regions.json", "rooms.json", "layout.json", "map.drawio", "map.drawio.png", "flags.json", "puzzles.json" ],
   "dependsOn": [ "seven-helms/items", "seven-helms/bestiary", "seven-helms/story", "seven-helms/audio" ],
   "extractedFrom": { "file": "src/MUD2.BAS", "commit": "28ab3c85baa503b8099ab8fc5f2eab450eb081b9" }
 }

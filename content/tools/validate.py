@@ -7,7 +7,8 @@
 The --source check compares against the original game, so it stops being useful
 once the packages are deliberately rewritten.
 """
-import argparse, hashlib, json, re, sys
+import argparse, hashlib, html, json, re, sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -60,6 +61,64 @@ def check_manifests():
             check((ROOT / p / f).exists(), f"{p}: missing file {f}")
         for d in m["dependsOn"]:
             check(d.split("/")[1] in PACKAGES, f"{p}: unknown dependency {d}")
+
+
+def travel(room):
+    """Ids of the rooms a player can travel to directly from room."""
+    for e in room["exits"]:
+        if e.get("to"):
+            yield e["to"]
+    for part in ("interactions", "onEnter"):
+        for d in walk(room.get(part, [])):
+            if "moveTo" in d:
+                yield d["moveTo"]
+
+
+def check_map():
+    """The drawing, layout.json and rooms.json must describe the same world."""
+    layout = load("world/layout.json")
+    rooms = load("world/rooms.json")["rooms"]
+    unit = 40  # drawing pixels per layout unit
+    by_number = {str(r["source"]["label"]): r for r in rooms}
+    xml = (ROOT / "world" / layout["map"]).read_text(encoding="utf-8")
+    check((ROOT / "world" / layout["mapImage"]).exists(), f"missing map image {layout['mapImage']}")
+
+    drawn, arrows = {}, set()
+    cells = list(ET.fromstring(xml).iter("mxCell"))
+    for cell in cells:
+        if not cell.get("vertex"):
+            continue
+        label = re.sub("<[^>]+>", " ", html.unescape(cell.get("value")))
+        number, name = " ".join(label.split()).split(" ", 1)
+        room = by_number.get(number)
+        check(room is not None, f"map: no room has the number {number}")
+        if room is None:
+            continue
+        check(room["id"] not in drawn.values(), f"map: {number} is drawn twice")
+        drawn[cell.get("id")] = room["id"]
+        check(name == room["name"], f"map: {number} is '{name}', rooms.json says '{room['name']}'")
+        box = cell.find("mxGeometry")
+        at = {axis: float(box.get(axis, 0)) / unit for axis in ("x", "y")}
+        check(at == layout["positions"].get(room["id"]), f"map: {number} is not where layout.json puts it")
+    ids = {r["id"] for r in rooms}
+    check(set(drawn.values()) == ids, f"map: rooms not drawn: {sorted(ids - set(drawn.values()))}")
+    check(set(layout["positions"]) == ids, "layout.json does not place exactly the rooms in rooms.json")
+
+    for cell in cells:
+        if not cell.get("edge"):
+            continue
+        a, b = drawn.get(cell.get("source")), drawn.get(cell.get("target"))
+        check(a and b, f"map: arrow {cell.get('id')} is not attached to a room at both ends")
+        style = dict(part.split("=", 1) for part in cell.get("style").split(";") if "=" in part)
+        if style.get("endArrow", "classic") != "none":
+            arrows.add((a, b))
+        if style.get("startArrow", "none") != "none":
+            arrows.add((b, a))
+    real = {(r["id"], to) for r in rooms for to in travel(r)}
+    for a, b in sorted(real - arrows):
+        check(False, f"map: no arrow from {a} to {b}")
+    for a, b in sorted(arrows - real, key=str):
+        check(False, f"map: arrow from {a} to {b}, which the rooms do not allow")
 
 
 class Content:
@@ -320,6 +379,7 @@ def main():
     ap.add_argument("--source", help="path to the original MUD2.BAS")
     args = ap.parse_args()
     check_manifests()
+    check_map()
     c = Content()
     check_references(c)
     check_audio(c)

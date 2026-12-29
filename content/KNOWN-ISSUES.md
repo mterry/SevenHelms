@@ -42,3 +42,5 @@ These were found by reading `src/MUD2.BAS`; the game itself was not compiled or 
 ## Linked content to change together
 
 The capitalised words in the platform symbol text (Hatred, Darkness, Death, Evil, Xanathus, Necromancer, Fire, Necrotalia) are the clue to the gem order. If that text is rewritten, update `world/puzzles.json` too.
+
+The room names in `world/rooms.json`, the positions in `world/layout.json` and the drawing in `world/map.drawio` must also agree. `tools/validate.py` checks this.
