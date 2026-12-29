@@ -1,0 +1,642 @@
+[
+  {
+    "id": "short-sword",
+    "name": "Short Sword",
+    "category": "weapon",
+    "slot": "left-hand",
+    "damage": 1,
+    "source": {
+      "lines": [ 9478, 9509 ]
+    }
+  },
+  {
+    "id": "long-sword",
+    "name": "Long Sword",
+    "category": "weapon",
+    "slot": "left-hand",
+    "damage": 2,
+    "source": {
+      "lines": [ 9510, 9541 ]
+    }
+  },
+  {
+    "id": "bastard-sword",
+    "name": "Bastard Sword",
+    "category": "weapon",
+    "slot": "left-hand",
+    "damage": 3,
+    "source": {
+      "lines": [ 9542, 9573 ]
+    }
+  },
+  {
+    "id": "battle-blade",
+    "name": "Battle Blade",
+    "category": "weapon",
+    "slot": "left-hand",
+    "damage": 4,
+    "source": {
+      "lines": [ 9574, 9606 ]
+    }
+  },
+  {
+    "id": "great-sword",
+    "name": "Great Sword",
+    "category": "weapon",
+    "slot": "left-hand",
+    "damage": 5,
+    "source": {
+      "lines": [ 9607, 9638 ]
+    }
+  },
+  {
+    "id": "great-battle-blade",
+    "name": "Great Battle Blade",
+    "category": "weapon",
+    "slot": "left-hand",
+    "damage": 6,
+    "source": {
+      "lines": [ 9639, 9670 ]
+    }
+  },
+  {
+    "id": "holy-sword",
+    "name": "Holy Sword",
+    "category": "weapon",
+    "slot": "left-hand",
+    "damage": 7,
+    "source": {
+      "lines": [ 9671, 9702 ]
+    }
+  },
+  {
+    "id": "sword-plus-1",
+    "name": "Sword +1",
+    "category": "weapon",
+    "slot": "left-hand",
+    "damage": 8,
+    "source": {
+      "lines": [ 9703, 9734 ]
+    }
+  },
+  {
+    "id": "sword-plus-2",
+    "name": "Sword +2",
+    "category": "weapon",
+    "slot": "left-hand",
+    "damage": 9,
+    "source": {
+      "lines": [ 9735, 9766 ]
+    }
+  },
+  {
+    "id": "sword-plus-3",
+    "name": "Sword +3",
+    "category": "weapon",
+    "slot": "left-hand",
+    "damage": 10,
+    "source": {
+      "lines": [ 9767, 9798 ]
+    }
+  },
+  {
+    "id": "sword-plus-4",
+    "name": "Sword +4",
+    "category": "weapon",
+    "slot": "left-hand",
+    "damage": 11,
+    "source": {
+      "lines": [ 9799, 9830 ]
+    }
+  },
+  {
+    "id": "sword-plus-5",
+    "name": "Sword +5",
+    "category": "weapon",
+    "slot": "left-hand",
+    "damage": 12,
+    "source": {
+      "lines": [ 9831, 9862 ]
+    }
+  },
+  {
+    "id": "avenger-sword-plus-7",
+    "name": "Avenger Sword +7",
+    "category": "weapon",
+    "slot": "left-hand",
+    "damage": 15,
+    "source": {
+      "lines": [ 9863, 9895 ]
+    }
+  },
+  {
+    "id": "short-staff",
+    "name": "Short Staff",
+    "category": "weapon",
+    "slot": "left-hand",
+    "damage": 2,
+    "source": {
+      "lines": [ 9896, 9926 ]
+    },
+    "twoHanded": true
+  },
+  {
+    "id": "long-staff",
+    "name": "Long Staff",
+    "category": "weapon",
+    "slot": "left-hand",
+    "damage": 4,
+    "source": {
+      "lines": [ 9927, 9962 ]
+    },
+    "twoHanded": true
+  },
+  {
+    "id": "buckler",
+    "name": "Buckler",
+    "category": "shield",
+    "slot": "right-hand",
+    "parryBonus": 1,
+    "source": {
+      "lines": [ 9984, 10006 ]
+    }
+  },
+  {
+    "id": "small-shield",
+    "name": "Small Shield",
+    "category": "shield",
+    "slot": "right-hand",
+    "parryBonus": 2,
+    "source": {
+      "lines": [ 10007, 10029 ]
+    }
+  },
+  {
+    "id": "large-shield",
+    "name": "Large Shield",
+    "category": "shield",
+    "slot": "right-hand",
+    "parryBonus": 3,
+    "source": {
+      "lines": [ 10030, 10052 ]
+    }
+  },
+  {
+    "id": "holy-shield",
+    "name": "Holy Shield",
+    "category": "shield",
+    "slot": "right-hand",
+    "parryBonus": 4,
+    "source": {
+      "lines": [ 10053, 10075 ]
+    }
+  },
+  {
+    "id": "shield-plus-1",
+    "name": "Shield +1",
+    "category": "shield",
+    "slot": "right-hand",
+    "parryBonus": 5,
+    "source": {
+      "lines": [ 10076, 10098 ]
+    }
+  },
+  {
+    "id": "shield-plus-2",
+    "name": "Shield +2",
+    "category": "shield",
+    "slot": "right-hand",
+    "parryBonus": 6,
+    "source": {
+      "lines": [ 10099, 10121 ]
+    }
+  },
+  {
+    "id": "shield-plus-3",
+    "name": "Shield +3",
+    "category": "shield",
+    "slot": "right-hand",
+    "parryBonus": 7,
+    "source": {
+      "lines": [ 10122, 10144 ]
+    }
+  },
+  {
+    "id": "shield-plus-4",
+    "name": "Shield +4",
+    "category": "shield",
+    "slot": "right-hand",
+    "parryBonus": 8,
+    "source": {
+      "lines": [ 10145, 10167 ]
+    }
+  },
+  {
+    "id": "shield-plus-5",
+    "name": "Shield +5",
+    "category": "shield",
+    "slot": "right-hand",
+    "parryBonus": 9,
+    "source": {
+      "lines": [ 10168, 10190 ]
+    }
+  },
+  {
+    "id": "rags",
+    "name": "Rags",
+    "category": "armour",
+    "slot": "torso",
+    "damageReduction": 1,
+    "source": {
+      "lines": [ 9116, 9138 ]
+    }
+  },
+  {
+    "id": "upper-robes",
+    "name": "Upper Robes",
+    "category": "armour",
+    "slot": "torso",
+    "damageReduction": 0.5,
+    "source": {
+      "lines": [ 9139, 9161 ]
+    }
+  },
+  {
+    "id": "lower-robes",
+    "name": "Lower Robes",
+    "category": "armour",
+    "slot": "torso",
+    "damageReduction": 0.5,
+    "source": {
+      "lines": [ 9162, 9184 ]
+    }
+  },
+  {
+    "id": "surcoat",
+    "name": "Surcoat",
+    "category": "armour",
+    "slot": "torso",
+    "damageReduction": 1,
+    "source": {
+      "lines": [ 9185, 9207 ]
+    }
+  },
+  {
+    "id": "quilted-armour",
+    "name": "Quilted Armour",
+    "category": "armour",
+    "slot": "torso",
+    "damageReduction": 2,
+    "source": {
+      "lines": [ 9208, 9230 ]
+    }
+  },
+  {
+    "id": "leather-armour",
+    "name": "Leather Armour",
+    "category": "armour",
+    "slot": "torso",
+    "damageReduction": 3,
+    "source": {
+      "lines": [ 9231, 9253 ]
+    }
+  },
+  {
+    "id": "hard-leather-armour",
+    "name": "Hard Leather Armour",
+    "category": "armour",
+    "slot": "torso",
+    "damageReduction": 4,
+    "source": {
+      "lines": [ 9254, 9276 ]
+    }
+  },
+  {
+    "id": "studded-leather-armour",
+    "name": "Studded Leather Armour",
+    "category": "armour",
+    "slot": "torso",
+    "damageReduction": 5,
+    "source": {
+      "lines": [ 9277, 9299 ]
+    }
+  },
+  {
+    "id": "cap",
+    "name": "Cap",
+    "category": "helm",
+    "slot": "head",
+    "damageReduction": 1,
+    "source": {
+      "lines": [ 9311, 9333 ]
+    }
+  },
+  {
+    "id": "skull-cap",
+    "name": "Skull Cap",
+    "category": "helm",
+    "slot": "head",
+    "damageReduction": 2,
+    "source": {
+      "lines": [ 9334, 9356 ]
+    }
+  },
+  {
+    "id": "helm",
+    "name": "Helm",
+    "category": "helm",
+    "slot": "head",
+    "damageReduction": 3,
+    "source": {
+      "lines": [ 9357, 9379 ]
+    }
+  },
+  {
+    "id": "full-helm",
+    "name": "Full Helm",
+    "category": "helm",
+    "slot": "head",
+    "damageReduction": 4,
+    "source": {
+      "lines": [ 9380, 9402 ]
+    }
+  },
+  {
+    "id": "great-helm",
+    "name": "Great Helm",
+    "category": "helm",
+    "slot": "head",
+    "damageReduction": 5,
+    "source": {
+      "lines": [ 9403, 9425 ]
+    }
+  },
+  {
+    "id": "horned-great-helm",
+    "name": "Horned Great Helm",
+    "category": "helm",
+    "slot": "head",
+    "damageReduction": 6,
+    "source": {
+      "lines": [ 9426, 9448 ]
+    }
+  },
+  {
+    "id": "mythril-dwarven-helm",
+    "name": "Mythril Dwarven Helm",
+    "category": "helm",
+    "slot": "head",
+    "damageReduction": 10,
+    "source": {
+      "lines": [ 9449, 9469 ]
+    }
+  },
+  {
+    "id": "ring-mail",
+    "name": "Ring Mail",
+    "category": "armour",
+    "slot": "torso",
+    "damageReduction": null,
+    "unfinished": "Can appear in the inventory, but the original has no equip rule or protection value for it.",
+    "source": {
+      "lines": [ 8648, 8648 ]
+    }
+  },
+  {
+    "id": "chain-mail",
+    "name": "Chain Mail",
+    "category": "armour",
+    "slot": "torso",
+    "damageReduction": null,
+    "unfinished": "Can appear in the inventory, but the original has no equip rule or protection value for it.",
+    "source": {
+      "lines": [ 8649, 8649 ]
+    }
+  },
+  {
+    "id": "scale-mail",
+    "name": "Scale Mail",
+    "category": "armour",
+    "slot": "torso",
+    "damageReduction": null,
+    "unfinished": "Can appear in the inventory, but the original has no equip rule or protection value for it.",
+    "source": {
+      "lines": [ 8650, 8650 ]
+    }
+  },
+  {
+    "id": "banded-mail",
+    "name": "Banded Mail",
+    "category": "armour",
+    "slot": "torso",
+    "damageReduction": null,
+    "unfinished": "Can appear in the inventory, but the original has no equip rule or protection value for it.",
+    "source": {
+      "lines": [ 8651, 8651 ]
+    }
+  },
+  {
+    "id": "breast-plate",
+    "name": "Breast Plate",
+    "category": "armour",
+    "slot": "torso",
+    "damageReduction": null,
+    "unfinished": "Can appear in the inventory, but the original has no equip rule or protection value for it.",
+    "source": {
+      "lines": [ 8652, 8652 ]
+    }
+  },
+  {
+    "id": "banded-plate-mail",
+    "name": "Banded Plate Mail",
+    "category": "armour",
+    "slot": "torso",
+    "damageReduction": null,
+    "unfinished": "Can appear in the inventory, but the original has no equip rule or protection value for it.",
+    "source": {
+      "lines": [ 8653, 8653 ]
+    }
+  },
+  {
+    "id": "field-plate-mail",
+    "name": "Field Plate Mail",
+    "category": "armour",
+    "slot": "torso",
+    "damageReduction": null,
+    "unfinished": "Can appear in the inventory, but the original has no equip rule or protection value for it.",
+    "source": {
+      "lines": [ 8654, 8654 ]
+    }
+  },
+  {
+    "id": "field-plate",
+    "name": "Field Plate",
+    "category": "armour",
+    "slot": "torso",
+    "damageReduction": null,
+    "unfinished": "Can appear in the inventory, but the original has no equip rule or protection value for it.",
+    "source": {
+      "lines": [ 8655, 8655 ]
+    }
+  },
+  {
+    "id": "light-plate-mail",
+    "name": "Light Plate Mail",
+    "category": "armour",
+    "slot": "torso",
+    "damageReduction": null,
+    "unfinished": "Can appear in the inventory, but the original has no equip rule or protection value for it.",
+    "source": {
+      "lines": [ 8656, 8656 ]
+    }
+  },
+  {
+    "id": "light-plate",
+    "name": "Light Plate",
+    "category": "armour",
+    "slot": "torso",
+    "damageReduction": null,
+    "unfinished": "Can appear in the inventory, but the original has no equip rule or protection value for it.",
+    "source": {
+      "lines": [ 8657, 8657 ]
+    }
+  },
+  {
+    "id": "gothic-plate-mail",
+    "name": "Gothic Plate Mail",
+    "category": "armour",
+    "slot": "torso",
+    "damageReduction": null,
+    "unfinished": "Can appear in the inventory, but the original has no equip rule or protection value for it.",
+    "source": {
+      "lines": [ 8658, 8658 ]
+    }
+  },
+  {
+    "id": "gothic-plate",
+    "name": "Gothic Plate",
+    "category": "armour",
+    "slot": "torso",
+    "damageReduction": null,
+    "unfinished": "Only a variable name in the original: no display name, equip rule or protection value.",
+    "source": {
+      "lines": [ 251, 251 ]
+    }
+  },
+  {
+    "id": "heavy-plate-mail",
+    "name": "Heavy Plate Mail",
+    "category": "armour",
+    "slot": "torso",
+    "damageReduction": null,
+    "unfinished": "Only a variable name in the original: no display name, equip rule or protection value.",
+    "source": {
+      "lines": [ 252, 252 ]
+    }
+  },
+  {
+    "id": "heavy-plate",
+    "name": "Heavy Plate",
+    "category": "armour",
+    "slot": "torso",
+    "damageReduction": null,
+    "unfinished": "Only a variable name in the original: no display name, equip rule or protection value.",
+    "source": {
+      "lines": [ 253, 253 ]
+    }
+  },
+  {
+    "id": "ancient-armour",
+    "name": "Ancient Armour",
+    "category": "armour",
+    "slot": "torso",
+    "damageReduction": null,
+    "unfinished": "Only a variable name in the original: no display name, equip rule or protection value.",
+    "source": {
+      "lines": [ 254, 254 ]
+    }
+  },
+  {
+    "id": "mythril-mail",
+    "name": "Mythril Mail",
+    "category": "armour",
+    "slot": "torso",
+    "damageReduction": null,
+    "unfinished": "Only a variable name in the original: no display name, equip rule or protection value.",
+    "source": {
+      "lines": [ 255, 255 ]
+    }
+  },
+  {
+    "id": "potion",
+    "name": "Potion",
+    "category": "consumable",
+    "effect": { "heal": "player", "amount": 15 },
+    "text": "Used potion",
+    "source": {
+      "lines": [ 541, 551 ]
+    }
+  },
+  {
+    "id": "strange-pendant",
+    "name": "Strange Pendant",
+    "category": "quest",
+    "use": "Samael lost it on the second level. Handing it over completes his quest."
+  },
+  {
+    "id": "burning-sphere",
+    "name": "Burning Sphere",
+    "category": "quest",
+    "use": "Opens the red passage at the foot of the encampment stairs."
+  },
+  {
+    "id": "golden-skull",
+    "name": "Golden Skull",
+    "category": "quest",
+    "use": "Fits the gold socket in the skull room."
+  },
+  {
+    "id": "jade-skull",
+    "name": "Jade Skull",
+    "category": "quest",
+    "use": "Fits the jade socket in the skull room and wakes the Wight Lord."
+  },
+  {
+    "id": "chaos-star-pendant",
+    "name": "Chaos Star Pendant",
+    "category": "quest",
+    "use": "Shrinks the fire in the pillared hall, then powers the lift."
+  },
+  {
+    "id": "key-type-1",
+    "name": "Key, type 1",
+    "category": "quest",
+    "use": "Opens a type 1 door on level 2, then turns to dust.",
+    "commandName": "key 1"
+  },
+  {
+    "id": "key-type-2",
+    "name": "Key, type 2",
+    "category": "quest",
+    "use": "Opens the lift door on level 2, then turns to dust.",
+    "commandName": "key 2"
+  },
+  {
+    "id": "familiar-flute",
+    "name": "Familiar Flute",
+    "category": "quest",
+    "use": "Lets the player call their familiar in battle."
+  },
+  {
+    "id": "gate-key",
+    "name": "Gate Key",
+    "category": "quest",
+    "use": "Opens the inner gate of the encampment, then turns to dust."
+  },
+  {
+    "id": "rusted-sword",
+    "name": "Rusted Sword",
+    "category": "quest",
+    "use": "Too weak to use as a weapon. Fits the hole in the archangel statue."
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "helmsburg-attack",
+    "rolls": [
+      { "enemy": "ork", "weight": 1 }
+    ],
+    "note": "Five scripted fights in the prologue."
+  },
+  {
+    "id": "labyrinth",
+    "rolls": [
+      { "enemy": "axe-maiden", "weight": 1 },
+      { "enemy": "skeleton", "weight": 1 },
+      { "enemy": "giant-spider", "weight": 1 },
+      { "enemy": "zombie", "weight": 1 },
+      { "enemy": "imp", "weight": 1 },
+      { "enemy": "ghoul", "weight": 1 }
+    ],
+    "reward": { "experience": "1-200", "gold": "1-10", "rune": "mage only" },
+    "source": {
+      "lines": [ 6609, 6631 ]
+    }
+  },
+  {
+    "id": "gem-hall",
+    "rolls": [
+      { "enemy": "skeleton", "weight": 1, "hitpointsPlus": 5 },
+      { "enemy": "wight", "weight": 1 },
+      { "enemy": "fell-bat", "weight": 1 },
+      { "enemy": "zombie", "weight": 1, "hitpointsPlus": 5 },
+      { "enemy": "wraith", "weight": 1 },
+      { "enemy": "dire-wolf", "weight": 1 },
+      { "enemy": "lesser-vampire", "weight": 1 },
+      { "enemy": "banshee", "weight": 1 },
+      { "enemy": "phantom", "weight": 1 }
+    ],
+    "reward": { "experience": "1-500", "gold": "1-10", "rune": "mage only" },
+    "source": {
+      "lines": [ 7303, 7366 ]
+    }
+  }
+]

@@ -1,0 +1,2265 @@
+{
+  "startRoom": "camp",
+  "rooms": [
+    {
+      "id": "camp",
+      "name": "The camp",
+      "region": "brionne-surface",
+      "description": [
+        {
+          "text": "You sit in front of the campfire.  The dark city is quiet for now, you begin to look at your surroundings.  An old shop is off to the northeast.  There is a set of pillars surrounding a chaos star carved into the ground nearby.  The fiery pit lies to the northwest.  Sir Jacob is standing beside the abandoned shop.",
+          "when": { "flag": "camp-revisited", "is": false }
+        },
+        {
+          "text": "You step into the camp area, the fire is still burning.  Sir Jacob is standing next to the abandoned shop.  The chaos star surrounded by pillars seems to be burning as if lit on fire.",
+          "when": { "flag": "camp-revisited", "is": true }
+        }
+      ],
+      "exits": [
+        { "direction": "northeast", "to": "abandoned-shop", "label": "The abandoned shop" },
+        { "direction": "northwest", "to": "fiery-pit", "label": "The fiery pit" }
+      ],
+      "npcs": [ "sir-jacob" ],
+      "interactions": [
+        {
+          "command": "talk to sir jacob",
+          "text": "Sir Jacob casts a spell of healing on you. Your familiar is healed.",
+          "effects": [
+            { "heal": "player", "amount": "full" },
+            { "heal": "familiar", "amount": "full" },
+            { "say": "jacob-camp" },
+            { "offerSave": true }
+          ]
+        },
+        {
+          "command": "use chaos star",
+          "when": { "flag": "chaos-star-gate-learned", "is": true },
+          "text": "You walk onto the burning chaos star, immediately you feel yourself being pulled to some far place.",
+          "effects": [
+            { "moveTo": "lift-shaft-base" }
+          ]
+        }
+      ],
+      "source": {
+        "area": "encampment",
+        "label": 230,
+        "lines": [ 494, 808 ]
+      }
+    },
+    {
+      "id": "abandoned-shop",
+      "name": "The abandoned shop",
+      "region": "brionne-surface",
+      "description": [
+        {
+          "text": "You step into the abandoned shop, there are several cracks in the floor the shelves are ransacked.  Several broken jars that once contained potions now lie on the floor.  Other than that the shop seems empty."
+        },
+        {
+          "text": "Samael is standing behind the counter",
+          "when": { "flag": "shop-visited", "is": true }
+        },
+        {
+          "text": "There is one usable potion on the ground",
+          "when": { "flag": "shop-potion-taken", "is": false }
+        }
+      ],
+      "exits": [
+        {
+          "direction": "south",
+          "to": "camp",
+          "label": "The Door",
+          "effects": [
+            { "setFlag": "shop-visited", "to": true }
+          ]
+        }
+      ],
+      "npcs": [ "samael" ],
+      "onEnter": [
+        {
+          "when": { "flag": "samael-met", "is": false },
+          "scene": "samael-introduction",
+          "effects": [
+            { "setFlag": "samael-met", "to": true }
+          ]
+        }
+      ],
+      "interactions": [
+        {
+          "command": "talk to samael",
+          "effects": [
+            { "openShop": "samael" }
+          ]
+        },
+        {
+          "command": "talk to sir jacob",
+          "when": { "flag": "shop-visited", "is": false },
+          "effects": [
+            { "say": "jacob-shop" }
+          ]
+        },
+        {
+          "command": "get potion",
+          "when": { "flag": "shop-potion-taken", "is": false },
+          "text": "Got Potion",
+          "effects": [
+            { "give": "potion", "count": 1 },
+            { "setFlag": "shop-potion-taken", "to": true }
+          ]
+        }
+      ],
+      "source": {
+        "area": "A1 shop",
+        "label": 220,
+        "lines": [ 583, 705 ]
+      }
+    },
+    {
+      "id": "fiery-pit",
+      "name": "The fiery pit",
+      "region": "brionne-surface",
+      "music": "underground",
+      "description": [
+        {
+          "text": "You slowly make your way down into the fiery pit, when you reach the bottom you notice a hidden passageway opening up into a dimly lit room.",
+          "when": { "flag": "pit-ambush-done", "is": false }
+        },
+        {
+          "text": "You make your way into the fiery pit, all around you flames burn unnaturally, above you is a dark starless night but beside you looms the dark labrynth."
+        }
+      ],
+      "exits": [
+        { "direction": "up", "to": "camp", "label": "The Camp" },
+        { "direction": "southeast", "to": "twin-hallway-room", "label": "into the labrynth" }
+      ],
+      "randomEncounter": { "table": "labyrinth", "chancePercent": 16 },
+      "onEnter": [
+        {
+          "when": { "flag": "pit-ambush-done", "is": false },
+          "text": "All of a sudden from above a monster jumps on you",
+          "effects": [
+            { "setFlag": "pit-ambush-done", "to": true },
+            {
+              "battle": { "table": "labyrinth" }
+            }
+          ]
+        }
+      ],
+      "source": {
+        "area": "1",
+        "label": 240,
+        "lines": [ 811, 902 ]
+      }
+    },
+    {
+      "id": "twin-hallway-room",
+      "name": "Small room with two hallways",
+      "region": "labyrinth-level-1",
+      "description": [
+        { "text": "You enter a small room with two adjoining hallways." }
+      ],
+      "exits": [
+        { "direction": "east", "to": "west-crossing", "label": "hallway" },
+        { "direction": "west", "to": "east-crossing", "label": "hallway" },
+        { "direction": "northwest", "to": "fiery-pit", "label": "fiery pit" }
+      ],
+      "randomEncounter": { "table": "labyrinth", "chancePercent": 16 },
+      "ambience": "labyrinth-noises",
+      "source": {
+        "area": "2",
+        "label": 250,
+        "lines": [ 906, 967 ]
+      }
+    },
+    {
+      "id": "west-crossing",
+      "name": "Western crossing",
+      "region": "labyrinth-level-1",
+      "description": [
+        {
+          "text": "You are now standing in an intersection.  To the north is a tunnel To the east is a long corridor that falls into darkness. To the west is a small storage closet. The south hallway opens into a large room."
+        }
+      ],
+      "exits": [
+        { "direction": "north", "to": "twin-hallway-room", "label": "tunnel" },
+        { "direction": "east", "to": "east-crossing", "label": "long corridor" },
+        { "direction": "west", "to": "storage-room", "label": "storage room" },
+        { "direction": "south", "to": "great-hall-west", "label": "large room" }
+      ],
+      "randomEncounter": { "table": "labyrinth", "chancePercent": 16 },
+      "ambience": "labyrinth-noises",
+      "source": {
+        "area": "4",
+        "label": 260,
+        "lines": [ 970, 1035 ]
+      }
+    },
+    {
+      "id": "east-crossing",
+      "name": "Eastern crossing",
+      "region": "labyrinth-level-1",
+      "description": [
+        {
+          "text": "You look around.  This is an intersection of four paths.  To the north is a small bending tunnel.  To the east and west is a dark corridor. The south hallway leads into a large room."
+        }
+      ],
+      "exits": [
+        { "direction": "north", "to": "twin-hallway-room", "label": "bending hallway" },
+        { "direction": "east", "to": "hall-junction", "label": "long corridor" },
+        { "direction": "south", "to": "great-hall-middle", "label": "large room" },
+        { "direction": "west", "to": "west-crossing", "label": "long corridor" }
+      ],
+      "randomEncounter": { "table": "labyrinth", "chancePercent": 16 },
+      "ambience": "labyrinth-noises",
+      "source": {
+        "area": "5",
+        "label": 270,
+        "lines": [ 1038, 1112 ]
+      }
+    },
+    {
+      "id": "hall-junction",
+      "name": "Junction by the large hall",
+      "region": "labyrinth-level-1",
+      "description": [
+        {
+          "text": "This is a small junction of two hallways.  To the west is a long dark tunnel.  To the east is the entrance to a large hall."
+        }
+      ],
+      "exits": [
+        { "direction": "west", "to": "east-crossing", "label": "long tunnel" },
+        { "direction": "south", "to": "great-hall-east", "label": "large hall" }
+      ],
+      "randomEncounter": { "table": "labyrinth", "chancePercent": 16 },
+      "ambience": "labyrinth-noises",
+      "source": {
+        "area": "6",
+        "label": 280,
+        "lines": [ 1115, 1189 ]
+      }
+    },
+    {
+      "id": "storage-room",
+      "name": "The storage room",
+      "region": "labyrinth-level-1",
+      "description": [
+        {
+          "text": "You have entered the storage room, it seems as it should except for the corpse lying propped against a wall.  On the shelves are several broken bottles possibly containing potions at one time."
+        },
+        {
+          "text": "There is a long sword sitting on a shelf",
+          "when": { "flag": "storage-long-sword-taken", "is": false }
+        }
+      ],
+      "exits": [
+        { "direction": "east", "to": "west-crossing", "label": "The corridor" }
+      ],
+      "randomEncounter": { "table": "labyrinth", "chancePercent": 16 },
+      "ambience": "labyrinth-noises",
+      "interactions": [
+        {
+          "command": "get long sword",
+          "when": { "flag": "storage-long-sword-taken", "is": false },
+          "text": "Got long sword",
+          "effects": [
+            { "give": "long-sword", "count": 1 },
+            { "setFlag": "storage-long-sword-taken", "to": true }
+          ]
+        },
+        {
+          "command": "examine corpse",
+          "when": { "flag": "storage-corpse-examined", "is": false },
+          "text": "You examine the corpse and find 50 gold coins\n\nAll of a sudden the corpse lunges towards you!",
+          "effects": [
+            { "gold": 50 },
+            { "setFlag": "storage-corpse-examined", "to": true },
+            {
+              "battle": { "enemy": "corpse" }
+            }
+          ]
+        }
+      ],
+      "source": {
+        "area": "3",
+        "label": 290,
+        "lines": [ 1192, 1297 ]
+      }
+    },
+    {
+      "id": "great-hall-west",
+      "name": "Hall of horror, west end",
+      "region": "labyrinth-level-1",
+      "description": [
+        {
+          "text": "You are now standing...in a hall of horror.  Littered all around are corpses of dwarfs and humans.  Some lay on tables with cut marks on their bodies.  Some are fresh and still leak blood. You turn your head away from this horror to any possible exits you can find. To the north is a small corridor.  To the west lies a small room which appears to be a spiral staircase, and to the east remains the rest of this great hall of horror."
+        }
+      ],
+      "exits": [
+        { "direction": "north", "to": "west-crossing", "label": "Small corridor" },
+        { "direction": "east", "to": "great-hall-middle", "label": "Mid section of hall" },
+        { "direction": "west", "to": "spiral-stair-top", "label": "Spiral Staircase" }
+      ],
+      "randomEncounter": { "table": "labyrinth", "chancePercent": 31 },
+      "source": {
+        "area": "8",
+        "label": 300,
+        "lines": [ 1300, 1367 ]
+      }
+    },
+    {
+      "id": "great-hall-middle",
+      "name": "Hall of horror, middle",
+      "region": "labyrinth-level-1",
+      "description": [
+        {
+          "text": "This room is dominated by corpses and blood.  You begin to feel an urge to leave this evil hall and quickly search for exits. To the north lies a small corridor.  To the east and west lie the rest of the hall. To the south is a small dark passageway."
+        }
+      ],
+      "exits": [
+        { "direction": "north", "to": "east-crossing", "label": "small corridor" },
+        { "direction": "east", "to": "great-hall-east", "label": "Grand Hall" },
+        { "direction": "west", "to": "great-hall-west", "label": "Grand Hall" },
+        { "direction": "south", "to": "jail-corridor", "label": "Small passageway" }
+      ],
+      "randomEncounter": { "table": "labyrinth", "chancePercent": 31 },
+      "source": {
+        "area": "7",
+        "label": 310,
+        "lines": [ 1370, 1445 ]
+      }
+    },
+    {
+      "id": "great-hall-east",
+      "name": "Hall of horror, east end",
+      "region": "labyrinth-level-1",
+      "description": [
+        {
+          "text": "You are standing at the head of this hallway dominated by corpses. You hear the scuttering of undead minions nearby and decide to move away from this hallway quickly.  To the north is a small corridor. To the west is the rest of the hall.  To the east lies a stage with a large throne on top."
+        }
+      ],
+      "exits": [
+        { "direction": "north", "to": "hall-junction", "label": "Small corridor" },
+        { "direction": "west", "to": "great-hall-middle", "label": "Hall" },
+        { "direction": "east", "to": "throne-stage", "label": "Stage" }
+      ],
+      "randomEncounter": { "table": "labyrinth", "chancePercent": 31 },
+      "source": {
+        "area": "9",
+        "label": 320,
+        "lines": [ 1448, 1522 ]
+      }
+    },
+    {
+      "id": "spiral-stair-top",
+      "name": "Spiral staircase, top",
+      "region": "labyrinth-level-1",
+      "description": [
+        {
+          "text": "You have entered the room which contains a spiral staircase.  Other than the staircase the room seems blank."
+        }
+      ],
+      "exits": [
+        { "direction": "east", "to": "great-hall-west", "label": "The great hall" },
+        { "direction": "down", "to": "spiral-stair-bottom", "label": "The spiral staircase" }
+      ],
+      "randomEncounter": { "table": "labyrinth", "chancePercent": 16 },
+      "source": {
+        "area": "10",
+        "label": 330,
+        "lines": [ 1525, 1594 ]
+      }
+    },
+    {
+      "id": "throne-stage",
+      "name": "The stage and throne",
+      "region": "labyrinth-level-1",
+      "description": [
+        {
+          "text": "You are now standing on the stage, corpses here appear to be crucified There is a large throne sitting in the middle of the stage."
+        },
+        {
+          "text": "There is a golden skull sitting in the middle of the throne",
+          "when": { "flag": "golden-skull-taken", "is": false }
+        }
+      ],
+      "exits": [
+        { "direction": "west", "to": "great-hall-east", "label": "The Great Hall" },
+        {
+          "direction": "east",
+          "to": "secret-room",
+          "label": "The hidden passageway",
+          "when": { "flag": "throne-switch-pressed", "is": true }
+        }
+      ],
+      "randomEncounter": { "table": "labyrinth", "chancePercent": 16 },
+      "interactions": [
+        {
+          "command": "get golden skull",
+          "when": { "flag": "golden-skull-taken", "is": false },
+          "text": "Got golden skull",
+          "effects": [
+            { "give": "golden-skull", "count": 1 },
+            { "setFlag": "golden-skull-taken", "to": true }
+          ]
+        },
+        {
+          "command": "examine throne",
+          "when": { "flag": "throne-switch-pressed", "is": false },
+          "text": "You take a close look at the throne, you reveal a switch and decide to press it, at the EAST end of the stage a wall section moves aside revealing a hidden passageway",
+          "effects": [
+            { "setFlag": "throne-switch-pressed", "to": true }
+          ]
+        },
+        {
+          "command": "examine throne",
+          "when": { "flag": "throne-switch-pressed", "is": true },
+          "text": "There's no need to examine it again."
+        }
+      ],
+      "source": {
+        "area": "11",
+        "label": 340,
+        "lines": [ 1597, 1709 ]
+      }
+    },
+    {
+      "id": "secret-room",
+      "name": "Secret room behind the throne",
+      "region": "labyrinth-level-1",
+      "description": [
+        {
+          "text": "You enter the secret room behind the throne. The room seems bare except for the table in the middle and the ladder in the southeast corner."
+        },
+        {
+          "text": "You see {count} potion(s) lying on the ground",
+          "when": { "itemsHere": "potion", "atLeast": 1 }
+        },
+        {
+          "text": "You see a special shield lying on the table",
+          "when": { "flag": "secret-room-shield-taken", "is": false }
+        },
+        {
+          "text": "You see a special sword mounted on the wall",
+          "when": { "flag": "secret-room-sword-taken", "is": false }
+        }
+      ],
+      "exits": [
+        { "direction": "west", "to": "throne-stage", "label": "The Stage" },
+        { "direction": "down", "to": "ladder-chamber", "label": "The Ladder" }
+      ],
+      "items": [
+        { "item": "potion", "count": 3 }
+      ],
+      "interactions": [
+        {
+          "command": "get potion",
+          "when": { "itemsHere": "potion", "atLeast": 1 },
+          "text": "Got one Potion",
+          "effects": [
+            { "pickUp": "potion", "count": 1 }
+          ]
+        },
+        {
+          "command": "get special sword",
+          "when": { "flag": "secret-room-sword-taken", "is": false },
+          "text": "You pick up the sword and realize it is a Sword +2, rare.",
+          "effects": [
+            { "give": "sword-plus-2", "count": 1 },
+            { "setFlag": "secret-room-sword-taken", "to": true }
+          ]
+        },
+        {
+          "command": "get special shield",
+          "when": { "flag": "secret-room-shield-taken", "is": false },
+          "text": "You picked up the shield, it is a Shield +2",
+          "effects": [
+            { "give": "shield-plus-2", "count": 1 },
+            { "setFlag": "secret-room-shield-taken", "to": true }
+          ]
+        }
+      ],
+      "source": {
+        "area": "12",
+        "label": 350,
+        "lines": [ 1712, 1824 ]
+      }
+    },
+    {
+      "id": "jail-corridor",
+      "name": "Jail corridor",
+      "region": "labyrinth-level-1",
+      "description": [
+        {
+          "text": "You enter the dark hallway, the surrounding area appears to be jail cells, skeletons seem to inhabit these once empty rooms. There are a total of three jail cells to the east, west and south."
+        }
+      ],
+      "exits": [
+        { "direction": "north", "to": "great-hall-middle", "label": "The Great Hall" },
+        { "direction": "east", "to": "jail-cell-east", "label": "Jail Cell" },
+        { "direction": "south", "to": "jail-cell-south", "label": "Jail Cell" },
+        { "direction": "west", "to": "jail-cell-west", "label": "Jail Cell" }
+      ],
+      "randomEncounter": { "table": "labyrinth", "chancePercent": 16 },
+      "ambience": "labyrinth-noises",
+      "source": {
+        "area": "13",
+        "label": 360,
+        "lines": [ 1827, 1903 ]
+      }
+    },
+    {
+      "id": "jail-cell-east",
+      "name": "Eastern jail cell",
+      "region": "labyrinth-level-1",
+      "description": [
+        { "text": "You enter a jail cell inhabited by one skeleton." },
+        {
+          "text": "The skeleton seems to have some kind of key in its mouth",
+          "when": { "flag": "cell-key-taken", "is": false }
+        }
+      ],
+      "exits": [
+        { "direction": "west", "to": "jail-corridor", "label": "The hallway" }
+      ],
+      "randomEncounter": { "table": "labyrinth", "chancePercent": 16 },
+      "ambience": "labyrinth-noises",
+      "interactions": [
+        {
+          "command": "get key",
+          "when": { "flag": "cell-key-taken", "is": false },
+          "text": "Got a key, type 1",
+          "effects": [
+            { "give": "key-type-1", "count": 1 },
+            { "setFlag": "cell-key-taken", "to": true }
+          ]
+        }
+      ],
+      "source": {
+        "area": "14",
+        "label": 370,
+        "lines": [ 1906, 1991 ]
+      }
+    },
+    {
+      "id": "jail-cell-south",
+      "name": "Southern jail cell",
+      "region": "labyrinth-level-1",
+      "description": [
+        { "text": "You enter this cell which, except for a few skeletons, seems to be bare." }
+      ],
+      "exits": [
+        { "direction": "north", "to": "jail-corridor", "label": "The Hallway" }
+      ],
+      "randomEncounter": { "table": "labyrinth", "chancePercent": 16 },
+      "ambience": "labyrinth-noises",
+      "source": {
+        "area": "15",
+        "label": 380,
+        "lines": [ 1994, 2062 ]
+      }
+    },
+    {
+      "id": "jail-cell-west",
+      "name": "Western jail cell",
+      "region": "labyrinth-level-1",
+      "description": [
+        { "text": "The western jail cell is completely bare and devoid of any objects." }
+      ],
+      "exits": [
+        { "direction": "east", "to": "jail-corridor", "label": "The Hallway" }
+      ],
+      "randomEncounter": { "table": "labyrinth", "chancePercent": 16 },
+      "ambience": "labyrinth-noises",
+      "source": {
+        "area": "16",
+        "label": 390,
+        "lines": [ 2065, 2133 ]
+      }
+    },
+    {
+      "id": "spiral-stair-bottom",
+      "name": "Spiral staircase, bottom",
+      "region": "labyrinth-level-2",
+      "description": [
+        {
+          "text": "You are now at the bottom of the spiral staircase.  A small hallway to the east opens up into a large spacious room with a burning fire in the middle of this room."
+        }
+      ],
+      "exits": [
+        { "direction": "up", "to": "spiral-stair-top", "label": "The Spiral Staircase" },
+        { "direction": "east", "to": "pillared-hall", "label": "The large room" }
+      ],
+      "randomEncounter": { "table": "labyrinth", "chancePercent": 16 },
+      "ambience": "labyrinth-noises",
+      "source": {
+        "area": "17",
+        "label": 500,
+        "lines": [ 2136, 2206 ]
+      }
+    },
+    {
+      "id": "pillared-hall",
+      "name": "Pillared hall of the burning star",
+      "region": "labyrinth-level-2",
+      "description": [
+        { "text": "You have entered a large room with stone walls.  Several pillars dominate the area." },
+        {
+          "text": "There is a large burning fire in the center of the room, which appears to have the form of a chaos star.",
+          "when": { "flag": "chamber-star-inserted", "is": false }
+        },
+        {
+          "text": "The large burning fire in the center of the room seems to be small enough for you to pass.  In the center of the flames you can see a table with a dead corpse.",
+          "when": { "flag": "chamber-star-inserted", "is": true }
+        },
+        {
+          "text": "As you lean closer you see the corpse is grasping a strange pendant.",
+          "when": {
+            "all": [
+              { "flag": "chamber-star-inserted", "is": true },
+              { "flag": "strange-pendant-taken", "is": false }
+            ]
+          }
+        }
+      ],
+      "exits": [
+        { "direction": "west", "to": "spiral-stair-bottom", "label": "The spiral staircase" },
+        { "direction": "north", "to": "north-intersection", "label": "Tunnel" },
+        { "direction": "east", "to": "east-intersection", "label": "Tunnel" },
+        { "direction": "south", "to": "west-intersection", "label": "Tunnel" }
+      ],
+      "randomEncounter": { "table": "labyrinth", "chancePercent": 16 },
+      "ambience": "labyrinth-noises",
+      "interactions": [
+        {
+          "command": "get strange pendant",
+          "when": {
+            "all": [
+              { "flag": "chamber-star-inserted", "is": true },
+              { "flag": "strange-pendant-taken", "is": false }
+            ]
+          },
+          "text": "Got Strange Pendant",
+          "effects": [
+            { "give": "strange-pendant", "count": 1 },
+            { "setFlag": "strange-pendant-taken", "to": true }
+          ]
+        }
+      ],
+      "source": {
+        "area": "18",
+        "label": 510,
+        "lines": [ 2209, 2311 ]
+      }
+    },
+    {
+      "id": "north-intersection",
+      "name": "Northern intersection",
+      "region": "labyrinth-level-2",
+      "description": [
+        { "text": "You have entered a small intersection with four exits." },
+        {
+          "text": "There is a door to the north which you can't seem to open without a key.",
+          "when": { "flag": "lift-door-open", "is": false }
+        },
+        {
+          "text": "The unlocked northern door leads to a sort of lift.",
+          "when": { "flag": "lift-door-open", "is": true }
+        },
+        {
+          "text": "There is a door to the east that can not be opened without a key.",
+          "when": { "flag": "north-corpse-door-open", "is": false }
+        },
+        {
+          "text": "The eastern door leads into a well lit room with several corpses inside.",
+          "when": { "flag": "north-corpse-door-open", "is": true }
+        },
+        { "text": "To the south is another long passageway.  To the west is a passage that bends south." }
+      ],
+      "exits": [
+        {
+          "direction": "north",
+          "to": "lift-level-2",
+          "label": "Lift",
+          "when": { "flag": "lift-door-open", "is": true },
+          "blockedLabel": "Locked Door",
+          "blockedText": "A locked door blocks your way."
+        },
+        {
+          "direction": "east",
+          "to": "corpse-room",
+          "label": "Corpse filled room",
+          "when": { "flag": "north-corpse-door-open", "is": true },
+          "blockedLabel": "Locked Door",
+          "blockedText": "A locked door blocks your way."
+        },
+        { "direction": "south", "to": "east-intersection", "label": "Long passage" },
+        { "direction": "west", "to": "pillared-hall", "label": "Long passage" }
+      ],
+      "randomEncounter": { "table": "labyrinth", "chancePercent": 16 },
+      "ambience": "labyrinth-noises",
+      "interactions": [
+        {
+          "command": "use key 1",
+          "when": { "has": "key-type-1" },
+          "text": "You use the key on the east door, the door opens easily. The key turns into dust in your hand.",
+          "effects": [
+            { "take": "key-type-1", "count": 1 },
+            { "setFlag": "north-corpse-door-open", "to": true }
+          ]
+        },
+        {
+          "command": "use key 2",
+          "when": { "has": "key-type-2" },
+          "text": "You use the key on the north door, the door opens. The key turns to dust in your hand.",
+          "effects": [
+            { "take": "key-type-2", "count": 1 },
+            { "setFlag": "lift-door-open", "to": true }
+          ]
+        }
+      ],
+      "source": {
+        "area": "19",
+        "label": 520,
+        "lines": [ 2314, 2434 ]
+      }
+    },
+    {
+      "id": "east-intersection",
+      "name": "Eastern intersection",
+      "region": "labyrinth-level-2",
+      "description": [
+        {
+          "text": "You have entered an intersection. There are exits to all directions. To the north is a long tunnel.  To the west is a large hall.  To the south is another long tunnel."
+        },
+        {
+          "text": "To the east is a locked door.",
+          "when": { "flag": "east-corpse-door-open", "is": false }
+        },
+        {
+          "text": "To the east is a small hall.",
+          "when": { "flag": "east-corpse-door-open", "is": true }
+        }
+      ],
+      "exits": [
+        { "direction": "north", "to": "north-intersection", "label": "Tunnel" },
+        {
+          "direction": "east",
+          "to": "corpse-room",
+          "label": "Corpse filled room",
+          "when": { "flag": "east-corpse-door-open", "is": true },
+          "blockedLabel": "Locked Door",
+          "blockedText": "A locked door blocks your path"
+        },
+        { "direction": "south", "to": "south-intersection", "label": "Tunnel" },
+        { "direction": "west", "to": "pillared-hall", "label": "Hall" }
+      ],
+      "randomEncounter": { "table": "labyrinth", "chancePercent": 16 },
+      "ambience": "labyrinth-noises",
+      "interactions": [
+        {
+          "command": "use key 1",
+          "when": { "has": "key-type-1" },
+          "text": "You use the key on the locked door, the door opens. The key turns to dust in your hand.",
+          "effects": [
+            { "take": "key-type-1", "count": 1 },
+            { "setFlag": "east-corpse-door-open", "to": true }
+          ]
+        }
+      ],
+      "source": {
+        "area": "20",
+        "label": 530,
+        "lines": [ 2437, 2536 ]
+      }
+    },
+    {
+      "id": "west-intersection",
+      "name": "Three-way intersection",
+      "region": "labyrinth-level-2",
+      "description": [
+        {
+          "text": "You have entered a 3-Way intersection.  To the north is the large hall. To the east is a long tunel.  The southern exit leads to an open area which appears to be a chasm."
+        }
+      ],
+      "exits": [
+        { "direction": "north", "to": "pillared-hall", "label": "Hall" },
+        { "direction": "east", "to": "south-intersection", "label": "Tunnel" },
+        { "direction": "south", "to": "chasm-west", "label": "Chasm" }
+      ],
+      "randomEncounter": { "table": "labyrinth", "chancePercent": 16 },
+      "ambience": "labyrinth-noises",
+      "source": {
+        "area": "21",
+        "label": 540,
+        "lines": [ 2540, 2613 ]
+      }
+    },
+    {
+      "id": "south-intersection",
+      "name": "Southern intersection",
+      "region": "labyrinth-level-2",
+      "description": [
+        {
+          "text": "This area is yet another intersection.  This particular intersection splits four ways.  To the north is a long tunnel.  To the east is a small room which you can't identify from this distance.  To the south is a large open room which seems to be a chasm. The western exit leads down a long hallway."
+        }
+      ],
+      "exits": [
+        { "direction": "north", "to": "east-intersection", "label": "Tunnel" },
+        { "direction": "east", "to": "flute-room", "label": "Small Room" },
+        { "direction": "south", "to": "chasm-east", "label": "Chasm" },
+        { "direction": "west", "to": "west-intersection", "label": "Tunnel" }
+      ],
+      "randomEncounter": { "table": "labyrinth", "chancePercent": 16 },
+      "ambience": "labyrinth-noises",
+      "source": {
+        "area": "22",
+        "label": 550,
+        "lines": [ 2616, 2693 ]
+      }
+    },
+    {
+      "id": "flute-room",
+      "name": "Pit room with the U-shaped walkway",
+      "region": "labyrinth-level-2",
+      "description": [
+        {
+          "text": "You have entered the dark room. Before you is a deep pit which leads off into the darkness.  There is a walkway forming a U in the room.  In the middle of the room is a small platform with a skeleton in the middle."
+        },
+        {
+          "text": "The skeleton seems to be holding some kind of flute.",
+          "when": { "flag": "familiar-flute-taken", "is": false }
+        }
+      ],
+      "exits": [
+        { "direction": "west", "to": "south-intersection", "label": "Intersection" }
+      ],
+      "randomEncounter": { "table": "labyrinth", "chancePercent": 16 },
+      "ambience": "labyrinth-noises",
+      "interactions": [
+        {
+          "command": "get flute",
+          "when": { "flag": "familiar-flute-taken", "is": false },
+          "text": "You got the flute, it appears to call familiars.",
+          "effects": [
+            { "give": "familiar-flute", "count": 1 },
+            { "setFlag": "familiar-flute-taken", "to": true }
+          ]
+        }
+      ],
+      "source": {
+        "area": "23",
+        "label": 560,
+        "lines": [ 2696, 2780 ]
+      }
+    },
+    {
+      "id": "corpse-room",
+      "name": "Corpse room with the blood pool",
+      "region": "labyrinth-level-2",
+      "description": [
+        {
+          "text": "You have entered a large dimly lit room filled with corpses. You stare in disgust as you see that their blood seems to be draining into a small pool.  As much as you hate to look at the pool you can make out the edge of a underwater tunnel."
+        }
+      ],
+      "exits": [
+        {
+          "direction": "northwest",
+          "to": "north-intersection",
+          "label": "Intersection",
+          "effects": [
+            { "setFlag": "north-corpse-door-open", "to": true }
+          ]
+        },
+        {
+          "direction": "southwest",
+          "to": "east-intersection",
+          "label": "Intersection",
+          "effects": [
+            { "setFlag": "east-corpse-door-open", "to": true }
+          ]
+        },
+        { "direction": "down", "to": "blood-pool", "label": "The Pool of Blood" }
+      ],
+      "randomEncounter": { "table": "labyrinth", "chancePercent": 16 },
+      "ambience": "labyrinth-noises",
+      "source": {
+        "area": "24",
+        "label": 570,
+        "lines": [ 2783, 2862 ]
+      }
+    },
+    {
+      "id": "blood-pool",
+      "name": "The pool of blood",
+      "region": "labyrinth-level-2",
+      "description": [
+        {
+          "text": "You have entered a small pool of blood with a large raised platform in the middle.  There is a small passageway in the pool of blood back to the corpse filled room.  The platform leads to a small shrine."
+        }
+      ],
+      "exits": [
+        { "direction": "down", "to": "corpse-room", "label": "passageway" },
+        { "direction": "east", "to": "chaos-shrine", "label": "small shrine" }
+      ],
+      "source": {
+        "area": "25",
+        "label": 580,
+        "lines": [ 2866, 2922 ]
+      }
+    },
+    {
+      "id": "chaos-shrine",
+      "name": "The chaos shrine",
+      "region": "labyrinth-level-2",
+      "description": [
+        {
+          "text": "You have entered a small intersection with a chaos shrine placed in one of the walls.  There are exits to the north, south and west. To the north is a tunnel emerging into a small room. The south passage also leads to a small room.  To the east is the pool of blood."
+        },
+        {
+          "text": "You hear a humming sound coming from the shrine, a pendant in the shape of a chaos star is embedded in the shrine.",
+          "when": { "flag": "shrine-star", "is": "protected" }
+        },
+        {
+          "text": "You approach the shrine and no longer hear the humming sound. A chaos star pendant is embedded in the shrine.",
+          "when": { "flag": "shrine-star", "is": "unprotected" }
+        }
+      ],
+      "exits": [
+        { "direction": "north", "to": "star-stand-room", "label": "Small Room" },
+        { "direction": "south", "to": "skull-room", "label": "Small Room" },
+        { "direction": "west", "to": "blood-pool", "label": "Pool of Blood" }
+      ],
+      "interactions": [
+        {
+          "command": "get chaos star pendant",
+          "when": { "flag": "shrine-star", "is": "protected" },
+          "text": "You lean forward to grab the chaos star pendant, suddenly you are thrown against a nearby wall by a repelling magic field."
+        },
+        {
+          "command": "get chaos star pendant",
+          "when": { "flag": "shrine-star", "is": "unprotected" },
+          "text": "You got the chaos star pendant",
+          "effects": [
+            { "give": "chaos-star-pendant", "count": 1 },
+            { "setFlag": "shrine-star", "to": "taken" }
+          ]
+        }
+      ],
+      "source": {
+        "area": "26",
+        "label": 590,
+        "lines": [ 2925, 3012 ]
+      }
+    },
+    {
+      "id": "skull-room",
+      "name": "The skull room",
+      "region": "labyrinth-level-2",
+      "description": [
+        {
+          "text": "You have entered a small room with many skulls embedded into the wall. as you gaze around the room you realize that two skulls are missing, there are coloured sockets in their place.  One is gold, the other is jade.",
+          "when": {
+            "all": [
+              { "flag": "gold-socket-filled", "is": false },
+              { "flag": "jade-socket", "is": "empty" }
+            ]
+          }
+        },
+        {
+          "text": "You have entered a small room with many skulls embedded into the wall. as you gaze around the room you realize that one skull is missing, there is a gold coloured socket in it's place.",
+          "when": {
+            "all": [
+              { "flag": "gold-socket-filled", "is": false },
+              { "flag": "jade-socket", "is": "filled" }
+            ]
+          }
+        },
+        {
+          "text": "You have entered a small room with many skulls embedded into the wall. as you gaze around the room you realize that one skull is missing, there is a jade coloured socket in it's place.",
+          "when": {
+            "all": [
+              { "flag": "gold-socket-filled", "is": true },
+              { "flag": "jade-socket", "is": "empty" }
+            ]
+          }
+        },
+        {
+          "text": "There is a very special looking sword lying on the ground next to the wight lord.",
+          "when": {
+            "all": [
+              { "flag": "wight-lord-defeated", "is": true },
+              { "flag": "avenger-sword-taken", "is": false }
+            ]
+          }
+        }
+      ],
+      "exits": [
+        { "direction": "north", "to": "chaos-shrine", "label": "Small Shrine" }
+      ],
+      "interactions": [
+        {
+          "command": "use golden skull",
+          "when": { "has": "golden-skull" },
+          "text": "You inserted the gold skull into the gold socket, the skull locks in place. a key, type 2 falls out of the skull's eye, you take it.",
+          "effects": [
+            { "take": "golden-skull", "count": 1 },
+            { "setFlag": "gold-socket-filled", "to": true },
+            { "setFlag": "shrine-star", "to": "unprotected" },
+            { "give": "key-type-2", "count": 1 }
+          ]
+        },
+        {
+          "command": "use jade skull",
+          "when": { "has": "jade-skull" },
+          "text": "You have inserted the jade skull into the jade socket, the skull locks in place. suddenly the wall starts sliding down into the floor revealing a laughing skeleton. decked out in black armour.",
+          "effects": [
+            { "take": "jade-skull", "count": 1 },
+            {
+              "battle": { "enemy": "wight-lord" }
+            },
+            { "setFlag": "wight-lord-defeated", "to": true },
+            { "setFlag": "jade-socket", "to": "wall-open" }
+          ]
+        },
+        {
+          "command": "get special sword",
+          "when": {
+            "all": [
+              { "flag": "wight-lord-defeated", "is": true },
+              { "flag": "avenger-sword-taken", "is": false }
+            ]
+          },
+          "text": "You got the sword, it is an Avenger Sword +7",
+          "effects": [
+            { "give": "avenger-sword-plus-7", "count": 1 },
+            { "setFlag": "avenger-sword-taken", "to": true }
+          ]
+        }
+      ],
+      "source": {
+        "area": "27",
+        "label": 600,
+        "lines": [ 3015, 3137 ]
+      }
+    },
+    {
+      "id": "star-stand-room",
+      "name": "Room with the star stand",
+      "region": "labyrinth-level-2",
+      "description": [
+        {
+          "text": "You have entered a room with a raised platform in the middle.  On the raised platform is a stand."
+        },
+        {
+          "text": "On the stand is an empty socket in the shape of a chaos star.",
+          "when": { "flag": "chamber-star-inserted", "is": false }
+        },
+        {
+          "text": "On the stand is your socketed chaos star pendant.",
+          "when": { "flag": "chamber-star-inserted", "is": true }
+        }
+      ],
+      "exits": [
+        { "direction": "south", "to": "chaos-shrine", "label": "Small Shrine" }
+      ],
+      "interactions": [
+        {
+          "command": "use chaos star pendant",
+          "when": { "has": "chaos-star-pendant" },
+          "text": "You inserted the chaos star pendant into the socket.",
+          "effects": [
+            { "take": "chaos-star-pendant", "count": 1 },
+            { "setFlag": "chamber-star-inserted", "to": true }
+          ]
+        },
+        {
+          "command": "get chaos star pendant",
+          "when": { "flag": "chamber-star-inserted", "is": true },
+          "text": "Got chaos star pendant from the socket.",
+          "effects": [
+            { "give": "chaos-star-pendant", "count": 1 },
+            { "setFlag": "chamber-star-inserted", "to": false }
+          ]
+        }
+      ],
+      "source": {
+        "area": "28",
+        "label": 610,
+        "lines": [ 3140, 3226 ]
+      }
+    },
+    {
+      "id": "lift-level-2",
+      "name": "The lift, level 2",
+      "region": "labyrinth-level-2",
+      "description": [
+        {
+          "text": "You are now standing in some kind of lift.  The room is bare except for a large chaos star burned into the middle."
+        },
+        {
+          "text": "In the middle of the lift is a socket in the shape of a chaos star.",
+          "when": { "flag": "lift-star", "is": "empty" }
+        },
+        {
+          "text": "Your chaos star pendant lies inside the socket in the middle of the lift.",
+          "when": { "flag": "lift-star", "is": "inserted" }
+        },
+        {
+          "text": "Your chaos star pendant lies locked inside the socket.  You can't get it.",
+          "when": { "flag": "lift-star", "is": "locked" }
+        }
+      ],
+      "exits": [
+        { "direction": "south", "to": "north-intersection", "label": "Intersection" },
+        {
+          "direction": "down",
+          "to": "lift-level-3",
+          "label": "Underground Level 3",
+          "when": {
+            "not": { "flag": "lift-star", "is": "empty" }
+          }
+        }
+      ],
+      "interactions": [
+        {
+          "command": "use chaos star pendant",
+          "when": { "has": "chaos-star-pendant" },
+          "text": "You inserted the chaos star pendant into the socket.",
+          "effects": [
+            { "take": "chaos-star-pendant", "count": 1 },
+            { "setFlag": "lift-star", "to": "inserted" }
+          ]
+        },
+        {
+          "command": "get chaos star pendant",
+          "when": { "flag": "lift-star", "is": "inserted" },
+          "text": "Got chaos star pendant",
+          "effects": [
+            { "give": "chaos-star-pendant", "count": 1 },
+            { "setFlag": "lift-star", "to": "empty" }
+          ]
+        },
+        {
+          "command": "get chaos star pendant",
+          "when": { "flag": "lift-star", "is": "locked" },
+          "text": "The chaos star pendant is locked in place. you can't get it."
+        }
+      ],
+      "source": {
+        "area": "29",
+        "label": 620,
+        "lines": [ 3229, 3345 ]
+      }
+    },
+    {
+      "id": "chasm-west",
+      "name": "The chasm, west side",
+      "region": "labyrinth-level-2",
+      "description": [
+        {
+          "text": "You have entered a large open space with a chasm in the middle. You can't see the bottom of the chasm.  Other than that the area is plain."
+        }
+      ],
+      "exits": [
+        { "direction": "north", "to": "west-intersection", "label": "Intersection" },
+        { "direction": "east", "to": "chasm-east", "label": "Chasm" }
+      ],
+      "source": {
+        "area": "30",
+        "label": 630,
+        "lines": [ 3348, 3403 ]
+      }
+    },
+    {
+      "id": "chasm-east",
+      "name": "The chasm, east side",
+      "region": "labyrinth-level-2",
+      "description": [
+        {
+          "text": "You have arrived at the eastern edge of the chasm.  The area around you is very open, but plain.  You can see no enemies in the area."
+        }
+      ],
+      "exits": [
+        { "direction": "north", "to": "south-intersection", "label": "Intersection" },
+        { "direction": "west", "to": "chasm-west", "label": "Chasm" }
+      ],
+      "source": {
+        "area": "31",
+        "label": 640,
+        "lines": [ 3406, 3461 ]
+      }
+    },
+    {
+      "id": "lift-level-3",
+      "name": "The lift, level 3",
+      "region": "xanathus-encampment",
+      "description": [
+        {
+          "text": "The lift has stopped at level 3.  This appears to be the lowest level the lift can go to."
+        },
+        {
+          "text": "Your chaos star pendant lies locked in place.",
+          "when": { "flag": "lift-star", "is": "locked" }
+        }
+      ],
+      "exits": [
+        {
+          "direction": "up",
+          "to": "lift-level-2",
+          "label": "Underground, level 2",
+          "when": {
+            "not": { "flag": "lift-star", "is": "empty" }
+          },
+          "blockedText": "The lift doesn't seem to move"
+        },
+        { "direction": "south", "to": "hidden-hallway", "label": "lift's exit" }
+      ],
+      "onEnter": [
+        {
+          "when": {
+            "all": [
+              { "flag": "lift-star", "is": "inserted" },
+              { "flag": "strange-pendant-taken", "is": true }
+            ]
+          },
+          "text": "Your chaos pendant suddenly locks into the socket, you can't get it.",
+          "effects": [
+            { "setFlag": "lift-star", "to": "locked" }
+          ]
+        }
+      ],
+      "interactions": [
+        {
+          "command": "get chaos star pendant",
+          "when": { "flag": "lift-star", "is": "inserted" },
+          "text": "Got chaos star pendant",
+          "effects": [
+            { "give": "chaos-star-pendant", "count": 1 },
+            { "setFlag": "lift-star", "to": "empty" }
+          ]
+        },
+        {
+          "command": "get chaos star pendant",
+          "when": { "flag": "lift-star", "is": "locked" },
+          "text": "The chaos star pendant is locked in place. you can't get it."
+        }
+      ],
+      "source": {
+        "area": "32",
+        "label": 650,
+        "lines": [ 3464, 3562 ]
+      }
+    },
+    {
+      "id": "ladder-chamber",
+      "name": "Ladder chamber",
+      "region": "xanathus-encampment",
+      "description": [
+        {
+          "text": "You have entered a small chamber with a hidden door and a ladder. The ladder seems to go far up to level 1."
+        }
+      ],
+      "exits": [
+        {
+          "direction": "west",
+          "to": "hidden-hallway",
+          "label": "hidden door",
+          "effects": [
+            { "setFlag": "hidden-door-open", "to": true }
+          ]
+        },
+        { "direction": "up", "to": "secret-room", "label": "Underground level 1" }
+      ],
+      "source": {
+        "area": "33",
+        "label": 660,
+        "lines": [ 3597, 3662 ]
+      }
+    },
+    {
+      "id": "hidden-hallway",
+      "name": "Hallway outside the lift",
+      "region": "xanathus-encampment",
+      "description": [
+        {
+          "text": "You have entered a small hallway with walls on all sides, to the southern end of this hallway is a large open area, it appears that this is another area of the city.  Faintly in the distance however you see what looks like watch towers.  Sir Jacob is standing to your left."
+        }
+      ],
+      "exits": [
+        { "direction": "north", "to": "lift-level-3", "label": "Lift" },
+        {
+          "direction": "east",
+          "to": "ladder-chamber",
+          "label": "Secret door",
+          "when": { "flag": "hidden-door-open", "is": true }
+        },
+        { "direction": "south", "to": "encampment-north", "label": "Open area" }
+      ],
+      "npcs": [ "sir-jacob" ],
+      "onEnter": [
+        {
+          "when": { "flag": "encampment-arrival-seen", "is": false },
+          "scene": "labyrinth-entrance",
+          "effects": [
+            { "setFlag": "encampment-arrival-seen", "to": true }
+          ]
+        }
+      ],
+      "interactions": [
+        {
+          "command": "talk to sir jacob",
+          "text": "Sir Jacob casts a spell of healing on you. Your familiar is healed.",
+          "effects": [
+            { "heal": "player", "amount": "full" },
+            { "heal": "familiar", "amount": "full" },
+            { "say": "jacob-encampment" },
+            { "offerSave": true }
+          ]
+        }
+      ],
+      "source": {
+        "area": "34",
+        "label": 670,
+        "lines": [ 3665, 3782 ]
+      }
+    },
+    {
+      "id": "encampment-northwest",
+      "name": "Encampment, northwest",
+      "region": "xanathus-encampment",
+      "description": [
+        {
+          "text": "You are now standing in the north western area of the encampment. it is possible to climb the watch tower from here."
+        }
+      ],
+      "exits": [
+        { "direction": "east", "to": "encampment-north", "label": "northern area" },
+        { "direction": "south", "to": "encampment-west", "label": "western area" },
+        { "direction": "up", "to": "watchtower-northwest", "label": "Watch tower" }
+      ],
+      "patrolArea": "NW",
+      "source": {
+        "area": "35",
+        "label": 680,
+        "lines": [ 3785, 3853 ]
+      }
+    },
+    {
+      "id": "encampment-west",
+      "name": "Encampment, west",
+      "region": "xanathus-encampment",
+      "description": [
+        { "text": "You are now standing in the western area of the encampment." }
+      ],
+      "exits": [
+        { "direction": "north", "to": "encampment-northwest", "label": "northwestern area" },
+        { "direction": "south", "to": "encampment-southwest", "label": "southwestern area" }
+      ],
+      "patrolArea": "W",
+      "source": {
+        "area": "36",
+        "label": 690,
+        "lines": [ 3856, 3921 ]
+      }
+    },
+    {
+      "id": "encampment-southwest",
+      "name": "Encampment, southwest",
+      "region": "xanathus-encampment",
+      "description": [
+        {
+          "text": "You are now standing in the southwestern area of the encampment. It is possible to enter the watch tower from here."
+        }
+      ],
+      "exits": [
+        { "direction": "north", "to": "encampment-west", "label": "Western area" },
+        { "direction": "east", "to": "encampment-south", "label": "Southern area" },
+        { "direction": "up", "to": "watchtower-southwest", "label": "Watch tower" }
+      ],
+      "patrolArea": "SW",
+      "source": {
+        "area": "37",
+        "label": 700,
+        "lines": [ 3924, 3991 ]
+      }
+    },
+    {
+      "id": "encampment-south",
+      "name": "Encampment, south",
+      "region": "xanathus-encampment",
+      "description": [
+        { "text": "You are now standing in the southern area" }
+      ],
+      "exits": [
+        { "direction": "east", "to": "encampment-southeast", "label": "Southeastern area" },
+        { "direction": "west", "to": "encampment-southwest", "label": "Southwestern area" }
+      ],
+      "patrolArea": "S",
+      "source": {
+        "area": "38",
+        "label": 710,
+        "lines": [ 3994, 4059 ]
+      }
+    },
+    {
+      "id": "encampment-southeast",
+      "name": "Encampment, southeast",
+      "region": "xanathus-encampment",
+      "description": [
+        {
+          "text": "You are now standing in the southeastern area. It is possible to climb the watchtower from here."
+        }
+      ],
+      "exits": [
+        { "direction": "north", "to": "encampment-east", "label": "Eastern area" },
+        { "direction": "west", "to": "encampment-south", "label": "Southern area" },
+        { "direction": "up", "to": "watchtower-southeast", "label": "Watch tower" }
+      ],
+      "patrolArea": "SE",
+      "source": {
+        "area": "39",
+        "label": 720,
+        "lines": [ 4062, 4130 ]
+      }
+    },
+    {
+      "id": "encampment-east",
+      "name": "Encampment, east",
+      "region": "xanathus-encampment",
+      "description": [
+        { "text": "You are now standing in the eastern area" }
+      ],
+      "exits": [
+        { "direction": "north", "to": "encampment-northeast", "label": "NorthEastern area" },
+        { "direction": "south", "to": "encampment-southeast", "label": "SouthEastern area" }
+      ],
+      "patrolArea": "E",
+      "source": {
+        "area": "40",
+        "label": 730,
+        "lines": [ 4133, 4197 ]
+      }
+    },
+    {
+      "id": "encampment-northeast",
+      "name": "Encampment, northeast",
+      "region": "xanathus-encampment",
+      "description": [
+        {
+          "text": "You are now standing in the northeastern area it is possible to access the watch tower from here"
+        }
+      ],
+      "exits": [
+        { "direction": "west", "to": "encampment-north", "label": "Northern area" },
+        { "direction": "south", "to": "encampment-east", "label": "Eastern area" },
+        { "direction": "up", "to": "watchtower-northeast", "label": "Watch tower" }
+      ],
+      "patrolArea": "NE",
+      "source": {
+        "area": "41",
+        "label": 740,
+        "lines": [ 4200, 4268 ]
+      }
+    },
+    {
+      "id": "encampment-north",
+      "name": "Encampment, north",
+      "region": "xanathus-encampment",
+      "description": [
+        { "text": "You have entered the northern area of this encampment." }
+      ],
+      "exits": [
+        { "direction": "north", "to": "hidden-hallway", "label": "Hall" },
+        { "direction": "east", "to": "encampment-northeast", "label": "Northeast area" },
+        { "direction": "west", "to": "encampment-northwest", "label": "Northwest area" },
+        {
+          "direction": "south",
+          "to": "inner-encampment",
+          "label": "Inside Encampment",
+          "when": { "flag": "encampment-gate-open", "is": true },
+          "blockedLabel": "Locked Gate",
+          "blockedText": "You are blocked by a locked gate"
+        }
+      ],
+      "patrolArea": "N",
+      "onEnter": [
+        {
+          "when": { "flag": "xanathus-introduced", "is": false },
+          "scene": "xanathus-appears",
+          "effects": [
+            { "setFlag": "xanathus-introduced", "to": true }
+          ]
+        }
+      ],
+      "interactions": [
+        {
+          "command": "use gate key",
+          "when": { "has": "gate-key" },
+          "text": "You have used the gate key, it unlocks the gate. The key turns to dust in your hand.",
+          "effects": [
+            { "take": "gate-key", "count": 1 },
+            { "setFlag": "encampment-gate-open", "to": true }
+          ]
+        }
+      ],
+      "source": {
+        "area": "42",
+        "label": 750,
+        "lines": [ 4271, 4397 ]
+      }
+    },
+    {
+      "id": "watchtower-northwest",
+      "name": "Northwestern watchtower",
+      "region": "xanathus-encampment",
+      "description": [
+        { "text": "You are now standing on the northwestern guard tower." }
+      ],
+      "exits": [
+        { "direction": "down", "to": "encampment-northwest", "label": "Northwestern area" }
+      ],
+      "watchtower": true,
+      "source": {
+        "area": "43",
+        "label": 760,
+        "lines": [ 4399, 4465 ]
+      }
+    },
+    {
+      "id": "watchtower-southwest",
+      "name": "Southwestern watchtower",
+      "region": "xanathus-encampment",
+      "description": [
+        { "text": "You are now standing on the southwestern watch tower" }
+      ],
+      "exits": [
+        { "direction": "down", "to": "encampment-southwest", "label": "Southwestern area" }
+      ],
+      "watchtower": true,
+      "source": {
+        "area": "44",
+        "label": 770,
+        "lines": [ 4468, 4534 ]
+      }
+    },
+    {
+      "id": "watchtower-southeast",
+      "name": "Southeastern watchtower",
+      "region": "xanathus-encampment",
+      "description": [
+        { "text": "You are now standing on the southeastern watch tower" }
+      ],
+      "exits": [
+        { "direction": "down", "to": "encampment-southeast", "label": "Southeastern area" }
+      ],
+      "watchtower": true,
+      "source": {
+        "area": "45",
+        "label": 780,
+        "lines": [ 4537, 4603 ]
+      }
+    },
+    {
+      "id": "watchtower-northeast",
+      "name": "Northeastern watchtower",
+      "region": "xanathus-encampment",
+      "description": [
+        { "text": "You are now standing on the northeastern watch tower" }
+      ],
+      "exits": [
+        { "direction": "down", "to": "encampment-northeast", "label": "Northeastern area" }
+      ],
+      "watchtower": true,
+      "source": {
+        "area": "46",
+        "label": 790,
+        "lines": [ 4606, 4672 ]
+      }
+    },
+    {
+      "id": "inner-encampment",
+      "name": "Inside the encampment",
+      "region": "xanathus-encampment",
+      "description": [
+        {
+          "text": "You are now standing inside the encampment, except for a few tents and the campfire you see nothing special,  there is one thing however, a stairway leading down into the darkness."
+        }
+      ],
+      "exits": [
+        { "direction": "north", "to": "encampment-north", "label": "Northern area" },
+        { "direction": "down", "to": "stairwell-room", "label": "the stairway" }
+      ],
+      "source": {
+        "area": "47",
+        "label": 800,
+        "lines": [ 4675, 4735 ]
+      }
+    },
+    {
+      "id": "stairwell-room",
+      "name": "Room at the foot of the stairs",
+      "region": "gem-hall",
+      "description": [
+        { "text": "You have descended down the stairwell into a poorly lit square room." },
+        {
+          "text": "One wall has several markings on it that interest you.  When you look closer you notice a sphere shaped socket with burn marks around it.",
+          "when": { "flag": "red-passage-open", "is": false }
+        },
+        {
+          "text": "There is a passageway that leads to a bright red passage.",
+          "when": { "flag": "red-passage-open", "is": true }
+        }
+      ],
+      "exits": [
+        { "direction": "up", "to": "inner-encampment", "label": "The encampment" },
+        {
+          "direction": "north",
+          "to": "orange-gem-passage",
+          "label": "Red passage",
+          "when": { "flag": "red-passage-open", "is": true }
+        }
+      ],
+      "interactions": [
+        {
+          "command": "use burning sphere",
+          "when": { "has": "burning-sphere" },
+          "text": "You inserted the burning sphere into the socket, suddenly the wall explodes revealing a bright red passage.",
+          "effects": [
+            { "take": "burning-sphere", "count": 1 },
+            { "setFlag": "red-passage-open", "to": true }
+          ]
+        }
+      ],
+      "source": {
+        "area": "48",
+        "label": 810,
+        "lines": [ 4743, 4829 ]
+      }
+    },
+    {
+      "id": "orange-gem-passage",
+      "name": "Red passage with the orange gem",
+      "region": "gem-hall",
+      "description": [
+        {
+          "text": "You have entered a bright red-orange passage with many torches burning high.  On the floor is a small raised platform with an orange gem embedded in it."
+        }
+      ],
+      "exits": [
+        { "direction": "north", "to": "red-passage-middle", "label": "passage" },
+        { "direction": "south", "to": "stairwell-room", "label": "base of the stairs" }
+      ],
+      "randomEncounter": { "table": "gem-hall", "chancePercent": 16 },
+      "interactions": [
+        {
+          "command": "examine orange gem",
+          "text": "There is a small orange gem insterted into the floor. As you lean forward you notice that the gem has a word carved into it, the word is Hatred. There is a button below do you wish to press it? <Y/N>",
+          "effects": [
+            { "pressGem": "orange" }
+          ],
+          "prompt": true
+        },
+        { "command": "get orange gem", "text": "You can't seem to take the gem out of it's socket" }
+      ],
+      "source": {
+        "area": "49",
+        "label": 815,
+        "lines": [ 4832, 4921 ]
+      }
+    },
+    {
+      "id": "red-passage-middle",
+      "name": "Red passage, middle",
+      "region": "gem-hall",
+      "description": [
+        {
+          "text": "You are now standing in another section of the tunnel.  So far the tunnel hasn't shown any bends or turns."
+        }
+      ],
+      "exits": [
+        { "direction": "north", "to": "red-passage-fork", "label": "Passageway" },
+        { "direction": "south", "to": "orange-gem-passage", "label": "Passageway" }
+      ],
+      "randomEncounter": { "table": "gem-hall", "chancePercent": 16 },
+      "source": {
+        "area": "50",
+        "label": 820,
+        "lines": [ 4924, 4990 ]
+      }
+    },
+    {
+      "id": "red-passage-fork",
+      "name": "Red passage, fork",
+      "region": "gem-hall",
+      "description": [
+        {
+          "text": "You have entered a three way intersection, to the east and west are bending passageways.  To the south is the long passageway."
+        }
+      ],
+      "exits": [
+        { "direction": "east", "to": "gem-hall-southeast", "label": "Bending passage" },
+        { "direction": "west", "to": "gem-hall-southwest", "label": "Bending passage" },
+        { "direction": "south", "to": "red-passage-middle", "label": "long passageway" }
+      ],
+      "randomEncounter": { "table": "gem-hall", "chancePercent": 16 },
+      "source": {
+        "area": "51",
+        "label": 830,
+        "lines": [ 4993, 5060 ]
+      }
+    },
+    {
+      "id": "gem-hall-southwest",
+      "name": "Great hall, southwest",
+      "region": "gem-hall",
+      "description": [
+        {
+          "text": "You are now standing in the southwestern area of a great hall. the hall is strangely bare except for the large raised platform in the middle of the hall, which has the shape of a chaos star."
+        }
+      ],
+      "exits": [
+        { "direction": "north", "to": "gem-hall-northwest", "label": "Northwestern area of the hall" },
+        { "direction": "northeast", "to": "raised-platform", "label": "Raised platform" },
+        { "direction": "east", "to": "gem-hall-southeast", "label": "Southeastern area of the hall" },
+        { "direction": "south", "to": "red-passage-fork", "label": "Bending passageway" },
+        { "direction": "southwest", "to": "white-gem-shrine", "label": "Straight passageway" },
+        { "direction": "west", "to": "west-spur-junction", "label": "Bending passageway" }
+      ],
+      "randomEncounter": { "table": "gem-hall", "chancePercent": 16 },
+      "source": {
+        "area": "52",
+        "label": 840,
+        "lines": [ 5063, 5138 ]
+      }
+    },
+    {
+      "id": "gem-hall-southeast",
+      "name": "Great hall, southeast",
+      "region": "gem-hall",
+      "description": [
+        {
+          "text": "You are now standing in the southeastern area of a great hall. the hall is strangely bare except for the large raised platform in the middle of the hall, which has the shape of a chaos star."
+        }
+      ],
+      "exits": [
+        { "direction": "north", "to": "gem-hall-northeast", "label": "NorthEastern area of the Hall" },
+        { "direction": "east", "to": "east-spur-junction", "label": "Bending passageway" },
+        { "direction": "southeast", "to": "blue-gem-shrine", "label": "Straight passageway" },
+        { "direction": "south", "to": "red-passage-fork", "label": "Bending passageway" },
+        { "direction": "west", "to": "gem-hall-southwest", "label": "SouthWestern area of the Hall" },
+        { "direction": "northwest", "to": "raised-platform", "label": "Raised platform" }
+      ],
+      "randomEncounter": { "table": "gem-hall", "chancePercent": 16 },
+      "source": {
+        "area": "53",
+        "label": 850,
+        "lines": [ 5141, 5216 ]
+      }
+    },
+    {
+      "id": "gem-hall-northeast",
+      "name": "Great hall, northeast",
+      "region": "gem-hall",
+      "description": [
+        {
+          "text": "You are now standing in the northeastern area of a great hall. the hall is strangely bare except for the large raised platform in the middle of the hall, which has the shape of a chaos star."
+        }
+      ],
+      "exits": [
+        { "direction": "north", "to": "north-spur-junction", "label": "Bending passageway" },
+        { "direction": "northeast", "to": "red-gem-shrine", "label": "Straight passageway" },
+        { "direction": "east", "to": "east-spur-junction", "label": "Bending passageway" },
+        { "direction": "south", "to": "gem-hall-southeast", "label": "SouthEastern section of the Hall" },
+        { "direction": "southwest", "to": "raised-platform", "label": "Raised platform" },
+        { "direction": "west", "to": "gem-hall-northwest", "label": "NorthWestern section of the Hall" }
+      ],
+      "randomEncounter": { "table": "gem-hall", "chancePercent": 16 },
+      "source": {
+        "area": "54",
+        "label": 860,
+        "lines": [ 5219, 5294 ]
+      }
+    },
+    {
+      "id": "gem-hall-northwest",
+      "name": "Great hall, northwest",
+      "region": "gem-hall",
+      "description": [
+        {
+          "text": "You are now standing in the northwestern area of a great hall. the hall is strangely bare except for the large raised platform in the middle of the hall, which has the shape of a chaos star."
+        }
+      ],
+      "exits": [
+        { "direction": "north", "to": "north-spur-junction", "label": "Bending passageway" },
+        { "direction": "east", "to": "gem-hall-northeast", "label": "Northeastern section of the Hall" },
+        { "direction": "southeast", "to": "raised-platform", "label": "Raised Platform" },
+        { "direction": "south", "to": "gem-hall-southwest", "label": "Southwestern section of the Hall" },
+        { "direction": "west", "to": "west-spur-junction", "label": "Bending passageway" },
+        { "direction": "northwest", "to": "jade-gem-shrine", "label": "Straight passageway" }
+      ],
+      "randomEncounter": { "table": "gem-hall", "chancePercent": 16 },
+      "source": {
+        "area": "55",
+        "label": 870,
+        "lines": [ 5297, 5372 ]
+      }
+    },
+    {
+      "id": "raised-platform",
+      "name": "The raised platform",
+      "region": "gem-hall",
+      "description": [
+        {
+          "text": "You are now standing on the raised platform in the middle of the hall. Below you is a strange symbol which has markings and text on it."
+        },
+        {
+          "text": "The vampire is standing next to the symbol",
+          "when": { "flag": "vampire", "is": "yielded" }
+        }
+      ],
+      "exits": [
+        {
+          "direction": "northeast",
+          "to": "gem-hall-northeast",
+          "label": "northeastern section of the hall"
+        },
+        {
+          "direction": "southeast",
+          "to": "gem-hall-southeast",
+          "label": "southeastern section of the hall"
+        },
+        {
+          "direction": "southwest",
+          "to": "gem-hall-southwest",
+          "label": "southwestern section of the hall"
+        },
+        {
+          "direction": "northwest",
+          "to": "gem-hall-northwest",
+          "label": "northwestern section of the hall"
+        }
+      ],
+      "npcs": [ "gem-hall-vampire" ],
+      "onEnter": [
+        {
+          "when": { "flag": "vampire", "is": "waiting" },
+          "text": "On the symbol stands a vampire!",
+          "effects": [
+            { "setFlag": "vampire", "to": "fighting" },
+            {
+              "battle": { "enemy": "platform-vampire" }
+            }
+          ]
+        },
+        {
+          "when": { "flag": "gem-puzzle-solved", "is": true },
+          "text": "As you stand on the raised platform it begins lowering into the floor.",
+          "effects": [
+            { "moveTo": "lift-shaft-base" }
+          ]
+        }
+      ],
+      "interactions": [
+        {
+          "command": "talk to vampire",
+          "when": { "flag": "vampire", "is": "yielded" },
+          "effects": [
+            { "openDialogue": "vampire-hints" }
+          ]
+        },
+        {
+          "command": "examine symbol",
+          "effects": [
+            { "read": "platform-symbol" }
+          ]
+        }
+      ],
+      "source": {
+        "area": "56",
+        "label": 880,
+        "lines": [ 5375, 5466 ]
+      }
+    },
+    {
+      "id": "east-spur-junction",
+      "name": "Eastern spur junction",
+      "region": "gem-hall",
+      "description": [
+        {
+          "text": "You are now standing in an intersection.  This intersection seems to be identical to all the others.  There is a bending hallway to the south and north.  There is a short hallway to the east"
+        }
+      ],
+      "exits": [
+        { "direction": "north", "to": "gem-hall-northeast", "label": "Bending Hallway" },
+        { "direction": "south", "to": "gem-hall-southeast", "label": "Bending Hallway" },
+        { "direction": "east", "to": "grey-gem-shrine", "label": "Short Hallway" }
+      ],
+      "randomEncounter": { "table": "gem-hall", "chancePercent": 16 },
+      "source": {
+        "area": "57",
+        "label": 890,
+        "lines": [ 5469, 5538 ]
+      }
+    },
+    {
+      "id": "grey-gem-shrine",
+      "name": "Shrine of the grey gem",
+      "region": "gem-hall",
+      "description": [
+        {
+          "text": "You are now standing at a dead end.  The wall here has a shrine built in it.  On the shrine a grey gem is displayed."
+        }
+      ],
+      "exits": [
+        { "direction": "west", "to": "east-spur-junction", "label": "Short Hallway" }
+      ],
+      "randomEncounter": { "table": "gem-hall", "chancePercent": 16 },
+      "interactions": [
+        {
+          "command": "examine grey gem",
+          "text": "There is a plain grey gem displayed on the shrine. As you lean forward you notice that the gem has a word carved into it, the word is Death. There is a button below do you wish to press it? <Y/N>",
+          "effects": [
+            { "pressGem": "grey" }
+          ],
+          "prompt": true
+        },
+        { "command": "get grey gem", "text": "You can't seem to take the gem out of it's socket" }
+      ],
+      "source": {
+        "area": "58",
+        "label": 900,
+        "lines": [ 5541, 5628 ]
+      }
+    },
+    {
+      "id": "red-gem-shrine",
+      "name": "Shrine of the red gem",
+      "region": "gem-hall",
+      "description": [
+        {
+          "text": "You are now standing at a dead end in the short hallway.  Inserted into the wall is a shrine with a red gem displayed."
+        }
+      ],
+      "exits": [
+        { "direction": "southwest", "to": "gem-hall-northeast", "label": "Main Hall" }
+      ],
+      "randomEncounter": { "table": "gem-hall", "chancePercent": 16 },
+      "interactions": [
+        {
+          "command": "examine red gem",
+          "text": "There is a plain red gem displayed on the shrine. As you lean forward you notice that the gem has a word carved into it, the word is Fire. There is a button below do you wish to press it? <Y/N>",
+          "effects": [
+            { "pressGem": "red" }
+          ],
+          "prompt": true
+        },
+        { "command": "get red gem", "text": "You can't seem to take the gem out of it's socket" }
+      ],
+      "source": {
+        "area": "59",
+        "label": 910,
+        "lines": [ 5631, 5718 ]
+      }
+    },
+    {
+      "id": "north-spur-junction",
+      "name": "Northern spur junction",
+      "region": "gem-hall",
+      "description": [
+        {
+          "text": "You are now standing in an intersection.  This intersection seems to resemble all the other intersections.  There is a bending hallway to the east and west. There is a short hallway to the north."
+        }
+      ],
+      "exits": [
+        { "direction": "north", "to": "black-gem-shrine", "label": "Short hallway" },
+        { "direction": "east", "to": "gem-hall-northeast", "label": "Bending hallway" },
+        { "direction": "west", "to": "gem-hall-northwest", "label": "Bending hallway" }
+      ],
+      "randomEncounter": { "table": "gem-hall", "chancePercent": 16 },
+      "source": {
+        "area": "60",
+        "label": 920,
+        "lines": [ 5721, 5790 ]
+      }
+    },
+    {
+      "id": "black-gem-shrine",
+      "name": "Shrine of the black gem",
+      "region": "gem-hall",
+      "description": [
+        {
+          "text": "You are now standing at a dead end.  There is a small shrine built into the nearby wall, on the shrine lies a black gem."
+        }
+      ],
+      "exits": [
+        { "direction": "south", "to": "north-spur-junction", "label": "Short hallway" }
+      ],
+      "randomEncounter": { "table": "gem-hall", "chancePercent": 16 },
+      "interactions": [
+        {
+          "command": "examine black gem",
+          "text": "There is a plain black gem displayed on the shrine. As you lean forward you notice that the gem has a word carved into it, the word is Darkness. There is a button below do you wish to press it? <Y/N>",
+          "effects": [
+            { "pressGem": "black" }
+          ],
+          "prompt": true
+        },
+        { "command": "get black gem", "text": "You can't seem to take the gem out of it's socket" }
+      ],
+      "source": {
+        "area": "61",
+        "label": 930,
+        "lines": [ 5793, 5880 ]
+      }
+    },
+    {
+      "id": "jade-gem-shrine",
+      "name": "Shrine of the jade gem",
+      "region": "gem-hall",
+      "description": [
+        {
+          "text": "You are now standing at a dead end.  There is a small shrine built into the wall, displayed on the shrine is a jade coloured gem."
+        }
+      ],
+      "exits": [
+        { "direction": "southeast", "to": "gem-hall-northwest", "label": "Main Hall" }
+      ],
+      "randomEncounter": { "table": "gem-hall", "chancePercent": 16 },
+      "interactions": [
+        {
+          "command": "examine jade gem",
+          "text": "There is a plain jade gem displayed on the shrine. As you lean forward you notice that the gem has a word carved into it, the word is Necrotalia. There is a button below do you wish to press it? <Y/N>",
+          "effects": [
+            { "pressGem": "jade" }
+          ],
+          "prompt": true
+        },
+        { "command": "get jade gem", "text": "You can't seem to take the gem out of it's socket" }
+      ],
+      "source": {
+        "area": "62",
+        "label": 940,
+        "lines": [ 5883, 5970 ]
+      }
+    },
+    {
+      "id": "west-spur-junction",
+      "name": "Western spur junction",
+      "region": "gem-hall",
+      "description": [
+        {
+          "text": "You are now standing in an intersection.  This intersection resembles all the others.  There is a bending hallway to the north and south. There is a short hallway to the west."
+        }
+      ],
+      "exits": [
+        { "direction": "north", "to": "gem-hall-northwest", "label": "Bending hallway" },
+        { "direction": "south", "to": "gem-hall-southwest", "label": "Bending hallway" },
+        { "direction": "west", "to": "blood-gem-shrine", "label": "Short hallway" }
+      ],
+      "randomEncounter": { "table": "gem-hall", "chancePercent": 16 },
+      "source": {
+        "area": "63",
+        "label": 950,
+        "lines": [ 5973, 6041 ]
+      }
+    },
+    {
+      "id": "blood-gem-shrine",
+      "name": "Shrine of the blood gem",
+      "region": "gem-hall",
+      "description": [
+        {
+          "text": "You are now standing at a dead end.  In the closest wall is a small shrine displayed on the shrine is a blood gem."
+        }
+      ],
+      "exits": [
+        { "direction": "east", "to": "west-spur-junction", "label": "Short hallway" }
+      ],
+      "randomEncounter": { "table": "gem-hall", "chancePercent": 16 },
+      "interactions": [
+        {
+          "command": "examine blood gem",
+          "text": "There is a blood coloured gem displayed on the shrine. As you lean forward you notice that the gem has a word carved into it, the word is Evil. There is a button below do you wish to press it? <Y/N>",
+          "effects": [
+            { "pressGem": "blood" }
+          ],
+          "prompt": true
+        },
+        { "command": "get blood gem", "text": "You can't seem to take the gem out of it's socket" }
+      ],
+      "source": {
+        "area": "64",
+        "label": 960,
+        "lines": [ 6044, 6131 ]
+      }
+    },
+    {
+      "id": "white-gem-shrine",
+      "name": "Shrine of the white gem",
+      "region": "gem-hall",
+      "description": [
+        {
+          "text": "You are now standing at a dead end.  Built into the nearest wall is a small shrine.  On the shrine a white gem is displayed."
+        }
+      ],
+      "exits": [
+        { "direction": "northeast", "to": "gem-hall-southwest", "label": "Main hall" }
+      ],
+      "randomEncounter": { "table": "gem-hall", "chancePercent": 16 },
+      "interactions": [
+        {
+          "command": "examine white gem",
+          "text": "There is a plain white gem displayed on the shrine. As you lean forward you notice that the gem has a word carved into it, the word is Necromancer. There is a button below do you wish to press it? <Y/N>",
+          "effects": [
+            { "pressGem": "white" }
+          ],
+          "prompt": true
+        },
+        { "command": "get white gem", "text": "You can't seem to take the gem out of it's socket" }
+      ],
+      "source": {
+        "area": "65",
+        "label": 970,
+        "lines": [ 6134, 6222 ]
+      }
+    },
+    {
+      "id": "blue-gem-shrine",
+      "name": "Shrine of the blue gem",
+      "region": "gem-hall",
+      "description": [
+        {
+          "text": "You are now standing at a dead end.  In the dead end's wall is a small shrine.  Displayed on the shrine is a blue gem."
+        }
+      ],
+      "exits": [
+        { "direction": "northwest", "to": "gem-hall-southeast", "label": "Main Hall" }
+      ],
+      "randomEncounter": { "table": "gem-hall", "chancePercent": 16 },
+      "interactions": [
+        {
+          "command": "examine blue gem",
+          "text": "There is a plain blue gem displayed on the shrine. As you lean forward you notice that the gem has a word carved into it, the word is Xanathus. There is a button below do you wish to press it? <Y/N>",
+          "effects": [
+            { "pressGem": "blue" }
+          ],
+          "prompt": true
+        },
+        { "command": "get blue gem", "text": "You can't seem to take the gem out of it's socket" }
+      ],
+      "source": {
+        "area": "66",
+        "label": 980,
+        "lines": [ 6225, 6313 ]
+      }
+    },
+    {
+      "id": "lift-shaft-base",
+      "name": "Base of the lift shaft",
+      "region": "necrotalia-depths",
+      "description": [
+        {
+          "text": "You are now standing at the base of the lift, above you is a long shaft which the lift descended from.  This seems to be the base of the elevator, it seems impossible to force the lift to return to the top level.  You can not easily see the area around you because it is too dark.  There is a small chaos star which seems to be burning in the middle of several pillars."
+        },
+        {
+          "text": "To the north there is a dark passageway.",
+          "when": { "flag": "statue-open", "is": true }
+        },
+        {
+          "text": "You can see some kind of statue in the shape of a crucified archangel. There is a small hole in the middle of the archangel statue.",
+          "when": { "flag": "statue-open", "is": false }
+        },
+        {
+          "text": "The archangel is holding a rusted sword which you seem to be able to take.",
+          "when": { "flag": "rusted-sword-taken", "is": false }
+        },
+        { "text": "Sir jacob is standing beside the statue." }
+      ],
+      "exits": [
+        {
+          "direction": "north",
+          "to": "necrotalia-throne-room",
+          "label": "Dark tunnel",
+          "when": { "flag": "statue-open", "is": true }
+        }
+      ],
+      "npcs": [ "sir-jacob" ],
+      "interactions": [
+        {
+          "command": "get rusted sword",
+          "when": { "flag": "rusted-sword-taken", "is": false },
+          "text": "You took the rusted sword, you can't use it as a weapon or it would break in a second.",
+          "effects": [
+            { "give": "rusted-sword", "count": 1 },
+            { "setFlag": "rusted-sword-taken", "to": true }
+          ]
+        },
+        {
+          "command": "use rusted sword",
+          "when": { "has": "rusted-sword" },
+          "text": "You push the rusted sword into the small hole in the archangel statue. You hear a click.  The sword clicks in place, the statue opens like a door and you see a dark passageway behind it.",
+          "effects": [
+            { "take": "rusted-sword", "count": 1 },
+            { "setFlag": "statue-open", "to": true }
+          ]
+        },
+        {
+          "command": "examine pillars",
+          "text": "There is an inscription on one of them, it reads:",
+          "effects": [
+            { "read": "pillar-inscription" },
+            { "setFlag": "chaos-star-gate-learned", "to": true }
+          ]
+        },
+        {
+          "command": "use chaos star",
+          "when": { "flag": "chaos-star-gate-learned", "is": true },
+          "text": "You feel a strange pulling sensation.",
+          "effects": [
+            { "moveTo": "camp" }
+          ]
+        },
+        {
+          "command": "talk to sir jacob",
+          "text": "Sir Jacob casts a spell of healing on you. Your familiar is healed.",
+          "effects": [
+            { "heal": "player", "amount": "full" },
+            { "heal": "familiar", "amount": "full" },
+            { "say": "jacob-depths" },
+            { "offerSave": true }
+          ]
+        }
+      ],
+      "source": {
+        "area": "67",
+        "label": 990,
+        "lines": [ 6321, 6481 ]
+      }
+    },
+    {
+      "id": "necrotalia-throne-room",
+      "name": "The throne room of bones",
+      "region": "necrotalia-depths",
+      "description": [
+        {
+          "text": "You are now standing in a large open room, in the middle of the room is a chaos star symbol.  drawn in blood.  On the opposite side of the room is a sort of throne, built of bones.  The floor of this room is littered with skeletons, the room seems devoid of any life."
+        }
+      ],
+      "exits": [
+        {
+          "direction": "south",
+          "to": null,
+          "label": "Dark passage",
+          "scene": "necrotalia-confrontation",
+          "then": {
+            "battle": { "enemy": "necrotalia" }
+          }
+        }
+      ],
+      "source": {
+        "area": "Necrotalia fight",
+        "label": 1000000,
+        "lines": [ 12818, 12934 ]
+      }
+    }
+  ]
+}

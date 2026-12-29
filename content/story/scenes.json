@@ -1,0 +1,515 @@
+[
+  {
+    "id": "legend",
+    "title": "The legend of the four daemons",
+    "trigger": "New game",
+    "beats": [
+      { "text": "Welcome to the world of Forgaia" },
+      {
+        "text": "Land of grass, lakes and great mountains.  Home to the humans and elves this paradise has seen nothing of war for the past 10 000 years. This land has a great legend, I shall tell it to you, 10 000 years ago, 4 daemons of hell rose to power each controlling a sacred element of the planet: Fire, Water, Thunder and Wind. 10 000 years ago, the daemons broke free of the barrier between hell and the normal world and soon caused the planet to suffer, losing it's elemental attributes one by one."
+      },
+      {
+        "text": "First came water, the great oceans of Forgaia began to dissapear.  Thunder followed as the skies would never rain nor shed a bolt of lightning.  As wind lost its power the air became damp and heavy.  And finally fire left Forgaia and neither the humans nor elves could warm themselves.  Indeed, the people prayed to heaven and continued to pray yet there came no reply.  And to add to their dispair monsters, fiends, beasts whatever you should wish to call them began appearing on the lands of Forgaia."
+      },
+      {
+        "text": "They attacked and destroyed many towns all over Forgaia leaving the humans and dwarves on the brink of defeat.  Yet far off in the city of Tol Barad three heroes united, their names: Sir Terenas, Thor Beckmann and Thernard Vicktor.  Together they united and banished the 4 daemons back to the hell they were spawned in, returning peace to Fargaia."
+      },
+      {
+        "text": "Now 10 000 years later, in the mountain city of helmsburg, one boy begins his story...",
+        "waitForPlayer": true
+      }
+    ],
+    "source": {
+      "lines": [ 10887, 10903 ]
+    }
+  },
+  {
+    "id": "helmsburg-morning",
+    "title": "The attack on Helmsburg",
+    "trigger": "After legend",
+    "music": "intro",
+    "then": {
+      "battle": { "enemy": "ork" },
+      "music": "main"
+    },
+    "beats": [
+      {
+        "text": "You wake from your sleep this morning to the sounds of the town's soldiers training for battle, once again you are reminded of your desire to become a great warrior.",
+        "pauseSeconds": 10
+      },
+      {
+        "text": "After a light breakfast you go out to the stable and begin grooming the horses in preparation for your journey to the capital city, Gazkulon.",
+        "pauseSeconds": 10
+      },
+      {
+        "text": "Suddenly one of the horses starts jumping, as if frightened.  You turn your head towards what might be frightening it.  And see several dark red eyes in the shadows. Before you can react, hundreds of orcs jump from the shadows and start slaying the townspeople!  You look around desperately and see your father's sword mounted on the wall.  Quickly you grab the weapon and fly into battle."
+      }
+    ],
+    "source": {
+      "lines": [ 10910, 10923 ]
+    }
+  },
+  {
+    "id": "the-gift",
+    "title": "The gift of fighting",
+    "trigger": "After the first ork falls",
+    "then": {
+      "battle": { "enemy": "ork" }
+    },
+    "beats": [
+      {
+        "text": "`What is this?' you say, `it is as if i have been magically given all the knowledge of how to fight.'  From behind a man approaches and says, `And so you have, young one.  It is a gift, from the gods, a gift to aid you in your upcoming quest.'  `What quest?' you say, `and just who are you?' `hehehe, my name is Jacob, young one, one of the king's paladins, and...here comes one prepare yourself!'",
+        "pauseSeconds": 15
+      }
+    ],
+    "source": {
+      "lines": [ 10931, 10937 ]
+    }
+  },
+  {
+    "id": "what-is-your-name",
+    "title": "What is your name?",
+    "trigger": "After the second ork falls",
+    "then": "character-creation",
+    "beats": [
+      {
+        "text": "`Well done, young one,' Jacob says, `by the way what is your name? `My name?' you say, `well..uh...my name is...uh.....'",
+        "pauseSeconds": 6
+      }
+    ],
+    "source": {
+      "lines": [ 10940, 10942 ]
+    }
+  },
+  {
+    "id": "to-the-square",
+    "title": "To the town square",
+    "trigger": "After character creation",
+    "beats": [
+      {
+        "text": "`Very well, {player} if you wish, you can come with me to the town square to help me dispense with these orks.'  Though you think it would be best to stay here and protect your house, you can't help feeling that you go with him.  You agree and leave for the town square.",
+        "pauseSeconds": 9
+      }
+    ],
+    "source": {
+      "lines": [ 10945, 10949 ]
+    }
+  },
+  {
+    "id": "square-battle",
+    "title": "Battle in the square",
+    "trigger": "After to-the-square",
+    "note": "An ork fight follows each of the three beats.",
+    "beats": [
+      {
+        "text": "You arrive at the town square with Sir Jacob.  Immediately he plunges into battle with an ork.",
+        "pauseSeconds": 5
+      },
+      { "text": "`There's another!,' Sir Jacob yells.", "pauseSeconds": 4 },
+      { "text": "`There are too many!,' you say.", "pauseSeconds": 4 }
+    ],
+    "source": {
+      "lines": [ 10951, 10961 ]
+    }
+  },
+  {
+    "id": "archangel",
+    "title": "The archangel",
+    "trigger": "After the fifth ork falls",
+    "beats": [
+      {
+        "text": "From above a booming voice yells, `That is enough!, begone unclean monsters, begone from this peaceful town!'  As you look towards the sky in search of the source of this voice, you see a bright shape descending towards the ground.  As the bright object nears you can make out a basic outline, it has the shape of an Archangel with a sword drawn.  Immediately the Archangel starts flying about slaying orcs with a mere tap of his sword."
+      },
+      {
+        "text": "Soon afterwards the town square is littered with the corpses of the orcs and the single Archangel hovers over the ground.  You begin to approach the Archangel when it starts speaking, `Young saviour, these times are dark. Doesth thou knowst of the legend of the four demons?'  `Indeed I do great Archangel, why though is it of importance?' you say. `You know then that 10 000 years ago the four demons broke free of the confines of hell and that they began to destroy all life on this planet?'  `Yes, I do,' you say, `but great Archangel what doesth this have to do with these orcs?'  `As it was 10 000 years ago the four demons have once again been released from hell.' `Indeed this is obvious with all the changes our planet has undergone, but why are you telling me this?' you say  `For only one reason I am telling you this, you are the one, the one who will bring these demons back to their hell, I am certain of it.  Young saviour, my time here grows short, go to the Dwarf city of Brionne, there search out the daemon Necrotalia."
+      },
+      {
+        "text": "All of a sudden the angel dissapears into the clouds.  `But, why me?' you say `It seems as if you have a difficult journey ahead of you, young {player} I shall accompany you to Brionne,' Sir Jacob says, `We should be on our way.'",
+        "waitForPlayer": true
+      }
+    ],
+    "source": {
+      "lines": [ 10964, 10990 ]
+    }
+  },
+  {
+    "id": "brionne-arrival",
+    "title": "Arrival in Brionne",
+    "trigger": "After archangel",
+    "then": { "moveTo": "camp" },
+    "beats": [
+      { "text": "The large, crumbling, city of Brionne lay in front of us.", "pauseSeconds": 2 },
+      {
+        "text": "I remember I just stood there in awe, floating above the city was the cursed symbol, the chaos star, it looked like it was burning.",
+        "pauseSeconds": 4
+      },
+      {
+        "text": "Jacob noticed I was staring at it and said `hmph, at least it will give us some light!' as little as he speaks, all his words are valuable.",
+        "pauseSeconds": 4
+      },
+      {
+        "text": "We continued off into the barren city, hearing the howls of fiends, but they never approached us.",
+        "pauseSeconds": 3
+      },
+      {
+        "text": "We came to a less dense area of the city, apparently a gathering area of some kind.  Normally, it wouldn't have interested me except for the large fiery crack in the ground.",
+        "pauseSeconds": 6
+      },
+      {
+        "text": "We gathered some stones and lit a fire.  And now our adventure begins.",
+        "pauseSeconds": 2,
+        "waitForPlayer": true
+      }
+    ],
+    "source": {
+      "lines": [ 10996, 11014 ]
+    }
+  },
+  {
+    "id": "samael-introduction",
+    "title": "Meeting Samael",
+    "trigger": "First visit to abandoned-shop",
+    "beats": [
+      {
+        "text": "You hear a creaking noise from the back of the shop, Sir Jacob moves towards the rear of the shop and steps back in surprise as a dwarf turns the corner.",
+        "pauseSeconds": 2
+      },
+      { "speaker": "Sir Jacob", "character": "sir-jacob", "text": "Just who are you?", "pauseSeconds": 2 },
+      {
+        "speaker": "Dwarf",
+        "character": "samael",
+        "text": "That should be the question I should be asking you, human",
+        "pauseSeconds": 2
+      },
+      {
+        "speaker": "Sir Jacob",
+        "character": "sir-jacob",
+        "text": "I am Sir Jacob, a paladin, this is my friend, {player}",
+        "pauseSeconds": 2
+      },
+      {
+        "speaker": "Dwarf",
+        "character": "samael",
+        "text": "They call me Samael in this god forsaken town. As one of the few survivors of this assault on my fair town I have appointed myself as the shopkeeper, and just what may ye be doin here?",
+        "pauseSeconds": 2
+      },
+      {
+        "speaker": "{player}",
+        "character": "player",
+        "text": "We came here in search of Necrotalia, a daemon. We were told to come by an Archangel, who appeared to us...quite a while ago.",
+        "pauseSeconds": 2
+      },
+      {
+        "speaker": "Samael",
+        "character": "samael",
+        "text": "I see.  Well as one of the last survivors of this town I bid ye welcome and I shall sell to ye just about anything ye see here, or buy items as well.",
+        "pauseSeconds": 2
+      }
+    ],
+    "source": {
+      "lines": [ 597, 618 ]
+    }
+  },
+  {
+    "id": "labyrinth-entrance",
+    "title": "Outside Necrotalia's labyrinth",
+    "trigger": "First visit to hidden-hallway",
+    "beats": [
+      {
+        "speaker": "Sir Jacob",
+        "character": "sir-jacob",
+        "text": "Well, the night air is refreshing, no?",
+        "pauseSeconds": 3
+      },
+      {
+        "speaker": "{player}",
+        "character": "player",
+        "text": "It certainly is...",
+        "pauseSeconds": 1
+      },
+      {
+        "speaker": "Sir Jacob",
+        "character": "sir-jacob",
+        "text": "I believe we are standing near the entrance to Necrotalia's labrynth. Be on your guard, I expect this area to be well protected.",
+        "pauseSeconds": 3
+      }
+    ],
+    "source": {
+      "lines": [ 3676, 3683 ]
+    }
+  },
+  {
+    "id": "xanathus-appears",
+    "title": "Xanathus appears",
+    "trigger": "First visit to encampment-north",
+    "beats": [
+      {
+        "text": "You make out the form of a watch tower.  Suddenly an arrow whizzes by your head.  Up on the tower you notice several skeletons with long bows."
+      },
+      { "speaker": "Sir Jacob", "character": "sir-jacob", "text": "Run!", "pauseSeconds": 4 },
+      {
+        "text": "Sir Jacob casts a spell of excorism on the skeletons, immediately after they shatter into seperate bones."
+      },
+      {
+        "speaker": "Unknown Voice",
+        "character": "xanathus",
+        "text": "ha! ha! ha! amusing... but you can't defeat the armies of the dead which belong to me! the great necromancer Xanathus!",
+        "pauseSeconds": 4
+      },
+      {
+        "speaker": "Sir Jacob",
+        "character": "sir-jacob",
+        "text": "perfect.....{player} go and get him! I'll take care of the skeletons.",
+        "pauseSeconds": 3
+      },
+      {
+        "speaker": "{player}",
+        "character": "player",
+        "text": "Right!",
+        "pauseSeconds": 1
+      }
+    ],
+    "source": {
+      "lines": [ 4274, 4293 ]
+    }
+  },
+  {
+    "id": "xanathus-battle-start",
+    "title": "Cornering Xanathus",
+    "trigger": "Each time the player finds Xanathus",
+    "then": {
+      "battle": { "enemy": "xanathus" }
+    },
+    "beats": [
+      {
+        "speaker": "Xanathus",
+        "character": "xanathus",
+        "text": "Argh! if you won't stop chasing me then you will die!"
+      },
+      { "text": "Xanathus readies his staff" }
+    ],
+    "source": {
+      "lines": [ 14428, 14430 ]
+    }
+  },
+  {
+    "id": "xanathus-defeat",
+    "title": "The fall of Xanathus",
+    "trigger": "Xanathus is defeated",
+    "beats": [
+      { "text": "Xanathus falls to the wound." },
+      { "speaker": "Xanathus", "character": "xanathus", "text": "How could this be?" },
+      { "text": "Obtained gate key from Xanathus' body!" }
+    ],
+    "source": {
+      "lines": [ 14685, 14692 ]
+    }
+  },
+  {
+    "id": "vampire-yields",
+    "title": "The vampire yields",
+    "trigger": "The platform vampire is defeated",
+    "beats": [
+      {
+        "speaker": "Vampire",
+        "character": "gem-hall-vampire",
+        "text": "No! no more! I yield!",
+        "pauseSeconds": 2
+      },
+      {
+        "speaker": "{player}",
+        "character": "player",
+        "text": "Why should I spare you?",
+        "pauseSeconds": 2
+      },
+      {
+        "speaker": "Vampire",
+        "character": "gem-hall-vampire",
+        "text": "because...if you do then I will tell you how to get to Necrotalia.",
+        "pauseSeconds": 4
+      },
+      { "text": "Victory!" }
+    ],
+    "source": {
+      "lines": [ 7551, 7560 ]
+    }
+  },
+  {
+    "id": "necrotalia-confrontation",
+    "title": "Facing Necrotalia",
+    "trigger": "Leaving necrotalia-throne-room",
+    "music": "intro",
+    "then": {
+      "battle": { "enemy": "necrotalia" },
+      "music": "main"
+    },
+    "beats": [
+      {
+        "text": "As you leave the area the blood behind you ignites, sending flames impossibly high.  Turning around you notice that the skeletons on the floor are no longer inanimate, they are standing and clutching short swords and bucklers, amongst the sounds of the flames you hear laughing.",
+        "pauseSeconds": 10
+      },
+      {
+        "speaker": "Unknown Voice",
+        "character": "necrotalia",
+        "text": "You challenge me? you are only a {boy-or-girl}.",
+        "pauseSeconds": 2
+      },
+      {
+        "speaker": "{player}",
+        "character": "player",
+        "text": "Well if you are so confident then why do you hide?",
+        "pauseSeconds": 2
+      },
+      {
+        "speaker": "Unknown Voice",
+        "character": "necrotalia",
+        "text": "Good question, I suppose the great Necrotalia has no reason to hide.",
+        "pauseSeconds": 2
+      },
+      {
+        "speaker": "{player}",
+        "character": "player",
+        "text": "You are Necrotalia? I thought daemons were supposed to be frightening.",
+        "pauseSeconds": 2
+      },
+      {
+        "speaker": "Sir Jacob",
+        "character": "sir-jacob",
+        "text": "Enough, as simple as she appears, daemons are dangerous.",
+        "pauseSeconds": 2
+      },
+      {
+        "speaker": "Necrotalia",
+        "character": "necrotalia",
+        "text": "You attempt to anger me? very well if the only fighting you do is with words, perhaps.  I will show you a better means of fighting. Go forth my minions, eliminate this nuisance.",
+        "pauseSeconds": 4
+      },
+      { "text": "Suddenly the skeletons start marching forward." },
+      {
+        "speaker": "Sir Jacob",
+        "character": "sir-jacob",
+        "text": "You send mere warriors of undeath to fight us? are you too cowardly to fight us yourself?",
+        "pauseSeconds": 4
+      },
+      {
+        "speaker": "Sir Jacob",
+        "character": "sir-jacob",
+        "text": "Very well, I will turn your minions to dust!",
+        "pauseSeconds": 2
+      },
+      {
+        "text": "A blue magical field surrounds Sir Jacob and lashes out towards all the minions in the area.  Soon afterwards all the skeletons collapse into piles of bones.",
+        "pauseSeconds": 3
+      },
+      {
+        "speaker": "Necrotalia",
+        "character": "necrotalia",
+        "text": "Hah! you annoy me with your pitiful magic!"
+      },
+      { "text": "A red magic field surrounds Necrotalia and advances on Sir Jacob.", "pauseSeconds": 3 },
+      { "text": "Sir Jacob falls to one knee and says `I can't move!'", "pauseSeconds": 1 },
+      {
+        "speaker": "Necrotalia",
+        "character": "necrotalia",
+        "text": "You! you will die now!",
+        "pauseSeconds": 3
+      }
+    ],
+    "source": {
+      "lines": [ 12883, 12926 ]
+    }
+  },
+  {
+    "id": "necrotalia-storm",
+    "title": "Storm of Death",
+    "trigger": "Necrotalia reaches 0 hitpoints",
+    "then": "ending",
+    "beats": [
+      { "speaker": "Necrotalia", "character": "necrotalia", "text": "Enough!", "pauseSeconds": 2 },
+      { "text": "Necrotalia casts Storm of Death! You fall to one knee!" }
+    ],
+    "source": {
+      "lines": [ 12429, 12435 ]
+    }
+  },
+  {
+    "id": "pheonix-awakens",
+    "title": "The Pheonix awakens",
+    "trigger": "Necrotalia's gaze of death fails",
+    "then": "ending",
+    "beats": [
+      {
+        "text": "You feel a strange magic field forming around you! Necrotalia notices something",
+        "pauseSeconds": 4
+      },
+      {
+        "speaker": "Necrotalia",
+        "character": "necrotalia",
+        "text": "Could it be? The legendary holy guardian Pheonix?",
+        "pauseSeconds": 4
+      },
+      { "text": "The spell reflects off of the magic field and wounds Necrotalia!", "pauseSeconds": 6 },
+      { "text": "Your familiar is replaced by Pheonix." },
+      { "speaker": "Necrotalia", "character": "necrotalia", "text": "Enough!", "pauseSeconds": 4 },
+      { "text": "Necrotalia casts Storm of Death!", "pauseSeconds": 4 },
+      { "text": "You fall to one knee!", "pauseSeconds": 4 }
+    ],
+    "source": {
+      "lines": [ 12231, 12258 ]
+    }
+  },
+  {
+    "id": "ending",
+    "title": "The end",
+    "trigger": "After necrotalia-storm or pheonix-awakens",
+    "beats": [
+      {
+        "speaker": "Necrotalia",
+        "character": "necrotalia",
+        "text": "Is that all that you could do? you have dissapointed me...",
+        "pauseSeconds": 3
+      },
+      {
+        "speaker": "Unknown Voice",
+        "character": "archangel",
+        "text": "NO! that is enough from you!",
+        "pauseSeconds": 3
+      },
+      { "speaker": "Necrotalia", "character": "necrotalia", "text": "Who?", "pauseSeconds": 3 },
+      {
+        "speaker": "Unknown Voice",
+        "character": "archangel",
+        "text": "I am the archangel that will bring an end to you!",
+        "pauseSeconds": 3
+      },
+      { "text": "The archangel swipes forward and cleaves Necrotalia in two!", "pauseSeconds": 3 },
+      {
+        "speaker": "Necrotalia",
+        "character": "necrotalia",
+        "text": "An archangel thinks that it can do such a thing to me?",
+        "pauseSeconds": 3
+      },
+      { "text": "Necrotalia casts fire! The archangel throws his blade!", "pauseSeconds": 3 },
+      { "text": "The archangel burns to death.  Necrotalia falls to the wound." },
+      {
+        "speaker": "Archangel",
+        "character": "archangel",
+        "text": "Young one! my wound is mortal, come here before it is too late!",
+        "pauseSeconds": 3
+      },
+      {
+        "speaker": "Archangel",
+        "character": "archangel",
+        "text": "Young one, the daemon Necrotalia is destroyed, but more is to be done. head to the City of Helmsburg and find the daemon of poison there you wi......."
+      },
+      {
+        "text": "The archangel falls down and disintegrates into great balls of light.",
+        "pauseSeconds": 10
+      },
+      { "text": "The End" }
+    ],
+    "source": {
+      "lines": [ 8774, 8804 ]
+    }
+  }
+]

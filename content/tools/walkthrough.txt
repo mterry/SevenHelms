@@ -1,0 +1,25 @@
+# One complete run of the original story, played against the package data.
+# "defeat X" stands for winning a fight the player starts by finding X.
+northeast, south, northwest, southeast                      # meet Samael, ambush in the pit
+east, south, east, east, east, get golden skull             # the throne
+west, west, south, east, get key, west, north, west, west   # the jail cell key
+down, east, north, use key 1, east, down, east              # level 2, through the blood pool
+south, use golden skull, north, get chaos star pendant      # the shrine
+north, use chaos star pendant, south, west, down            # shrink the fire
+southwest, west, get strange pendant                        # Samael's pendant
+north, east, down, east, north, get chaos star pendant      # fetch the star back
+south, west, down, northwest, use key 2
+west, west, up, east, north, north, northwest, up, northeast, talk to samael   # burning sphere
+south, northwest, southeast, east, south, west, down, east, north, north
+use chaos star pendant, down, south, south                  # the encampment
+defeat xanathus, use gate key, south, down, use burning sphere, north
+examine orange gem                                          # Hatred
+north, north, west, north, north, north, examine black gem  # Darkness
+south, east, east, east, examine grey gem                   # Death
+west, south, west, west, west, examine blood gem            # Evil
+east, south, east, southeast, examine blue gem              # Xanathus
+northwest, west, southwest, examine white gem               # Necromancer
+northeast, east, north, northeast, examine red gem          # Fire
+southwest, west, northwest, examine jade gem                # Necrotalia
+southeast, southeast                                        # the platform descends
+get rusted sword, use rusted sword, examine pillars, north, south

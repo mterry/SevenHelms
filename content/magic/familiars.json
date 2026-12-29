@@ -1,0 +1,63 @@
+[
+  {
+    "id": "cat",
+    "name": "Cat",
+    "damage": 20,
+    "hitpoints": 10,
+    "mana": 10,
+    "speed": 30,
+    "ability": {
+      "command": "quick attack",
+      "mana": 1,
+      "effect": { "damage": "enemy", "amount": "familiar damage + 20" },
+      "text": "Cat attacks! The {enemy} didn't know what hit it.",
+      "unfinished": "The menu says \"Quick Attack\", the original listens for \"quick hit\", and a capitalisation slip blocks it either way."
+    },
+    "source": {
+      "lines": [ 8290, 8298 ]
+    }
+  },
+  {
+    "id": "toad",
+    "name": "Toad",
+    "damage": 10,
+    "hitpoints": 20,
+    "mana": 15,
+    "speed": 33,
+    "ability": {
+      "command": "jump",
+      "effect": "50% chance to steal from the enemy, using the steal entry in the bestiary.",
+      "text": "Toad jumps! Toad lands on the {enemy}",
+      "successText": "Toad steals {item}"
+    },
+    "source": {
+      "lines": [ 8300, 8308 ]
+    }
+  },
+  {
+    "id": "owl",
+    "name": "Owl",
+    "damage": 15,
+    "hitpoints": 15,
+    "mana": 30,
+    "speed": 25,
+    "ability": { "command": "use owl magic", "effect": "Casts one of the owl spells it has learned." },
+    "source": {
+      "lines": [ 8310, 8319 ]
+    }
+  },
+  {
+    "id": "pheonix",
+    "name": "Pheonix",
+    "damage": 50,
+    "hitpoints": 50,
+    "mana": 50,
+    "speed": 43,
+    "hidden": true,
+    "ability": { "command": "use pheonix spell", "effect": "Casts one of the owl spells it knows." },
+    "note": "Replaces the chosen familiar when the pheonix-awakens scene plays.",
+    "source": {
+      "lines": [ 12242, 12248 ]
+    }
+  }
+]

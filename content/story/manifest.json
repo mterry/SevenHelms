@@ -1,0 +1,9 @@
+{
+  "id": "seven-helms/story",
+  "version": "1.0.0",
+  "title": "Story",
+  "description": "Scenes, dialogue, lore texts, characters, places and ambient lines.",
+  "files": [ "scenes.json", "dialogue.json", "lore.json", "characters.json", "places.json", "ambience.json" ],
+  "dependsOn": [ "seven-helms/world", "seven-helms/bestiary", "seven-helms/audio" ],
+  "extractedFrom": { "file": "src/MUD2.BAS", "commit": "28ab3c85baa503b8099ab8fc5f2eab450eb081b9" }
+}

@@ -1,0 +1,33 @@
+[
+  {
+    "id": "forgaia",
+    "name": "Forgaia",
+    "alsoSpelled": [ "Fargaia" ],
+    "known": [
+      "Land of grass, lakes and great mountains, home to humans, elves and dwarves.",
+      "Its four sacred elements are fire, water, thunder and wind."
+    ]
+  },
+  {
+    "id": "helmsburg",
+    "name": "Helmsburg",
+    "known": [ "Mountain city, the player's home." ]
+  },
+  {
+    "id": "gazkulon",
+    "name": "Gazkulon",
+    "known": [ "The capital. The player was preparing to travel there." ]
+  },
+  {
+    "id": "brionne",
+    "name": "Brionne",
+    "known": [
+      "Dwarf city, in ruins, with a burning chaos star floating above it. The whole playable game takes place here."
+    ]
+  },
+  {
+    "id": "tol-barad",
+    "name": "Tol Barad",
+    "known": [ "City of the three heroes." ]
+  }
+]

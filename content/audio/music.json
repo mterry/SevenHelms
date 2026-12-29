@@ -1,0 +1,66 @@
+[
+  {
+    "id": "ocmain",
+    "use": "Main menu",
+    "loop": true,
+    "file": "files/ocmain.mp3",
+    "seconds": 13.8,
+    "sha256": "3d17c5406f7755b50968841eabf7bbb420eafb0c35781caaea9ae0fa5c98e8be"
+  },
+  {
+    "id": "intro",
+    "use": "Helmsburg morning; approach to Necrotalia (plays once in the prologue, loops before Necrotalia)",
+    "loop": false,
+    "file": "files/intro.mp3",
+    "seconds": 43.4,
+    "sha256": "f759808e27911386f6fb94c64a15f12ca0476d155b9e3245bc2a8b366b23883b"
+  },
+  {
+    "id": "main",
+    "use": "Prologue battles; Necrotalia battle",
+    "loop": true,
+    "file": "files/main.mp3",
+    "seconds": 180.6,
+    "sha256": "4928c819b85deb9de0aaf1ba40c747d8a764d9a98458427702c6fd41ff3fe7bf"
+  },
+  {
+    "id": "encampment",
+    "use": "Surface camp and shop",
+    "loop": true,
+    "file": "files/encampment.mp3",
+    "seconds": 219.0,
+    "sha256": "eff26381de85aa7f7125cb5cf6e5e646a403c1f2b29be0b58b063067ec6e6ccb"
+  },
+  {
+    "id": "underground",
+    "use": "Fiery pit, labyrinth levels 1 and 2",
+    "loop": true,
+    "file": "files/underground.mp3",
+    "seconds": 119.3,
+    "sha256": "58f79c7ba049c99ea46fe1efa8af44ed3a6d6a90753fc6f930c98c034f3244b5"
+  },
+  {
+    "id": "battle",
+    "use": "Random battles on labyrinth levels 1 and 2",
+    "loop": true,
+    "file": "files/battle.mp3",
+    "seconds": 95.2,
+    "sha256": "97747fc5019dc7215a731746baaae049db9149008b5030ffcc8c4dc6de1292fd"
+  },
+  {
+    "id": "harem",
+    "use": "Xanathus' encampment",
+    "loop": true,
+    "file": "files/harem.mp3",
+    "seconds": 226.5,
+    "sha256": "788e64fe1a27d8d6e7f29ea41543870ac7e2a190876d71bb68dfa5424f177d4f"
+  },
+  {
+    "id": "necro",
+    "use": "Necrotalia's labyrinth",
+    "loop": true,
+    "file": "files/necro.mp3",
+    "seconds": 303.6,
+    "sha256": "ed8dc575a7211240c9adb042141b20872aaa93748fc4a28f0390cb55c4e8675c"
+  }
+]

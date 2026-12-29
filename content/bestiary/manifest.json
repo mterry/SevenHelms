@@ -1,0 +1,9 @@
+{
+  "id": "seven-helms/bestiary",
+  "version": "1.0.0",
+  "title": "Bestiary",
+  "description": "Enemies, bosses, their moves, what can be stolen from them, and the encounter tables.",
+  "files": [ "enemies.json", "behaviour.json", "encounters.json" ],
+  "dependsOn": [ "seven-helms/items", "seven-helms/story", "seven-helms/audio", "seven-helms/world" ],
+  "extractedFrom": { "file": "src/MUD2.BAS", "commit": "28ab3c85baa503b8099ab8fc5f2eab450eb081b9" }
+}

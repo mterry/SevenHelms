@@ -1,0 +1,395 @@
+[
+  {
+    "id": "axe-maiden",
+    "name": "Axe Maiden",
+    "hitpoints": { "dice": "2d6", "plus": 0, "levelBonus": true },
+    "steal": { "item": "potion", "label": "a potion" },
+    "source": {
+      "lines": [ 6611, 6613 ]
+    }
+  },
+  {
+    "id": "skeleton",
+    "name": "Skeleton",
+    "hitpoints": { "dice": "2d6", "plus": 0, "levelBonus": true },
+    "undead": true,
+    "steal": { "item": "buckler", "label": "a buckler" },
+    "source": {
+      "lines": [ 6614, 6617 ]
+    }
+  },
+  {
+    "id": "giant-spider",
+    "name": "Giant Spider",
+    "hitpoints": { "dice": "2d6", "plus": 0, "levelBonus": true },
+    "steal": { "item": "potion", "label": "a potion" },
+    "source": {
+      "lines": [ 6618, 6620 ]
+    }
+  },
+  {
+    "id": "zombie",
+    "name": "Zombie",
+    "hitpoints": { "dice": "2d6", "plus": 0, "levelBonus": true },
+    "undead": true,
+    "steal": { "item": "potion", "label": "a potion" },
+    "source": {
+      "lines": [ 6621, 6624 ]
+    }
+  },
+  {
+    "id": "imp",
+    "name": "Imp",
+    "hitpoints": { "dice": "2d6", "plus": 0, "levelBonus": true },
+    "steal": { "item": "short-sword", "label": "a short sword" },
+    "source": {
+      "lines": [ 6625, 6627 ]
+    }
+  },
+  {
+    "id": "ghoul",
+    "name": "Ghoul",
+    "hitpoints": { "dice": "2d6", "plus": 0, "levelBonus": true },
+    "undead": true,
+    "steal": null,
+    "source": {
+      "lines": [ 6628, 6631 ]
+    }
+  },
+  {
+    "id": "ork",
+    "name": "Ork",
+    "hitpoints": { "dice": "2d6", "plus": 0, "levelBonus": true },
+    "sound": "orcspeak",
+    "steal": { "item": "leather-armour", "label": "some leather armour" },
+    "source": {
+      "lines": [ 6632, 6644 ]
+    }
+  },
+  {
+    "id": "corpse",
+    "name": "Corpse",
+    "hitpoints": { "dice": "2d6", "plus": 0, "levelBonus": true },
+    "undead": true,
+    "sound": "undeadspeak",
+    "opening": { "text": "The lunge damages you", "damage": 2 },
+    "steal": { "gold": 100, "label": "another 100 gold coins" },
+    "source": {
+      "lines": [ 6646, 6654 ]
+    }
+  },
+  {
+    "id": "wight-lord",
+    "name": "Wight Lord",
+    "hitpoints": 2000,
+    "speed": 40,
+    "sound": "undeadspeak",
+    "unfinished": "The original means to add 20 to its damage, but tests the wrong value, so it hits like any other enemy. It also needs the jade skull, which cannot be found in a normal run.",
+    "source": {
+      "lines": [ 6661, 6674 ]
+    }
+  },
+  {
+    "id": "wight",
+    "name": "Wight",
+    "hitpoints": { "dice": "2d6", "plus": 15, "levelBonus": true },
+    "steal": { "item": "great-battle-blade", "label": "a great battle blade" },
+    "source": {
+      "lines": [ 7309, 7312 ]
+    }
+  },
+  {
+    "id": "fell-bat",
+    "name": "Fell Bat",
+    "hitpoints": { "dice": "2d6", "plus": 10, "levelBonus": true },
+    "steal": { "item": "potion", "label": "a potion" },
+    "source": {
+      "lines": [ 7313, 7316 ]
+    }
+  },
+  {
+    "id": "wraith",
+    "name": "Wraith",
+    "hitpoints": { "dice": "2d6", "plus": 30, "levelBonus": true },
+    "ethereal": true,
+    "strengthBonus": 5,
+    "steal": null,
+    "source": {
+      "lines": [ 7321, 7328 ]
+    }
+  },
+  {
+    "id": "dire-wolf",
+    "name": "Dire Wolf",
+    "hitpoints": { "dice": "2d6", "plus": 40, "levelBonus": true },
+    "speedBonus": 5,
+    "steal": { "item": "potion", "label": "a potion" },
+    "source": {
+      "lines": [ 7329, 7334 ]
+    }
+  },
+  {
+    "id": "lesser-vampire",
+    "name": "Lesser Vampire",
+    "hitpoints": { "dice": "2d6", "plus": 50, "levelBonus": true },
+    "speedBonus": 15,
+    "strengthBonus": 20,
+    "steal": { "item": "bastard-sword", "label": "a bastard sword" },
+    "source": {
+      "lines": [ 7336, 7342 ]
+    }
+  },
+  {
+    "id": "banshee",
+    "name": "Banshee",
+    "hitpoints": 5,
+    "ethereal": true,
+    "strengthBonus": 5,
+    "steal": { "item": "long-sword", "label": "a long sword" },
+    "source": {
+      "lines": [ 7344, 7351 ]
+    }
+  },
+  {
+    "id": "phantom",
+    "name": "Phantom",
+    "hitpoints": 1,
+    "ethereal": true,
+    "steal": null,
+    "source": {
+      "lines": [ 7353, 7359 ]
+    }
+  },
+  {
+    "id": "zombie-dragon",
+    "name": "Zombie Dragon",
+    "hitpoints": { "dice": "2d6", "plus": 100, "levelBonus": true },
+    "strengthBonus": 20,
+    "unfinished": "Listed as the tenth monster, but the original rolls only 1 to 9, so it never appears.",
+    "steal": { "item": "hard-leather-armour", "label": "some Hard Leather Armour" },
+    "source": {
+      "lines": [ 7361, 7366 ]
+    }
+  },
+  {
+    "id": "platform-vampire",
+    "name": "Lesser Vampire",
+    "boss": true,
+    "hitpoints": { "dice": "2d6", "plus": 25, "levelBonus": true },
+    "speedBonus": 15,
+    "strengthBonus": 20,
+    "onDefeat": {
+      "scene": "vampire-yields",
+      "effects": [
+        { "setFlag": "vampire", "to": "yielded" }
+      ]
+    },
+    "steal": { "item": "bastard-sword", "label": "a bastard sword" },
+    "source": {
+      "lines": [ 7368, 7374 ]
+    },
+    "room": "raised-platform"
+  },
+  {
+    "id": "xanathus",
+    "name": "Xanathus",
+    "boss": true,
+    "title": "the great necromancer",
+    "hitpoints": 150,
+    "speed": 10,
+    "reward": {
+      "experience": 500,
+      "gold": 150,
+      "items": [ "gate-key" ]
+    },
+    "onDefeat": {
+      "scene": "xanathus-defeat",
+      "effects": [
+        { "setFlag": "xanathus-dead", "to": true }
+      ]
+    },
+    "cannotFlee": "You won't run from Xanathus!.",
+    "banishesFamiliar": "Xanathus casts a banishment! you're familiar falls to the ground!",
+    "hunt": {
+      "summary": "Xanathus roams the eight outer areas of the encampment. The player finds him by walking into the area he is in; the watchtowers show where he is.",
+      "areas": [ "NW", "N", "NE", "E", "SE", "S", "SW", "W" ],
+      "startsAt": "NW",
+      "movesWhenPlayerEntersAreaChancePercent": 27.5,
+      "movedText": "Xanathus is moving from the area he was in!",
+      "foundText": "You found Xanathus!",
+      "towerText": "You see Xanathus in the {area} area",
+      "taunts": {
+        "chancePercentEach": 8.3,
+        "lines": [
+          "ha! you can never defeat me.",
+          "You know, i'll never tire from this running.",
+          "Awake O Dead, for there can be no rest for ye beneath the earth.",
+          "You'll never defeat me.",
+          "Bah! the dwarves put up a better fight then you do.",
+          "Once you are dead you shall make excellent warriors of undeath!"
+        ]
+      },
+      "keepsDamageBetweenFights": true,
+      "until": { "flag": "xanathus-dead", "is": true },
+      "areaNames": [
+        "North Western",
+        "Northern",
+        "North Eastern",
+        "Eastern",
+        "South Eastern",
+        "Southern",
+        "South Western",
+        "Western"
+      ],
+      "escape": {
+        "counter": 6,
+        "rule": "Drops by 1 at the start of each player turn and by 1 each time Xanathus acts, except while he is stunned. At 0 he flees to a random area.",
+        "text": "Xanathus flees from you!"
+      }
+    },
+    "moves": [
+      {
+        "id": "cure",
+        "weight": 1,
+        "text": "Xanathus casts a spell of curing on himself.",
+        "effect": { "healSelf": 5 }
+      },
+      {
+        "id": "magic-arrow",
+        "weight": 1,
+        "text": "Xanathus casts magic arrow!",
+        "failChancePercent": 75,
+        "failText": "Xanathus miscasts!",
+        "damage": "0-19",
+        "hitText": "The arrow causes you {damage} damage",
+        "reflectable": true
+      },
+      {
+        "id": "hand-of-dust",
+        "weight": 1,
+        "text": "Xanathus casts Hand of Dust!",
+        "failChancePercent": 75,
+        "failText": "Xanathus miscasts!",
+        "effect": { "playerStrength": -2 },
+        "hitText": "You feel your strength fleeing from you. Your strength is temporarily reduced by 2.",
+        "onFail": "stunned 1-4 turns"
+      },
+      {
+        "id": "prepare-to-flee",
+        "weight": 1,
+        "text": "Xanathus prepares to flee!",
+        "effect": { "turnsUntilEscape": -1 }
+      }
+    ],
+    "unusedMoves": [
+      {
+        "id": "raise-dead",
+        "text": "Xanathus attempts to flee! Xanathus casts raise dead!",
+        "followUp": { "character": "sir-jacob", "text": "Let me handle this you go after him." },
+        "why": "Listed as move 5, but the original rolls only 1 to 4.",
+        "source": {
+          "lines": [ 14396, 14412 ]
+        }
+      }
+    ],
+    "stunnedText": "Xanathus is stunned.",
+    "stunText": "Xanathus is stunned for the next {turns} turn(s).",
+    "steal": { "item": "long-staff", "label": "a long staff" },
+    "source": {
+      "lines": [ 14312, 14420 ]
+    },
+    "reactions": {
+      "spit": "You spit in Xanathus' face. Xanathus wipes it off and laughs",
+      "slash": "You slashed Xanathus in the chest, he staggers back in pain",
+      "thrust": "You lunge forward and pierce Xanathus, he staggers back in pain.",
+      "parry": "You attempt to parry Xanathus' blow.",
+      "parried": "You were successful in parrying Xanathus' blow.",
+      "parryFailed": "You failed to parry Xanathus' blow.  You take 2 damage.",
+      "dodge": "As Xanathus attacks, you attempt to dodge his attack.",
+      "dodged": "You were successfully able to dodge Xanathus' attack.",
+      "dodgeFailed": "You were not successful at dodging the Xanathus' attack. You take 2 damage.",
+      "coupDeGrace": "You grasp Xanathus' head, draw back and crush his skull.",
+      "kick": "You aim your foot and strike Xanathus in the groin.",
+      "kickStuns": "Xanathus stands there in pain and is stunned for the next {turns} turn(s).",
+      "kickMisses": "Xanathus evades the kick.",
+      "punch": "You aim your punch at the Xanathus' face.",
+      "punchStuns": "Xanathus jumps back in surprise and is stunned for the next {turns} turn(s).",
+      "punchMisses": "Xanathus ignores the punch.",
+      "punchAnswer": "Xanathus is angered by your punch.",
+      "judge": "Xanathus' hitpoints appear to be {enemy-hitpoints}."
+    },
+    "stunRule": "A kick or punch stuns him for 1 to 4 turns when 0-49 minus strength is 25 or less.",
+    "familiarArrives": "{familiar} arrives and takes your place."
+  },
+  {
+    "id": "necrotalia",
+    "name": "Necrotalia",
+    "boss": true,
+    "title": "daemon",
+    "hitpoints": 1000,
+    "speed": 15,
+    "onDefeat": { "scene": "necrotalia-storm", "then": "ending" },
+    "cannotFlee": "You won't run from Necrotalia!.",
+    "banishesFamiliar": "Necrotalia casts a banishment! you're familiar falls to the ground!",
+    "opening": { "text": "Necrotalia readies her glowing red sword" },
+    "moves": [
+      { "id": "laugh", "weight": 1, "text": "Necrotalia stands there and laughs" },
+      {
+        "id": "fire",
+        "weight": 1,
+        "text": "Necrotalia casts fire",
+        "failChancePercent": 75,
+        "failText": "Necrotalia miscasts!",
+        "damage": "0-19",
+        "hitText": "The fire causes you {damage} damage.",
+        "reflectable": true
+      },
+      {
+        "id": "gaze-of-death",
+        "weight": 1,
+        "text": "Necrotalia casts Gaze of Death!",
+        "failChancePercent": 9.1,
+        "failText": "Necrotalia miscasts!",
+        "reflectable": true,
+        "effect": "Kills the player outright, except for a 50% chance that the pheonix awakens instead, which wins the fight.",
+        "onSave": { "scene": "pheonix-awakens", "then": "ending" }
+      },
+      { "id": "slash", "weight": 1, "text": "Necrotalia jumps forward and slashes you!", "damage": "1" }
+    ],
+    "unusedMoves": [
+      {
+        "id": "hand-of-dust",
+        "text": "Necrotalia casts hand of dust!",
+        "hitText": "You feel your strength fleeing from you. Your strength is temporarily reduced by 1.",
+        "failChancePercent": 90,
+        "effect": { "playerStrength": -2 },
+        "why": "Listed as move 5, but the original rolls only 1 to 4. The text says 1 strength, the code takes 2.",
+        "source": {
+          "lines": [ 12274, 12294 ]
+        }
+      }
+    ],
+    "reflectText": "The spell reflects off your magic\nThe reflect spell wears off",
+    "steal": { "item": "jade-skull", "label": "a jade skull" },
+    "source": {
+      "lines": [ 12158, 12297 ]
+    },
+    "reactions": {
+      "spit": "You spit in Necrotalia's face. Necrotalia wipes it off and laughs",
+      "slash": "You slashed Necrotalia in the chest, she staggers back in pain",
+      "thrust": "You lunge forward and pierce Necrotalia, she staggers back in pain.",
+      "parry": "You attempt to parry Necrotalia's blow.",
+      "parried": "You were successful in parrying Necrotalia's blow.",
+      "parryFailed": "You failed to parry Necrotalia's blow.  You take 2 damage.",
+      "dodge": "As Necrotalia attacks, you attempt to dodge her attack.",
+      "dodged": "You were successfully able to dodge Necrotalia's attack.",
+      "dodgeFailed": "You were not successful at dodging the Necrotalia's attack. You take 2 damage.",
+      "coupDeGrace": "You grasp Necrotalia's shead, draw back and crush her skull.",
+      "kick": "You aim your foot and strike Necrotalia in the groin.",
+      "kickMisses": "Necrotalia evades the kick.",
+      "punch": "Necrotalia ignores the punch.",
+      "judge": "Necrotalia's hitpoints appear to be {enemy-hitpoints}."
+    },
+    "familiarArrives": "{familiar} arrives and takes your place."
+  }
+]

@@ -1,0 +1,94 @@
+[
+  {
+    "id": "jacob-camp",
+    "character": "sir-jacob",
+    "room": "camp",
+    "lines": [
+      {
+        "when": { "flag": "camp-revisited", "is": false },
+        "text": "We should check out that shop first."
+      },
+      {
+        "when": { "flag": "camp-revisited", "is": true },
+        "text": "No time to waste, let's go down into the fiery pits."
+      }
+    ],
+    "source": {
+      "lines": [ 553, 731 ]
+    }
+  },
+  {
+    "id": "jacob-shop",
+    "character": "sir-jacob",
+    "room": "abandoned-shop",
+    "lines": [
+      {
+        "when": { "flag": "shop-visited", "is": false },
+        "text": "It seems as we can trust this dwarf."
+      }
+    ],
+    "source": {
+      "lines": [ 641, 648 ]
+    }
+  },
+  {
+    "id": "jacob-encampment",
+    "character": "sir-jacob",
+    "room": "hidden-hallway",
+    "lines": [
+      { "text": "Be sure you are prepared." }
+    ],
+    "source": {
+      "lines": [ 3753, 3777 ]
+    }
+  },
+  {
+    "id": "jacob-depths",
+    "character": "sir-jacob",
+    "room": "lift-shaft-base",
+    "lines": [
+      { "text": "Necrotalia should be on this level..." }
+    ],
+    "source": {
+      "lines": [ 6410, 6435 ]
+    }
+  },
+  {
+    "id": "samael-talk",
+    "character": "samael",
+    "room": "abandoned-shop",
+    "lines": [
+      {
+        "when": { "flag": "pendant-quest", "is": "open" },
+        "text": "Yknow, I went down into that labryinth once before...nearly got myself killed doin it too.  Anyways when I was doon there I dropped mi pendant if you go down there and find it I will give ye a nice rare sword in exchange. I'll tell ye somethin tho, I dropped the pendant somewhere on the second level."
+      },
+      {
+        "when": { "flag": "pendant-quest", "is": "complete" },
+        "text": "I see ye haven't gotten yerself killed yet, well good fer ye lad."
+      }
+    ],
+    "source": {
+      "lines": [ 13152, 13165 ]
+    }
+  },
+  {
+    "id": "vampire-hints",
+    "character": "gem-hall-vampire",
+    "room": "raised-platform",
+    "greeting": "So...the puzzle baffles you? We'll I don't betray my lady for free you know. I'll give you a hint for 50 gold coins each.",
+    "reviewText": "Your collected hints:",
+    "offer": "So do you wan't another hint? (50 gold) <Y/N>",
+    "price": 50,
+    "hints": [
+      "If I we're you I'd examine that text carefully, those who made it would never make such grammatical errors for no reason.",
+      "Doesn't it seem odd to you how this whole area's design seems to reflect that symbol...the numerals might have something to do with that...",
+      "Did you notice that gem on the ground on your way in? something to take a closer look at I think..."
+    ],
+    "noMoreHints": "I think you've had enough hints... the vampire returns your gold",
+    "cannotAfford": "What's this? this isn't 50 gold, NO DEAL!",
+    "counter": "vampire-hints-bought",
+    "source": {
+      "lines": [ 384, 457 ]
+    }
+  }
+]

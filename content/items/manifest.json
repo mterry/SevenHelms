@@ -1,0 +1,9 @@
+{
+  "id": "seven-helms/items",
+  "version": "1.0.0",
+  "title": "Items",
+  "description": "Weapons, shields, armour, helms, potions and quest items, plus Samael's shop.",
+  "files": [ "items.json", "shops.json" ],
+  "dependsOn": [ "seven-helms/story", "seven-helms/world" ],
+  "extractedFrom": { "file": "src/MUD2.BAS", "commit": "28ab3c85baa503b8099ab8fc5f2eab450eb081b9" }
+}

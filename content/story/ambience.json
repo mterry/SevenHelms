@@ -1,0 +1,19 @@
+[
+  {
+    "id": "labyrinth-noises",
+    "chancePercentEach": 2.5,
+    "lines": [
+      "You hear a creaking sound.",
+      "An evil laugh penetrates the silence.",
+      "You hear the screaming of an unknown person.",
+      "You begin to shiver from the cold.",
+      "You sense several eyes on you.",
+      "You hear a low moaning sound nearby.",
+      "A woman's high pitched shriek pierces the silence.",
+      "You look down at a gruesome corpse and shudder."
+    ],
+    "source": {
+      "lines": [ 13670, 13683 ]
+    }
+  }
+]

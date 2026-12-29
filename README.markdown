@@ -5,6 +5,10 @@ Most of the original source code is as is, we were actually unable to find the f
 
 I've updated this program to compile with FreeBasic (http://www.freebasic.net/) and I've also extracted and stubbed out the API of the DS4QB2 (DirectSound for QuickBasic) library we used originally which doesn't work in modern Windows systems (not to mention never having the chance of working on Linux).  The parts we used of the DS4QB2 API have been replaced with FBSound which is cross platform.
 
+# Game content
+
+The rooms, story, items, monsters, magic, rules and audio are also available as engine-independent JSON packages in [content/](content/README.md).
+
 # Installation
 
 1. Check yourself for signs of madness, if found please consult a physician.

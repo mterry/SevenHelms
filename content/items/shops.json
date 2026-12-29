@@ -1,0 +1,68 @@
+[
+  {
+    "id": "samael",
+    "name": "Samael's shop",
+    "keeper": "samael",
+    "room": "abandoned-shop",
+    "sells": [
+      { "item": "potion", "price": 10 },
+      { "item": "short-sword", "price": 10 },
+      { "item": "long-sword", "price": 25 },
+      { "item": "bastard-sword", "price": 45 },
+      { "item": "buckler", "price": 15 },
+      { "item": "small-shield", "price": 25 },
+      { "item": "large-shield", "price": 40 },
+      { "item": "leather-armour", "price": 50 },
+      { "item": "hard-leather-armour", "price": 65 },
+      { "item": "short-staff", "price": 25 },
+      { "item": "long-staff", "price": 50 },
+      { "item": "cap", "price": 5 },
+      { "item": "skull-cap", "price": 10 },
+      { "item": "helm", "price": 15 },
+      {
+        "item": "sword-plus-1",
+        "price": 100,
+        "when": { "flag": "pendant-quest", "is": "open" }
+      }
+    ],
+    "buys": [
+      { "item": "potion", "price": 5 },
+      { "item": "short-sword", "price": 5 },
+      { "item": "long-sword", "price": 15 },
+      { "item": "bastard-sword", "price": 22 },
+      { "item": "leather-armour", "price": 25 },
+      { "item": "hard-leather-armour", "price": 32 },
+      { "item": "short-staff", "price": 12 },
+      { "item": "long-staff", "price": 25 },
+      { "item": "cap", "price": 2 },
+      { "item": "skull-cap", "price": 7 },
+      { "item": "helm", "price": 10 },
+      { "item": "sword-plus-1", "price": 50 },
+      { "item": "sword-plus-2", "price": 100 },
+      { "item": "avenger-sword-plus-7", "price": 1000 },
+      { "item": "buckler", "price": 7 },
+      { "item": "small-shield", "price": 12 },
+      { "item": "large-shield", "price": 20 }
+    ],
+    "text": {
+      "greeting": "What can I do fer ye?",
+      "showStock": "Good, here's what I got fer ya.",
+      "bought": "Got {item}",
+      "cannotAfford": "You don't have enough gold for that",
+      "sellPrompt": "What do you wish to sell?",
+      "offer": "Okay I can give ye {price} gold fer each of em how many do ye want to sell me?",
+      "notUnderstood": "ooook...I don't quite understande ye, try again."
+    },
+    "quest": {
+      "item": "strange-pendant",
+      "gives": [ "holy-sword", "burning-sphere" ],
+      "text": "Oh! you have found my pendant! thank you...here is a gift.",
+      "effects": [
+        { "setFlag": "pendant-quest", "to": "complete" }
+      ]
+    },
+    "source": {
+      "lines": [ 13123, 13636 ]
+    }
+  }
+]

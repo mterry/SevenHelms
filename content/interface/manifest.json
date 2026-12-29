@@ -1,0 +1,9 @@
+{
+  "id": "seven-helms/interface",
+  "version": "1.0.0",
+  "title": "Interface text",
+  "description": "Menus, prompts, help screens, credits and system messages of the original.",
+  "files": [ "text.json" ],
+  "dependsOn": [],
+  "extractedFrom": { "file": "src/MUD2.BAS", "commit": "28ab3c85baa503b8099ab8fc5f2eab450eb081b9" }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "standard-enemy",
+  "note": "Every enemy except the two bosses fights this way. The original stores strengthBonus and speedBonus values but reads neither of them in its combat maths.",
+  "opening": "The {enemy} spits at {player} and readies his weapon.",
+  "speed": "2d20",
+  "moves": [
+    {
+      "id": "circle",
+      "weight": 1,
+      "text": "The {enemy} starts circling {player}."
+    },
+    {
+      "id": "attack",
+      "weight": 6,
+      "text": "The {enemy} attacks.",
+      "hitChancePercent": 75,
+      "damage": "1-5",
+      "hitText": "The {enemy} has caused you {damage} damage.",
+      "missText": "The {enemy} missed his attack."
+    },
+    {
+      "id": "hesitate",
+      "weight": 1,
+      "text": "The {enemy} steps back and seems to consider his options.  Thus, he gives {player} an open attack."
+    },
+    {
+      "id": "walk-away",
+      "weight": 1,
+      "text": "The {enemy} feels disgusted that {player} would engage him. He walks away.",
+      "prompt": "Do you wish to run and cut him down",
+      "yes": "As you run up to him he challenges you with a roar.",
+      "no": "You let him get away.",
+      "effect": "None: the fight goes on either way."
+    },
+    {
+      "id": "leap-in",
+      "weight": 1,
+      "text": "The {enemy} leaps in close and starts swinging. As he swipes through your flesh, you become angered. As such, your strength is improved. Yet you still are injured.",
+      "damage": "2",
+      "effect": { "playerStrength": 5 }
+    }
+  ],
+  "damageTaken": "damage minus armour and helm reduction, never below 1. A called familiar takes half of it instead of the player.",
+  "source": {
+    "lines": [ 6485, 6585 ]
+  }
+}

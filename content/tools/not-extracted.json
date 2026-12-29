@@ -1,0 +1,83 @@
+{
+  "about": "Source text that is deliberately not copied into the packages, and why.",
+  "patterns": [
+    {
+      "pattern": "^There (is|are) \\w+ obvious (exit|exits|paths):?$",
+      "why": "Generated from the exits list of each room."
+    },
+    {
+      "pattern": "^\\s+The .*: (south|northeast|northwest)$|^  The ",
+      "why": "Exit labels of the first two rooms, printed the other way round. Held as exits."
+    },
+    {
+      "pattern": "^You see Xanathus in the .* area$",
+      "why": "Held once as hunt.towerText with area names."
+    },
+    {
+      "pattern": "^Equipped (left hand|right hand)? ?.*",
+      "why": "Held as one message template per slot."
+    },
+    {
+      "pattern": "^[A-Z][A-Za-z +0-9(),]*:$",
+      "why": "Inventory and status labels: the item name plus a colon."
+    },
+    {
+      "pattern": "^[A-Z][A-Za-z ]*, $",
+      "why": "Familiar spell names in the status list."
+    },
+    {
+      "pattern": "^\\s*Press [Ss]pacebar to continue$|^\\s*Press Spacebar To Continue$",
+      "why": "Held as waitForPlayer on scenes and one interface message."
+    },
+    {
+      "pattern": "^Save posistion #\\d$",
+      "why": "Held as one template."
+    },
+    {
+      "pattern": "^[A-Z][\\w +]+ {2,}(\\d+|Cost)$",
+      "why": "Shop price list. Held as item and price."
+    },
+    {
+      "pattern": "^Got [\\w +]+$",
+      "why": "Held as one message template in the shop."
+    },
+    {
+      "pattern": "^Samael> Okay I can give ye \\d+ gold fer each of em$",
+      "why": "Held as one offer template plus the price per item."
+    }
+  ],
+  "lines": [
+    {
+      "text": "Aming your foot, you lash out towards his groin.",
+      "why": "Misspelt repeat of the kick text."
+    },
+    {
+      "text": "You press the button, it click easily.",
+      "why": "Misspelt repeat of the button text."
+    },
+    {
+      "text": "Error: No AI protocol chosen",
+      "why": "Debug message."
+    },
+    {
+      "text": "Necrotalia wipes it off and laughs.",
+      "why": "Differs from the kept line by a full stop."
+    },
+    {
+      "text": "Xanathus wipes it off and laughs.",
+      "why": "Differs from the kept line by a full stop."
+    },
+    {
+      "text": "You slashed Necrotalia in the chest, she staggers back in pain.",
+      "why": "Differs from the kept line by a full stop."
+    },
+    {
+      "text": "You slashed Xanathus in the chest, he staggers back in pain.",
+      "why": "Differs from the kept line by a full stop."
+    },
+    {
+      "text": "Xanathus stand there in pain and is stunned for the next ",
+      "why": "Misspelt repeat of the stun text."
+    }
+  ]
+}

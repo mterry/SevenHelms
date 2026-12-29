@@ -1,0 +1,9 @@
+{
+  "id": "seven-helms/audio",
+  "version": "1.0.0",
+  "title": "Audio",
+  "description": "8 music tracks and 3 sound effects with where each one plays.",
+  "files": [ "music.json", "sound-effects.json", "files/" ],
+  "dependsOn": [],
+  "extractedFrom": { "file": "src/MUD2.BAS", "commit": "28ab3c85baa503b8099ab8fc5f2eab450eb081b9" }
+}

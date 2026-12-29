@@ -1,0 +1,1168 @@
+[
+  {
+    "id": "rune-spell-001",
+    "runes": [ "ken", "wak", "yoo" ],
+    "text": "A fireball leaps from your hand!",
+    "effects": [
+      { "damage": "enemy", "amount": 20 }
+    ],
+    "source": {
+      "match": 11410,
+      "lines": [ 11512, 11518 ]
+    }
+  },
+  {
+    "id": "rune-spell-002",
+    "runes": [ "tog", "wir", "gnu" ],
+    "text": "A lightning bolt leaps from your finger tips!",
+    "effects": [
+      { "damage": "enemy", "amount": 10 }
+    ],
+    "source": {
+      "match": 11411,
+      "lines": [ 11519, 11525 ]
+    }
+  },
+  {
+    "id": "rune-spell-003",
+    "runes": [ "ken", "yoo", "wir" ],
+    "text": "Some of your wounds have healed!",
+    "effects": [
+      { "heal": "player", "amount": 2 }
+    ],
+    "source": {
+      "match": 11412,
+      "lines": [ 11526, 11532 ]
+    }
+  },
+  {
+    "id": "rune-spell-004",
+    "runes": [ "yoo", "ken", "wak" ],
+    "text": "You have gained super strength!!!",
+    "effects": [
+      { "raise": "player-strength", "amount": 5 }
+    ],
+    "source": {
+      "match": 11413,
+      "lines": [ 11533, 11536 ]
+    }
+  },
+  {
+    "id": "rune-spell-005",
+    "runes": [ "vas", "rof", "sho" ],
+    "text": "A blast of raw magic erupts from your hands causing you to bleed profusely!",
+    "effects": [
+      { "damage": "enemy", "amount": 15 },
+      { "damage": "player", "amount": 4 }
+    ],
+    "source": {
+      "match": 11414,
+      "lines": [ 11537, 11548 ]
+    }
+  },
+  {
+    "id": "rune-spell-006",
+    "runes": [ "yoo", "ken", "rof" ],
+    "text": "Your opponent bursts into flames!",
+    "effects": [
+      { "damage": "enemy", "amount": 50 }
+    ],
+    "source": {
+      "match": 11415,
+      "lines": [ 11549, 11555 ]
+    }
+  },
+  {
+    "id": "rune-spell-007",
+    "runes": [ "poa", "uch", "wod" ],
+    "text": "You have cast healing upon yourself!",
+    "effects": [
+      { "heal": "player", "amount": 30 }
+    ],
+    "source": {
+      "match": 11416,
+      "lines": [ 11556, 11562 ]
+    }
+  },
+  {
+    "id": "rune-spell-008",
+    "runes": [ "poa", "wod", "uch" ],
+    "text": "You have summoned a greater power of destruction!!!",
+    "effects": [
+      { "damage": "enemy", "amount": 17 }
+    ],
+    "source": {
+      "match": 11417,
+      "lines": [ 11563, 11569 ]
+    }
+  },
+  {
+    "id": "rune-spell-009",
+    "runes": [ "tog", "sho", "yoo" ],
+    "text": "A swarm of hornets has attacked your opponent!",
+    "effects": [
+      { "damage": "enemy", "amount": 14 }
+    ],
+    "source": {
+      "match": 11418,
+      "lines": [ 11570, 11576 ]
+    }
+  },
+  {
+    "id": "rune-spell-010",
+    "runes": [ "tog", "sho", "wak" ],
+    "text": "The ground starts rumbling from a massive earthquake!!!",
+    "effects": [
+      { "damage": "enemy", "amount": 15 },
+      { "damage": "player", "amount": 15 }
+    ],
+    "source": {
+      "match": 11419,
+      "lines": [ 11577, 11588 ]
+    }
+  },
+  {
+    "id": "rune-spell-011",
+    "runes": [ "pud", "pud", "pud" ],
+    "text": "You have cast the spell of equality!",
+    "effects": [
+      { "setHitpoints": "player", "to": "half of player hitpoints" },
+      { "setHitpoints": "enemy", "to": "player hitpoints" }
+    ],
+    "source": {
+      "match": 11420,
+      "lines": [ 11589, 11593 ]
+    }
+  },
+  {
+    "id": "rune-spell-012",
+    "runes": [ "vas", "sho", "tog" ],
+    "text": "A cobra is attacking your opponent!",
+    "effects": [
+      { "damage": "enemy", "amount": 12 }
+    ],
+    "source": {
+      "match": 11421,
+      "lines": [ 11594, 11600 ]
+    }
+  },
+  {
+    "id": "rune-spell-013",
+    "runes": [ "das", "coz", "vas" ],
+    "text": "There is a huge explosion between you and your opponent!",
+    "effects": [
+      { "damage": "player", "amount": 11 },
+      { "damage": "enemy", "amount": 11 }
+    ],
+    "source": {
+      "match": 11422,
+      "lines": [ 11601, 11612 ]
+    }
+  },
+  {
+    "id": "rune-spell-014",
+    "runes": [ "vas", "sho", "fla" ],
+    "text": "A series of enchanted shruikens appear suddenly and hit your opponent!",
+    "effects": [
+      { "damage": "enemy", "amount": 15 }
+    ],
+    "source": {
+      "match": 11423,
+      "lines": [ 11613, 11619 ]
+    }
+  },
+  {
+    "id": "rune-spell-015",
+    "runes": [ "sho", "til", "tog" ],
+    "text": "A flaming blast of fire erupts from your hands and engulfs the enemy in flames!",
+    "effects": [
+      { "damage": "enemy", "amount": 16 }
+    ],
+    "source": {
+      "match": 11424,
+      "lines": [ 11620, 11626 ]
+    }
+  },
+  {
+    "id": "rune-spell-016",
+    "runes": [ "tog", "sho", "poa" ],
+    "text": "You have summoned your familiar to your side!",
+    "effects": [
+      { "damage": "enemy", "amount": 12 }
+    ],
+    "source": {
+      "match": 11425,
+      "lines": [ 11627, 11633 ]
+    }
+  },
+  {
+    "id": "rune-spell-017",
+    "runes": [ "ken", "til", "wir" ],
+    "text": "You have summoned Sir Jacob to your side!!!",
+    "effects": [
+      { "damage": "enemy", "amount": 13 }
+    ],
+    "source": {
+      "match": 11426,
+      "lines": [ 11634, 11640 ]
+    }
+  },
+  {
+    "id": "rune-spell-018",
+    "runes": [ "wak", "ken", "rof" ],
+    "text": "Suddenly it begins to rain frogs!",
+    "effects": [],
+    "source": {
+      "match": 11427,
+      "lines": [ 11641, 11643 ]
+    }
+  },
+  {
+    "id": "rune-spell-019",
+    "runes": [ "ken", "rof", "oje" ],
+    "text": "Nothing happens.",
+    "effects": [],
+    "source": {
+      "match": 11428,
+      "lines": [ 11644, 11646 ]
+    }
+  },
+  {
+    "id": "rune-spell-020",
+    "runes": [ "vas", "coz", "wod" ],
+    "text": "Raw magic whips out of your body and strangles your opponent.",
+    "effects": [
+      { "damage": "enemy", "amount": 13 }
+    ],
+    "source": {
+      "match": 11429,
+      "lines": [ 11647, 11653 ]
+    }
+  },
+  {
+    "id": "rune-spell-021",
+    "runes": [ "til", "sho", "pos" ],
+    "text": "Your body begins to crack and blister while releasing raw pain into your enemy!!",
+    "effects": [
+      { "damage": "enemy", "amount": 18 },
+      { "damage": "player", "amount": 18 }
+    ],
+    "source": {
+      "match": 11430,
+      "lines": [ 11654, 11665 ]
+    }
+  },
+  {
+    "id": "rune-spell-022",
+    "runes": [ "wak", "ken", "wod" ],
+    "text": "You have poisoned your opponent!!!",
+    "effects": [
+      { "damage": "enemy", "amount": 3 }
+    ],
+    "source": {
+      "match": 11431,
+      "lines": [ 11666, 11672 ]
+    }
+  },
+  {
+    "id": "rune-spell-023",
+    "runes": [ "dir", "ken", "wod" ],
+    "text": "A magical Genie appears... What do you get when you cross a sheep with a kangaroo? Cast Pos-Coz-Vas for the answer.",
+    "effects": [],
+    "source": {
+      "match": 11432,
+      "lines": [ 11673, 11677 ]
+    }
+  },
+  {
+    "id": "rune-spell-024",
+    "runes": [ "pos", "coz", "vas" ],
+    "text": "A wooly jumper!",
+    "effects": [],
+    "source": {
+      "match": 11433,
+      "lines": [ 11678, 11680 ]
+    }
+  },
+  {
+    "id": "rune-spell-025",
+    "runes": [ "ken", "til", "vas" ],
+    "text": "Your opponent is strangled by an invisible entity!",
+    "effects": [
+      { "damage": "enemy", "amount": 15 }
+    ],
+    "source": {
+      "match": 11434,
+      "lines": [ 11681, 11687 ]
+    }
+  },
+  {
+    "id": "rune-spell-026",
+    "runes": [ "sho", "wod", "wir" ],
+    "text": "A spell never includes two or more identical rune words.",
+    "effects": [],
+    "source": {
+      "match": 11435,
+      "lines": [ 11688, 11690 ]
+    }
+  },
+  {
+    "id": "rune-spell-027",
+    "runes": [ "pos", "fla", "sho" ],
+    "text": "Suddenly you have very bad cramp!",
+    "effects": [
+      { "damage": "player", "amount": 1 }
+    ],
+    "source": {
+      "match": 11436,
+      "lines": [ 11691, 11698 ]
+    }
+  },
+  {
+    "id": "rune-spell-028",
+    "runes": [ "pos", "uch", "wak" ],
+    "text": "A great, black bat attacks your opponent!",
+    "effects": [
+      { "damage": "enemy", "amount": 4 }
+    ],
+    "source": {
+      "match": 11437,
+      "lines": [ 11699, 11705 ]
+    }
+  },
+  {
+    "id": "rune-spell-029",
+    "runes": [ "rer", "sho", "wir" ],
+    "text": "Elvis is alive!!!",
+    "effects": [],
+    "source": {
+      "match": 11438,
+      "lines": [ 11706, 11708 ]
+    }
+  },
+  {
+    "id": "rune-spell-030",
+    "runes": [ "fla", "rer", "sho" ],
+    "text": "You have killed your opponent!!!",
+    "effects": [
+      { "setHitpoints": "enemy", "to": 0 }
+    ],
+    "source": {
+      "match": 11439,
+      "lines": [ 11709, 11715 ]
+    }
+  },
+  {
+    "id": "rune-spell-031",
+    "runes": [ "wak", "uss", "wir" ],
+    "text": "Pulses of electricity run through your opponent's body!",
+    "effects": [
+      { "damage": "enemy", "amount": 13 }
+    ],
+    "source": {
+      "match": 11440,
+      "lines": [ 11716, 11722 ]
+    }
+  },
+  {
+    "id": "rune-spell-032",
+    "runes": [ "roc", "vas", "vas" ],
+    "text": "Your opponent is sucked into the ground!",
+    "effects": [
+      { "damage": "enemy", "amount": 4 }
+    ],
+    "source": {
+      "match": 11441,
+      "lines": [ 11723, 11729 ]
+    }
+  },
+  {
+    "id": "rune-spell-033",
+    "runes": [ "oje", "coz", "pos" ],
+    "text": null,
+    "effects": [
+      { "damage": "enemy", "amount": 14 }
+    ],
+    "source": {
+      "match": 11442,
+      "lines": [ 11730, 11735 ]
+    }
+  },
+  {
+    "id": "rune-spell-034",
+    "runes": [ "tog", "coz", "poa" ],
+    "text": "Rock hard and hard rock!!!",
+    "effects": [
+      { "setHitpoints": "enemy", "to": 2 }
+    ],
+    "source": {
+      "match": 11443,
+      "lines": [ 11736, 11739 ]
+    }
+  },
+  {
+    "id": "rune-spell-035",
+    "runes": [ "pud", "cal", "das" ],
+    "text": "You have cast a spell of holding!!!",
+    "effects": [],
+    "source": {
+      "match": 11444,
+      "lines": [ 11740, 11742 ]
+    }
+  },
+  {
+    "id": "rune-spell-036",
+    "runes": [ "gnu", "ken", "wak" ],
+    "text": "You have entered a time warp!!!",
+    "effects": [
+      { "heal": "enemy", "amount": 10 },
+      { "heal": "player", "amount": "full" }
+    ],
+    "source": {
+      "match": 11445,
+      "lines": [ 11743, 11747 ]
+    }
+  },
+  {
+    "id": "rune-spell-037",
+    "runes": [ "rof", "sho", "tog" ],
+    "text": "KABOOM!!!!!!",
+    "effects": [
+      { "setHitpoints": "enemy", "to": 1 },
+      { "setHitpoints": "player", "to": 1 }
+    ],
+    "source": {
+      "match": 11446,
+      "lines": [ 11748, 11752 ]
+    }
+  },
+  {
+    "id": "rune-spell-038",
+    "runes": [ "vas", "coz", "pos" ],
+    "text": "You have cast the spell of speed and may cast another spell!!!",
+    "effects": [],
+    "castAgain": true,
+    "source": {
+      "match": 11447,
+      "lines": [ 11753, 11755 ]
+    }
+  },
+  {
+    "id": "rune-spell-039",
+    "runes": [ "sho", "rer", "vas" ],
+    "text": null,
+    "effects": [
+      { "damage": "enemy", "amount": 14 }
+    ],
+    "source": {
+      "match": 11448,
+      "lines": [ 11756, 11761 ]
+    }
+  },
+  {
+    "id": "rune-spell-040",
+    "runes": [ "pos", "sho", "vas" ],
+    "text": "You have cast the spell of weakness!",
+    "effects": [
+      { "damage": "enemy", "amount": 15 }
+    ],
+    "source": {
+      "match": 11449,
+      "lines": [ 11762, 11768 ]
+    }
+  },
+  {
+    "id": "rune-spell-041",
+    "runes": [ "pos", "ken", "wak" ],
+    "text": "Your opponent starts drowning on air!!!",
+    "effects": [
+      { "damage": "enemy", "amount": 17 }
+    ],
+    "source": {
+      "match": 11450,
+      "lines": [ 11769, 11775 ]
+    }
+  },
+  {
+    "id": "rune-spell-042",
+    "runes": [ "yoo", "sho", "vas" ],
+    "text": "Hdgwnconsan;o!!!",
+    "effects": [],
+    "source": {
+      "match": 11451,
+      "lines": [ 11776, 11778 ]
+    }
+  },
+  {
+    "id": "rune-spell-043",
+    "runes": [ "rof", "sho", "tog" ],
+    "text": "I'm sorry but I don't feel like casting that spell.",
+    "effects": [],
+    "unreachable": "Same runes as rune-spell-037, which the original checks first.",
+    "source": {
+      "match": 11452,
+      "lines": [ 11779, 11781 ]
+    }
+  },
+  {
+    "id": "rune-spell-044",
+    "runes": [ "sho", "rof", "yoo" ],
+    "text": "Sorry. That spell is out of order.",
+    "effects": [],
+    "source": {
+      "match": 11453,
+      "lines": [ 11782, 11784 ]
+    }
+  },
+  {
+    "id": "rune-spell-045",
+    "runes": [ "sho", "rof", "oje" ],
+    "text": "Baboom!!!",
+    "effects": [
+      { "damage": "enemy", "amount": 5 }
+    ],
+    "source": {
+      "match": 11454,
+      "lines": [ 11785, 11791 ]
+    }
+  },
+  {
+    "id": "rune-spell-046",
+    "runes": [ "tog", "coz", "wir" ],
+    "text": "What?",
+    "effects": [],
+    "source": {
+      "match": 11455,
+      "lines": [ 11792, 11794 ]
+    }
+  },
+  {
+    "id": "rune-spell-047",
+    "runes": [ "uss", "cal", "oje" ],
+    "text": null,
+    "effects": [
+      { "sound": "beep" }
+    ],
+    "source": {
+      "match": 11456,
+      "lines": [ 11795, 11797 ]
+    }
+  },
+  {
+    "id": "rune-spell-048",
+    "runes": [ "fla", "dir", "roc" ],
+    "text": "You have cast the spell of falling!!! Ha, ha!!!",
+    "effects": [
+      { "sound": "beep", "times": 6 },
+      { "damage": "enemy", "amount": 10 }
+    ],
+    "source": {
+      "match": 11457,
+      "lines": [ 11798, 11811 ]
+    }
+  },
+  {
+    "id": "rune-spell-049",
+    "runes": [ "uch", "gnu", "tog" ],
+    "text": "AAAAAAAAAAAAAAGGGGHHH!!!",
+    "effects": [
+      { "damage": "enemy", "amount": 18 }
+    ],
+    "source": {
+      "match": 11458,
+      "lines": [ 11812, 11818 ]
+    }
+  },
+  {
+    "id": "rune-spell-050",
+    "runes": [ "ken", "uss", "tog" ],
+    "text": "Wimp.",
+    "effects": [
+      { "sound": "beep" },
+      { "setHitpoints": "player", "to": 1 }
+    ],
+    "source": {
+      "match": 11459,
+      "lines": [ 11819, 11823 ]
+    }
+  },
+  {
+    "id": "rune-spell-051",
+    "runes": [ "dop", "fla", "wir" ],
+    "text": "Your opponent's blood begins to boil!",
+    "effects": [
+      { "damage": "enemy", "amount": 15 }
+    ],
+    "source": {
+      "match": 11460,
+      "lines": [ 11824, 11830 ]
+    }
+  },
+  {
+    "id": "rune-spell-052",
+    "runes": [ "das", "pud", "yoo" ],
+    "text": "Your wounds have healed.",
+    "effects": [
+      { "heal": "player", "amount": 15 }
+    ],
+    "source": {
+      "match": 11461,
+      "lines": [ 11831, 11837 ]
+    }
+  },
+  {
+    "id": "rune-spell-053",
+    "runes": [ "arp", "oje", "til" ],
+    "text": null,
+    "effects": [
+      { "clearScreen": true }
+    ],
+    "source": {
+      "match": 11462,
+      "lines": [ 11838, 11840 ]
+    }
+  },
+  {
+    "id": "rune-spell-054",
+    "runes": [ "vas", "sho", "coz" ],
+    "text": "Finish him!!!",
+    "effects": [
+      { "setHitpoints": "enemy", "to": 1 }
+    ],
+    "castAgain": true,
+    "source": {
+      "match": 11463,
+      "lines": [ 11841, 11844 ]
+    }
+  },
+  {
+    "id": "rune-spell-055",
+    "runes": [ "roc", "wod", "wak" ],
+    "text": "You have tilted the scales of Libra!",
+    "effects": [
+      { "setHitpoints": "enemy", "to": 1 },
+      { "heal": "player", "amount": 10 }
+    ],
+    "source": {
+      "match": 11464,
+      "lines": [ 11845, 11852 ]
+    }
+  },
+  {
+    "id": "rune-spell-056",
+    "runes": [ "gnu", "poa", "yoo" ],
+    "text": "You cast the spell of love and have fallen in love with your opponent and decided not to try and kill them THIS TIME.",
+    "effects": [],
+    "source": {
+      "match": 11465,
+      "lines": [ 11853, 11856 ]
+    }
+  },
+  {
+    "id": "rune-spell-057",
+    "runes": [ "arp", "gnu", "oje" ],
+    "text": "SYNTAX ERROR: IDIOT ATTEMPTING TO CAST SPELL>",
+    "effects": [],
+    "source": {
+      "match": 11466,
+      "lines": [ 11857, 11859 ]
+    }
+  },
+  {
+    "id": "rune-spell-058",
+    "runes": [ "uss", "ken", "tog" ],
+    "text": "Your too dumb to be able to cast spell!!!",
+    "effects": [],
+    "source": {
+      "match": 11467,
+      "lines": [ 11860, 11862 ]
+    }
+  },
+  {
+    "id": "rune-spell-059",
+    "runes": [ "wod", "coz", "pos" ],
+    "text": "What ever your do, don't cast Til-Shi-Pos!",
+    "effects": [],
+    "source": {
+      "match": 11468,
+      "lines": [ 11863, 11865 ]
+    }
+  },
+  {
+    "id": "rune-spell-060",
+    "runes": [ "rof", "pos", "cal" ],
+    "text": "Laser beams flash from your eyes and kill your opponent!!!",
+    "effects": [
+      { "setHitpoints": "enemy", "to": 0 }
+    ],
+    "source": {
+      "match": 11469,
+      "lines": [ 11866, 11872 ]
+    }
+  },
+  {
+    "id": "rune-spell-061",
+    "runes": [ "sho", "ken", "rof" ],
+    "text": "A thick poisonous fog surrounds your opponent!",
+    "effects": [
+      { "damage": "enemy", "amount": 14 }
+    ],
+    "source": {
+      "match": 11470,
+      "lines": [ 11873, 11879 ]
+    }
+  },
+  {
+    "id": "rune-spell-062",
+    "runes": [ "fla", "uss", "arp" ],
+    "text": "You freeze your opponent!",
+    "effects": [
+      { "damage": "enemy", "amount": 3 }
+    ],
+    "source": {
+      "match": 11471,
+      "lines": [ 11880, 11885 ]
+    }
+  },
+  {
+    "id": "rune-spell-063",
+    "runes": [ "dop", "wir", "pos" ],
+    "text": "Suddenly you are compelled to nut your opponent!",
+    "effects": [
+      { "damage": "enemy", "amount": 2 }
+    ],
+    "source": {
+      "match": 11472,
+      "lines": [ 11886, 11892 ]
+    }
+  },
+  {
+    "id": "rune-spell-064",
+    "runes": [ "fla", "rof", "cal" ],
+    "text": null,
+    "effects": [],
+    "unfinished": "Meant to play a tune. The tune data is missing from every version of the source.",
+    "source": {
+      "match": 11473,
+      "lines": [ 11893, 11896 ]
+    }
+  },
+  {
+    "id": "rune-spell-065",
+    "runes": [ "wir", "pos", "uch" ],
+    "text": "A lemming falls from the sky and hits your opponent on the head!",
+    "effects": [
+      { "damage": "enemy", "amount": 8 }
+    ],
+    "source": {
+      "match": 11474,
+      "lines": [ 11897, 11903 ]
+    }
+  },
+  {
+    "id": "rune-spell-066",
+    "runes": [ "rof", "cal", "coz" ],
+    "text": "You summon a dragon and try to kill your opponent!!!",
+    "effects": [
+      { "setHitpoints": "enemy", "to": 0 }
+    ],
+    "source": {
+      "match": 11475,
+      "lines": [ 11904, 11910 ]
+    }
+  },
+  {
+    "id": "rune-spell-067",
+    "runes": [ "pos", "uch", "sho" ],
+    "text": "You have cast the spell of suicide!!! You have died.",
+    "effects": [
+      { "setHitpoints": "player", "to": 0 }
+    ],
+    "source": {
+      "match": 11476,
+      "lines": [ 11911, 11915 ]
+    }
+  },
+  {
+    "id": "rune-spell-068",
+    "runes": [ "cal", "coz", "vas" ],
+    "text": "???",
+    "effects": [],
+    "source": {
+      "match": 11477,
+      "lines": [ 11916, 11920 ]
+    }
+  },
+  {
+    "id": "rune-spell-069",
+    "runes": [ "ken", "tog", "poa" ],
+    "text": "???",
+    "effects": [],
+    "source": {
+      "match": 11478,
+      "lines": [ 11918, 11920 ]
+    }
+  },
+  {
+    "id": "rune-spell-070",
+    "runes": [ "uss", "gnu", "rer" ],
+    "text": "W\nh\na\nt\n?\n?\n?",
+    "effects": [],
+    "source": {
+      "match": 11479,
+      "lines": [ 11921, 11930 ]
+    }
+  },
+  {
+    "id": "rune-spell-071",
+    "runes": [ "tog", "poa", "arp" ],
+    "text": "h\na\nt\n?\n?\n?",
+    "effects": [],
+    "source": {
+      "match": 11480,
+      "lines": [ 11923, 11930 ]
+    }
+  },
+  {
+    "id": "rune-spell-072",
+    "runes": [ "gnu", "rer", "oje" ],
+    "text": "Your opponent is electrocuted!",
+    "effects": [
+      { "damage": "enemy", "amount": 16 }
+    ],
+    "source": {
+      "match": 11481,
+      "lines": [ 11931, 11937 ]
+    }
+  },
+  {
+    "id": "rune-spell-073",
+    "runes": [ "poa", "arp", "til" ],
+    "text": "You have raised an undead warrior!",
+    "effects": [
+      { "damage": "enemy", "amount": 15 }
+    ],
+    "source": {
+      "match": 11482,
+      "lines": [ 11938, 11944 ]
+    }
+  },
+  {
+    "id": "rune-spell-074",
+    "runes": [ "das", "yoo", "wak" ],
+    "text": "Babababooom!!!",
+    "effects": [
+      { "setHitpoints": "enemy", "to": 2 }
+    ],
+    "source": {
+      "match": 11483,
+      "lines": [ 11945, 11948 ]
+    }
+  },
+  {
+    "id": "rune-spell-075",
+    "runes": [ "pud", "dir", "wod" ],
+    "text": "You have cast the spell of mirror!",
+    "effects": [
+      { "setHitpoints": "player", "to": "enemy hitpoints" }
+    ],
+    "source": {
+      "match": 11484,
+      "lines": [ 11949, 11952 ]
+    }
+  },
+  {
+    "id": "rune-spell-076",
+    "runes": [ "yoo", "wak", "roc" ],
+    "text": "You have created an enchanted weapon!",
+    "effects": [
+      { "raise": "weapon-damage", "amount": 10 }
+    ],
+    "source": {
+      "match": 11485,
+      "lines": [ 11953, 11956 ]
+    }
+  },
+  {
+    "id": "rune-spell-077",
+    "runes": [ "yoo", "tog", "uss" ],
+    "text": "Splat!",
+    "effects": [
+      { "sound": "beep" },
+      { "damage": "enemy", "amount": 14 }
+    ],
+    "source": {
+      "match": 11486,
+      "lines": [ 11957, 11964 ]
+    }
+  },
+  {
+    "id": "rune-spell-078",
+    "runes": [ "rof", "coz", "wak" ],
+    "text": "Your hair has turned red! Don't move buddy!",
+    "effects": [],
+    "source": {
+      "match": 11487,
+      "lines": [ 11965, 11969 ]
+    }
+  },
+  {
+    "id": "rune-spell-079",
+    "runes": [ "til", "ken", "vas" ],
+    "text": "Don't move buddy!",
+    "effects": [],
+    "source": {
+      "match": 11488,
+      "lines": [ 11967, 11969 ]
+    }
+  },
+  {
+    "id": "rune-spell-080",
+    "runes": [ "tog", "ken", "dir" ],
+    "text": "Ready,\nSteady,\nGO!!!",
+    "effects": [
+      { "damage": "enemy", "amount": 17 }
+    ],
+    "source": {
+      "match": 11489,
+      "lines": [ 11970, 11978 ]
+    }
+  },
+  {
+    "id": "rune-spell-081",
+    "runes": [ "wak", "roc", "vas" ],
+    "text": "The X-Files is rather good. Babylon 5 is great!",
+    "effects": [
+      { "setHitpoints": "enemy", "to": 2 }
+    ],
+    "source": {
+      "match": 11490,
+      "lines": [ 11979, 11984 ]
+    }
+  },
+  {
+    "id": "rune-spell-082",
+    "runes": [ "fla", "ken", "dir" ],
+    "text": "Babylon 5 is great!",
+    "effects": [],
+    "source": {
+      "match": 11491,
+      "lines": [ 11982, 11984 ]
+    }
+  },
+  {
+    "id": "rune-spell-083",
+    "runes": [ "fla", "rer", "sho" ],
+    "text": "Zzzzap!",
+    "effects": [
+      { "damage": "enemy", "amount": 15 }
+    ],
+    "unreachable": "Same runes as rune-spell-030, which the original checks first.",
+    "source": {
+      "match": 11492,
+      "lines": [ 11985, 11991 ]
+    }
+  },
+  {
+    "id": "rune-spell-084",
+    "runes": [ "fla", "rof", "coz" ],
+    "text": "You have turned your opponent into stone!",
+    "effects": [
+      { "damage": "enemy", "amount": 19 }
+    ],
+    "source": {
+      "match": 11493,
+      "lines": [ 11992, 11998 ]
+    }
+  },
+  {
+    "id": "rune-spell-085",
+    "runes": [ "tog", "sho", "yoo" ],
+    "text": "Red lasers flash from your eyes!",
+    "effects": [
+      { "damage": "enemy", "amount": 14 }
+    ],
+    "unreachable": "Same runes as rune-spell-009, which the original checks first.",
+    "source": {
+      "match": 11494,
+      "lines": [ 11999, 12005 ]
+    }
+  },
+  {
+    "id": "rune-spell-086",
+    "runes": [ "ken", "rof", "pos" ],
+    "text": "You have built a shield!",
+    "effects": [
+      { "heal": "player", "amount": 4 }
+    ],
+    "source": {
+      "match": 11495,
+      "lines": [ 12006, 12012 ]
+    }
+  },
+  {
+    "id": "rune-spell-087",
+    "runes": [ "rof", "wir", "pud" ],
+    "text": "You have gained magic armour!",
+    "effects": [
+      { "heal": "player", "amount": 6 }
+    ],
+    "source": {
+      "match": 11496,
+      "lines": [ 12013, 12019 ]
+    }
+  },
+  {
+    "id": "rune-spell-088",
+    "runes": [ "yoo", "sho", "tog" ],
+    "text": null,
+    "effects": [
+      { "clearScreen": true }
+    ],
+    "source": {
+      "match": 11497,
+      "lines": [ 12020, 12022 ]
+    }
+  },
+  {
+    "id": "rune-spell-089",
+    "runes": [ "gnu", "wir", "tog" ],
+    "text": "The ground swallows up your opponent!",
+    "effects": [
+      { "damage": "enemy", "amount": 7 }
+    ],
+    "source": {
+      "match": 11498,
+      "lines": [ 12023, 12029 ]
+    }
+  },
+  {
+    "id": "rune-spell-090",
+    "runes": [ "rof", "wir", "tog" ],
+    "text": "Lightning never strikes twice!",
+    "effects": [],
+    "source": {
+      "match": 11499,
+      "lines": [ 12030, 12031 ]
+    }
+  },
+  {
+    "id": "rune-spell-091",
+    "runes": [ "wod", "uss", "ken" ],
+    "text": "Wierd-a-loony-fantastic-eye-boggling-mania!!!",
+    "effects": [
+      { "setHitpoints": "enemy", "to": 1 },
+      { "setHitpoints": "player", "to": 10 }
+    ],
+    "source": {
+      "match": 11500,
+      "lines": [ 12032, 12036 ]
+    }
+  },
+  {
+    "id": "rune-spell-092",
+    "runes": [ "gnu", "wak", "coz" ],
+    "text": "A tiger forms in the air and attacks your opponent!",
+    "effects": [
+      { "damage": "enemy", "amount": 5 }
+    ],
+    "source": {
+      "match": 11501,
+      "lines": [ 12037, 12043 ]
+    }
+  },
+  {
+    "id": "rune-spell-093",
+    "runes": [ "wod", "coz", "ken" ],
+    "text": "You'll be the death of your opponent one day!",
+    "effects": [
+      {
+        "setHitpoints": "enemy",
+        "to": 0,
+        "note": "The original subtracts from a misspelt variable, so the enemy always dies."
+      }
+    ],
+    "source": {
+      "match": 11502,
+      "lines": [ 12044, 12050 ]
+    }
+  },
+  {
+    "id": "rune-spell-094",
+    "runes": [ "fla", "rer", "cal" ],
+    "text": "Fart the day of the right way!!!",
+    "effects": [],
+    "source": {
+      "match": 11503,
+      "lines": [ 12051, 12053 ]
+    }
+  },
+  {
+    "id": "rune-spell-095",
+    "runes": [ "wod", "wir", "pos" ],
+    "text": null,
+    "effects": [],
+    "source": {
+      "match": 11504,
+      "lines": [ 12054, 12056 ]
+    }
+  },
+  {
+    "id": "rune-spell-096",
+    "runes": [ "dop", "fla", "wir" ],
+    "text": null,
+    "effects": [
+      { "damage": "enemy", "amount": 13 }
+    ],
+    "unreachable": "Same runes as rune-spell-051, which the original checks first.",
+    "source": {
+      "match": 11505,
+      "lines": [ 12057, 12063 ]
+    }
+  },
+  {
+    "id": "rune-spell-097",
+    "runes": [ "fla", "wir", "rof" ],
+    "text": "Your opponent comes out in red spots!",
+    "effects": [
+      { "damage": "enemy", "amount": 1 }
+    ],
+    "source": {
+      "match": 11506,
+      "lines": [ 12064, 12070 ]
+    }
+  },
+  {
+    "id": "rune-spell-098",
+    "runes": [ "wir", "rof", "pos" ],
+    "text": "A hideous monster appears and attacks your opponent!",
+    "effects": [
+      { "damage": "enemy", "amount": 18 }
+    ],
+    "source": {
+      "match": 11507,
+      "lines": [ 12071, 12077 ]
+    }
+  },
+  {
+    "id": "rune-spell-099",
+    "runes": [ "rof", "pos", "cal" ],
+    "text": "Happy Birthday!!!",
+    "effects": [],
+    "unreachable": "Same runes as rune-spell-060, which the original checks first.",
+    "source": {
+      "match": 11508,
+      "lines": [ 12078, 12080 ]
+    }
+  },
+  {
+    "id": "rune-spell-100",
+    "runes": [ "pos", "cal", "uch" ],
+    "text": "Do you know that this is the 100th spell?",
+    "effects": [],
+    "source": {
+      "match": 11509,
+      "lines": [ 12081, 12084 ]
+    }
+  }
+]

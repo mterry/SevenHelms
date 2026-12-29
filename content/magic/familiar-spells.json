@@ -1,0 +1,165 @@
+{
+  "basic": [
+    {
+      "id": "fire",
+      "mana": 5,
+      "damage": 5,
+      "text": "{familiar} casts fire!",
+      "bonusVersusUndead": 20,
+      "bonusText": "Critical Damage!"
+    },
+    {
+      "id": "thunder",
+      "mana": 6,
+      "damage": 5,
+      "text": "{familiar} casts thunder!"
+    },
+    {
+      "id": "wind",
+      "mana": 10,
+      "damage": 5,
+      "text": "{familiar} casts wind!",
+      "banishChancePercent": 40,
+      "banishText": "The wind spell throws the {enemy} far from the battlefield."
+    },
+    {
+      "id": "water",
+      "mana": 4,
+      "damage": 5,
+      "text": "{familiar} casts water!"
+    }
+  ],
+  "owl": [
+    {
+      "id": "fireball",
+      "name": "Fireball",
+      "text": "{familiar} used the fireball spell!",
+      "effect": { "damage": "enemy", "amount": 5 },
+      "learnedBy": "after battle",
+      "source": {
+        "lines": [ 14111, 14111 ]
+      }
+    },
+    {
+      "id": "lightning-bolt",
+      "name": "Lightning Bolt",
+      "text": "{familiar} used the lightning bolt spell!",
+      "effect": { "damage": "enemy", "amount": 6 },
+      "learnedBy": "after battle",
+      "source": {
+        "lines": [ 14128, 14128 ]
+      }
+    },
+    {
+      "id": "healing",
+      "name": "Healing",
+      "text": "{familiar} used the healing spell!",
+      "effect": { "heal": "player", "amount": 5 },
+      "learnedBy": "after battle",
+      "unfinished": "The original swaps current and maximum hitpoints here, so it does not heal as described.",
+      "source": {
+        "lines": [ 14145, 14145 ]
+      }
+    },
+    {
+      "id": "eldritch-storm",
+      "name": "Eldritch Storm",
+      "text": "Your owl used the eldrich storm spell!",
+      "effect": { "damage": "enemy", "amount": 10 },
+      "learnedBy": "after battle",
+      "commandName": "eldrich storm",
+      "source": {
+        "lines": [ 14157, 14157 ]
+      }
+    },
+    {
+      "id": "fire-blast",
+      "name": "Fire Blast",
+      "text": "{familiar} used the fire blast spell!",
+      "effect": { "damage": "enemy", "amount": 7 },
+      "learnedBy": "after battle",
+      "source": {
+        "lines": [ 14174, 14174 ]
+      }
+    },
+    {
+      "id": "cure",
+      "name": "Cure",
+      "text": "{familiar} healed itself!",
+      "effect": { "heal": "familiar", "amount": 10 },
+      "learnedBy": "after battle",
+      "source": {
+        "lines": [ 14190, 14190 ]
+      }
+    },
+    {
+      "id": "augment",
+      "name": "Augment",
+      "text": "{familiar} used the augment spell!",
+      "effect": { "raise": "all-player-stats", "amount": 5 },
+      "learnedBy": "after battle",
+      "source": {
+        "lines": [ 14202, 14202 ]
+      }
+    },
+    {
+      "id": "fortune",
+      "name": "Fortune",
+      "text": "{familiar} used the fortune spell!",
+      "effect": { "gold": "+10% of gold carried" },
+      "learnedBy": "after battle",
+      "source": {
+        "lines": [ 14216, 14216 ]
+      }
+    },
+    {
+      "id": "predict",
+      "name": "Predict",
+      "text": "{familiar} used the predict spell! You were successful at dodging the {enemy}'s attack!",
+      "effect": { "dodge": "next attack (text only in the original)" },
+      "learnedBy": "after battle",
+      "unfinished": "Checks for Fortune, not Predict, before casting.",
+      "source": {
+        "lines": [ 14229, 14230 ]
+      }
+    },
+    {
+      "id": "reflect",
+      "name": "Reflect",
+      "text": "{familiar} casts reflect!",
+      "effect": { "reflect": "next reflectable spell" },
+      "learnedBy": "finishing the game",
+      "source": {
+        "lines": [ 14240, 14240 ]
+      }
+    },
+    {
+      "id": "cura",
+      "name": "Cura",
+      "text": "Pheonix casts cura! 15 HP Cured",
+      "effect": { "heal": "familiar", "amount": 15 },
+      "learnedBy": "after battle",
+      "source": {
+        "lines": [ 14252, 14253 ]
+      }
+    },
+    {
+      "id": "fira",
+      "name": "Fira",
+      "text": "{familiar} used the fira spell!",
+      "effect": { "damage": "enemy", "amount": 14 },
+      "learnedBy": "after battle",
+      "unfinished": "Learning it marks Predict as known instead, so it can never be cast.",
+      "source": {
+        "lines": [ 14266, 14266 ]
+      }
+    }
+  ],
+  "learning": {
+    "chancePercentAfterBattle": 10,
+    "who": "owl owners only",
+    "source": {
+      "lines": [ 13037, 13118 ]
+    }
+  }
+}

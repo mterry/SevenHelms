@@ -1,0 +1,31 @@
+[
+  {
+    "id": "gem-order",
+    "name": "The eight gems",
+    "clue": "platform-symbol",
+    "rule": "Press the button under each gem in the order that its word appears in the platform-symbol text. Those eight words are the only ones capitalised mid-sentence; the names garland and kuja are deliberately lower case. A wrong press does nothing and does not reset progress.",
+    "order": [
+      { "gem": "orange", "word": "Hatred", "room": "orange-gem-passage" },
+      { "gem": "black", "word": "Darkness", "room": "black-gem-shrine" },
+      { "gem": "grey", "word": "Death", "room": "grey-gem-shrine" },
+      { "gem": "blood", "word": "Evil", "room": "blood-gem-shrine" },
+      { "gem": "blue", "word": "Xanathus", "room": "blue-gem-shrine" },
+      { "gem": "white", "word": "Necromancer", "room": "white-gem-shrine" },
+      { "gem": "red", "word": "Fire", "room": "red-gem-shrine" },
+      { "gem": "jade", "word": "Necrotalia", "room": "jade-gem-shrine" }
+    ],
+    "text": {
+      "right": "You press the button, it clicks easily.",
+      "wrong": "You attempt to press the button, it doesn't seem to be able to be pushed.",
+      "solved": "You hear a grinding noise coming from the main hall.",
+      "cannotTake": "You can't seem to take the gem out of it's socket"
+    },
+    "onSolved": [
+      { "setFlag": "gem-puzzle-solved", "to": true },
+      { "setFlag": "vampire", "to": "gone" }
+    ],
+    "source": {
+      "lines": [ 11021, 11115 ]
+    }
+  }
+]

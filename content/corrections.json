@@ -1,0 +1,40 @@
+{
+  "why": "A find-and-replace in the source once turned \"ai\" into \"XanathusAI\" inside ordinary words. The packages hold the repaired text. Nothing else was reworded.",
+  "corrections": [
+    {
+      "line": 14548,
+      "original": "You XanathusAIm your foot and strike Xanathus in the groin.",
+      "corrected": "You aim your foot and strike Xanathus in the groin."
+    },
+    {
+      "line": 14562,
+      "original": "You XanathusAIm your punch at the Xanathus' face.",
+      "corrected": "You aim your punch at the Xanathus' face."
+    },
+    {
+      "line": 14689,
+      "original": "ObtXanathusAIned gate key from Xanathus' body!",
+      "corrected": "Obtained gate key from Xanathus' body!"
+    },
+    {
+      "line": 14835,
+      "original": "You slashed Xanathus in the chest, he staggers back in pXanathusAIn",
+      "corrected": "You slashed Xanathus in the chest, he staggers back in pain"
+    },
+    {
+      "line": 14880,
+      "original": "You lunge forward and pierce Xanathus, he staggers back in pXanathusAIn.",
+      "corrected": "You lunge forward and pierce Xanathus, he staggers back in pain."
+    },
+    {
+      "line": 14989,
+      "original": "You fXanathusAIled to parry Xanathus' blow.  You take 2 damage.",
+      "corrected": "You failed to parry Xanathus' blow.  You take 2 damage."
+    },
+    {
+      "line": 15023,
+      "original": "Xanathus stands there in pXanathusAIn and is stunned for the next {turns} turn(s).",
+      "corrected": "Xanathus stands there in pain and is stunned for the next {turns} turn(s)."
+    }
+  ]
+}
