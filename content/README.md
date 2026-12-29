@@ -20,7 +20,7 @@ Two other files matter: [`KNOWN-ISSUES.md`](KNOWN-ISSUES.md) lists the original'
 
 **Ids.** Everything is referred to by a lower-case id such as `throne-room` or `sword-plus-1`. Treat ids as permanent and change names instead.
 
-**Map.** `world/map.drawio.png` is a map of the game. It can be opened and edited in draw.io. The room names in `rooms.json` come from it, because the code only numbers its rooms. Names repeat (there are four Watch Towers), so use ids to tell rooms apart. `world/layout.json` holds each room's position on the map. Exits in `rooms.json` follow the code; the few places where the map differs are in `KNOWN-ISSUES.md`.
+**Map.** `world/map.drawio` is the map of the game, corrected to match the code. Edit it in draw.io, then export it over `world/map.drawio.png` so the picture stays current; the check below reads only the drawing. Each box holds the room's line number in the source and its name. An arrow means the player can travel that way, by an exit, by using the chaos star, or on the lift under the raised platform. The code only numbers its rooms, so the names come from the map. Names repeat (there are four Watch Towers), so use ids to tell rooms apart. `world/layout.json` holds each room's position on the map.
 
 **Source.** `source.lines` gives the first and last line in `src/MUD2.BAS` that an entry came from.
 
@@ -55,6 +55,7 @@ This needs only Python 3. It checks:
 
 - every reference, flag value and audio file hash
 - that every room can be reached
+- that the map shows the same rooms, names, positions and connections as the data
 - a scripted playthrough from the camp to the ending (`tools/walkthrough.txt`), with every fight assumed won
 - that every piece of text in the source is either in the packages or listed, with a reason, in `tools/not-extracted.json`
 

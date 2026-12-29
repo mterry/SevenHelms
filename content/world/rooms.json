@@ -952,7 +952,7 @@
     },
     {
       "id": "skull-room",
-      "name": "Altar to the Vorpal Blade",
+      "name": "Altar to the Avenger Sword",
       "region": "labyrinth-level-2",
       "description": [
         {
@@ -1577,7 +1577,7 @@
     },
     {
       "id": "inner-encampment",
-      "name": "Armoury",
+      "name": "Inside the Encampment",
       "region": "xanathus-encampment",
       "description": [
         {

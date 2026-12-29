@@ -39,19 +39,8 @@ These were found by reading `src/MUD2.BAS`; the game itself was not compiled or 
 - The archangel's last words point back to Helmsburg, where nothing follows.
 - A shrine room's text puts the pool of blood to the east, but its exit is to the west [2929].
 
-## Where the map and the code disagree
-
-The packages follow the code in every case. All the other connections on `world/map.drawio.png` match it.
-
-| Rooms | Map | Code |
-| --- | --- | --- |
-| Encampment (230) and Below the Platform (990) | One way, down from the Encampment | Both ways, by using the chaos star after reading the pillar inscription. It is a command, not an exit. |
-| Raised Platform (880) and Below the Platform (990) | Both ways | Down only, once the gem puzzle is solved. The text says the lift cannot be made to go back up. |
-| Below the Platform (990) and Summoning Necrotalia (1000000) | Both ways | In only. Going south from there starts the final confrontation. |
-| Dungeon Cells 370 and 390 | 370 is west, 390 is east | 370 is east, 390 is west [1855-1857]. `layout.json` follows the code. |
-
-Two labels on the map also differ from the code. The Watch Tower beside room 740 is numbered 780, but the code calls it 790. Summoning Necrotalia is numbered 100000, but the code uses 1000000. The package spells "The Firey Pit" as "The Fiery Pit".
-
 ## Linked content to change together
 
 The capitalised words in the platform symbol text (Hatred, Darkness, Death, Evil, Xanathus, Necromancer, Fire, Necrotalia) are the clue to the gem order. If that text is rewritten, update `world/puzzles.json` too.
+
+The room names in `world/rooms.json`, the positions in `world/layout.json` and the drawing in `world/map.drawio` must also agree. `tools/validate.py` checks this.

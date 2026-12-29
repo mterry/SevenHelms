@@ -1,6 +1,7 @@
 {
-  "about": "Where each room is drawn on map.drawio.png. x grows to the east and y to the south. A room is a square of roomSize units and x, y is its top left corner. The levels are drawn one below another, so distances between levels mean nothing. Exits in rooms.json decide what connects to what.",
-  "map": "map.drawio.png",
+  "about": "Where each room is drawn on map.drawio. x grows to the east and y to the south. A room is a square of roomSize units and x, y is its top left corner. The levels are drawn one below another, so distances between levels mean nothing. Exits in rooms.json decide what connects to what.",
+  "map": "map.drawio",
+  "mapImage": "map.drawio.png",
   "roomSize": 2,
   "positions": {
     "camp": { "x": 4, "y": 4 },
