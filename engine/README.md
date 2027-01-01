@@ -1,0 +1,51 @@
+# The Seven Helms engine, step 1
+
+A shared world made of songs. This step is one space, one person and no network: the log, the state, the place where songs run, and tests for all of it. The throne room runs on it.
+
+Nothing in the engine knows what fire, a wall or a death is. Those are songs, kept in `rooms/` as data, and read by programs that are data too (`core/core.cbor`).
+
+## How it works
+
+1. **A founding** says what a space is made of: its things, its laws in runes, who sings there and who keeps the log. Its fingerprint is the space's name.
+2. **A turn** is a list of signed songs in order, then a moment of time. Keepers sign it, and it names the turn before it, the fingerprint of the world it starts from, and the time. Time never goes back, and songs never see it.
+3. **The state** is only what the turns lead to. Everyone who lives through the same log gets the same world, bit for bit, or finds out at the next turn.
+4. **A song** runs as a program on a tree machine with a step limit. It is shown what is near, and asks for changes. The engine applies all of them or none. 1,024 steps cost one breath.
+
+| File | What it does |
+| --- | --- |
+| `src/tree.rs` | The machine: runs trees, counts steps, can stop half way and be written down |
+| `src/song.rs` | Turns a sung line into a tree |
+| `src/core.rs` | Loads the programs that say what songs mean |
+| `src/world.rs` | The things in a space, what a song sees, and applying what it asks for |
+| `src/space.rs` | Foundings and turns, and checking them |
+| `src/log.rs` | The log as bytes and as a file, and living it again |
+| `src/sign.rs` | Signatures |
+| `src/solo.rs`, `src/web.rs` | One person playing alone, and the door a browser uses |
+| `core/` | The model of the language in Python, and the script that records what it does |
+
+## Standards
+
+CBOR in its deterministic form (RFC 8949), COSE signatures (RFC 9052) with Ed25519 (RFC 8032, RFC 9864), BLAKE3 fingerprints, WebAssembly.
+
+## Try it
+
+    cargo test                                  # everything
+    cargo run --release --example measure       # how long turns take
+    web/build.sh && python3 -m http.server -d web/dist
+
+The browser build needs `rustup target add wasm32-unknown-unknown`.
+
+## How it is checked
+
+- `tests/matches_the_model.rs` replays programs, songs and turns recorded from the language's own model, including random ones. Answers, step counts and the whole state have to match.
+- `tests/log.rs` cuts the log short, changes bytes, drops and moves turns, forges and repeats songs, and plays the throne room to its way out.
+- `tests/browser.cjs` plays the page in a real browser and compares its world with the one the native engine makes from the same songs.
+- After a change to the model, run `python3 core/export.py` and commit what it writes. The automatic checks fail if that was forgotten.
+
+## Not here yet
+
+- **Other people.** Turns can already need several keepers and hold several people's songs, but nothing sends them anywhere.
+- **Chance**, which the language can't ask for yet.
+- **Arriving.** Everyone who sings in a space is named in its founding.
+- **A database.** The log is one file, or the browser's own storage, and a space is rebuilt from it each time it opens.
+- **A settled language.** The programs in `core/` are a proposal. A space writes down which ones it was founded on, so changing them makes new spaces and never changes old ones, and an old space needs the engine it was founded on.

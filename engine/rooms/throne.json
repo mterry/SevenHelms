@@ -1,0 +1,141 @@
+{
+  "title": "The throne room",
+  "things": [
+    {
+      "breath": 4000
+    },
+    {
+      "in": 1,
+      "breath": 60
+    },
+    {
+      "in": 1,
+      "form": 5,
+      "time": 1
+    },
+    {
+      "in": 1,
+      "form": 3,
+      "time": 1
+    },
+    {
+      "in": 1,
+      "form": 3,
+      "breath": 200,
+      "rest": 200,
+      "sings": true
+    },
+    {
+      "in": 1,
+      "form": 3,
+      "breath": 200,
+      "rest": 200,
+      "sings": true
+    }
+  ],
+  "you": 6,
+  "laws": [
+    {
+      "says": "When fire touches a thing, fire breaks one form from it.",
+      "song": "pi le peal mu mu peal le le pa pa mu lu mu mi mu"
+    },
+    {
+      "says": "When time passes over fire, one breath goes from the fire to the room.",
+      "song": "pi peal pi mu mu peal pe pa pa mu mo pe pa pa mu pu mu mi mu"
+    },
+    {
+      "says": "When a soul is without form, all its breath goes to the room.",
+      "song": "pi mep le la mu mu mep pe ma mu mu mo pe ma mu mu pu mu mi mu"
+    },
+    {
+      "says": "When a song is without form, it becomes something without a song.",
+      "song": "pi me le la mu mu me me la pu mu mi mu"
+    },
+    {
+      "says": "When a song comes to have no room for breath, it becomes something without a song.",
+      "song": "pi me me te la mu pu mu me me la pu mu mi mu"
+    },
+    {
+      "says": "When a song is still and short of breath, one breath goes from the room to it.",
+      "song": "pi me ti mu mu pi me pe ta mu mu la mu mo pe pa pa mu me pe pa pa mu pu mu mu mi mu"
+    },
+    {
+      "says": "When a song ends another's song, or its form, or turns it to stone, the singer is remembered for it.",
+      "song": "pi me po la mu me la le la li leip li pu mu po po me po la mu me la le la li leip li pu mu pu mu mi mu"
+    },
+    {
+      "says": "When fire becomes water, a way opens.",
+      "song": "pi peal leal pu mu ma la mom pu mu mi mu",
+      "carved": 3
+    }
+  ],
+  "enter": "You wake on cold flagstones with your hands tied to nothing. One torch burns. There is a throne with no one on it, and a wall where a door ought to be, and somebody in the corner who hasn't decided about you yet.",
+  "names": {
+    "1": "the throne room",
+    "2": "the torch",
+    "3": "the wall",
+    "4": "the throne",
+    "5": "the prisoner",
+    "6": "you"
+  },
+  "kinds": [
+    {
+      "rune": "lem",
+      "noun": "person"
+    },
+    {
+      "rune": "lep",
+      "noun": "living thing"
+    },
+    {
+      "rune": "peal",
+      "noun": "fire",
+      "new": "Something bright takes hold of nothing, and holds on. There is a fire on the flagstones.",
+      "become": "{T} catches from one end to the other, and every shadow in the room jumps back."
+    },
+    {
+      "rune": "leal",
+      "noun": "water",
+      "new": "The air sweats, then lets go, and water finds the low places between the stones.",
+      "become": "{T} shines, leans, and falls, and where it was there is only water, still rocking."
+    },
+    {
+      "rune": "leip",
+      "noun": "stone",
+      "new": "Something heavy arrives without falling. A stone sits there as if it always had.",
+      "become": "{T} goes grey from the edges in, and the last of its movement sets hard."
+    },
+    {
+      "rune": "lial",
+      "noun": "air",
+      "new": "A breath of air turns over, and smells of somewhere else.",
+      "become": "{T} thins, piece by piece, until you are looking at the wall behind it."
+    }
+  ],
+  "telling": {
+    "person": "{T} draws a breath, and looks at you.",
+    "living": "{T} still breathes, but nobody is in there to sing.",
+    "gone": "Everything that was {t} goes out of it, and the room is that much quieter.",
+    "broken": "A piece of {t} comes away and rings on the floor.",
+    "hurt": "It goes through you, white and close, and part of you doesn't come back.",
+    "way": "Stone drags on stone, and a line of dark opens in the wall where there was never a door.",
+    "shut": "The dark line in the wall thins, and is a wall.",
+    "left": "You step through. Behind you the room lets its breath out.",
+    "back": "You step back through, and the old cold is waiting.",
+    "marked": "Something settles on you, light as ash. It won't brush off.",
+    "taught": "The song goes into {t} and doesn't come out. It's listening now.",
+    "gift": "Warmth goes from you to {t}.",
+    "moved": "{T} isn't where it was.",
+    "quiet": "The last note hangs there, and whatever it touched isn't something you can see.",
+    "failed": "The throne shivers.",
+    "spent": "You open your mouth, and there is no breath left to sing with.",
+    "dead": "You have no song left.",
+    "rest": [
+      "You wait, and breathe.",
+      "A drop falls somewhere you can't see.",
+      "You count the stones, and lose count.",
+      "Dust turns over in the light.",
+      "You rest your head on your knees, and some of the breath comes back."
+    ]
+  }
+}

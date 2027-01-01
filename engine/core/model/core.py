@@ -1,0 +1,193 @@
+"""THE CORE, as trees. A song is data: a tree made of its runes and nothing else, so a word and its runes are the same tree.
+One program, SING, reads a song and a view and answers with requests. RULE does the same for a song that waits. Both are trees and run on the tree machine.
+Python here only builds those two trees; it is never asked what a song means."""
+import sys; sys.dont_write_bytecode=True
+sys.path.insert(0,__import__('os').path.dirname(__file__) if '__file__' in globals() else '.')
+import words as _W
+from words import A,fun,lam,ev,fork,tri,iff,un,fix,ME,EQ,nat,unnat,lst,unlst,L,K,Machine
+def _memo(f):
+    c={}
+    def g(v,e):
+        if not isinstance(e,_W.App): return f(v,e)
+        k=(v,id(e))
+        if k not in c: c[k]=(f(v,e),e)
+        return c[k][0]
+    return g
+_W.lam=lam=_memo(_W.lam); _W.lamd=_memo(_W.lamd)
+def iff(c,yes,no):
+    """Only the branch that is chosen is ever given its names, so what isn't chosen costs nothing."""
+    vs=sorted(_W.fv(yes)|_W.fv(no)); Y=ev(fun(' '.join(vs),yes)); N=ev(fun(' '.join(vs),no)); e=A(tri(Y,(L,N),L),c)
+    return A(e,*vs) if vs else e
+RUNES='ma la pa ta mo lo po to me le pe te mu lu pu tu mi li pi ti'.split()
+# the smallest trees there are, used as names. A rune is a stem holding its consonant and vowel; a deed is a fork: which deed, and its two pieces
+SMALL=[L,K,(K,),(L,L),(K,L),(L,K)]; TAG=dict(mu=SMALL[0],lu=SMALL[1],pu=SMALL[2],tu=SMALL[3],li=SMALL[4],la=SMALL[5],pa=((K,),),name=(K,K),share=(K,(K,)))
+def node(tag,a,b=L): return (TAG[tag],(a,b))
+R={r:((SMALL['mlpt'.index(r[0])],SMALL['aoeui'.index(r[1])]),) for r in RUNES}; RUNE_OF={v:r for r,v in R.items()}
+OPS='take make least none move tie teach touch name refuse cant done join part mark'.split(); OP={o:nat(i) for i,o in enumerate(OPS)}
+n_=[0]
+def new(k=1): n_[0]+=1; return [f'{c}{n_[0]}' for c in 'xyzuv'[:k]]
+def let(e,f): v,=new(); return A(lam(v,f(v)),e)
+FST=ev(tri(L,L,fun('q r','q'))); SND=ev(tri(L,L,fun('q r','r')))
+def fst(e): return A(FST,e)
+def snd(e): return A(SND,e)
+def split(e,f): return f(fst(e),snd(e))
+def shape(e,leaf,stem,forked): return A(tri(leaf,fun('_s',stem),fun('_p _q',forked)),e)
+_rec={}
+def known(c):
+    """A tree that knows one tree by sight, and says yes or no."""
+    if c not in _rec: _rec[c]=ev(tri(L,fun('_1',K),fun('_1 _2',K)) if c==L else tri(K,fun('_1',A(known(c[0]),'_1')),fun('_1 _2',K)) if len(c)==1 else tri(K,fun('_1',K),fun('_1 _2',iff(A(known(c[0]),'_1'),A(known(c[1]),'_2'),K))))
+    return _rec[c]
+ISLEAF=known(L); FST=ev(tri(L,L,fun('q r','q'))); SND=ev(tri(L,L,fun('q r','r')))
+STEM=ev(tri(K,fun('_1',L),fun('_1 _2',K)))
+SAME=fix(fun('a b',A(tri(fun('w b',A(ISLEAF,'b')),fun('m w b',A(tri(fun('m w',K),fun('n m w',ME('m','n')),fun('_1 _2 m w',K)),'b','m','w')),fun('p q w b',A(tri(fun('p q w',K),fun('_1 p q w',K),fun('r s p q w',iff(ME('p','r'),ME('q','s'),K))),'b','p','q','w'))),'a','w','b')))
+def eq(a,b):
+    if isinstance(b,tuple): return A(known(b),a)
+    if isinstance(a,tuple): return A(known(a),b)
+    return A(SAME,a,b)
+def no(c): return iff(c,K,L)
+def both(a,b): return iff(a,b,K)
+def either(a,b): return iff(a,L,b)
+def oneof(e,rs):
+    c=eq(e,R[rs[-1]])
+    for r in rs[-2::-1]: c=either(eq(e,R[r]),c)
+    return c
+def got(e,yes,none=L): return let(e,lambda t:iff(isleaf(t),none,yes(t)))
+ISLEAF=ev(tri(L,fun('q',K),fun('q r',K)))
+def isleaf(t): return A(ISLEAF,t)
+def case(d,opts,other=L):
+    e=other; o=dict(opts); rune=o.pop('rune',None)
+    for t,h in reversed(list(o.items())): e=iff(eq(fst(d),TAG[t]),h(fst(snd(d)),snd(snd(d))),e)
+    return iff(A(STEM,d),rune(d,d) if rune else other,e)
+def req(o,x=L,q=L,n=L,y=L,r=L): return fork(OP[o],fork(x,fork(q,fork(n,fork(y,r)))))
+def one(r): return fork(r,L)
+APPEND=fix(fun('a b',iff(isleaf('a'),'b',un('h','t',fork('h',ME('t','b')),'a'))))
+GE=fix(fun('a b',iff(isleaf('b'),L,iff(isleaf('a'),K,un('p','r',un('q','s',iff(eq('r','s'),iff(eq('p','q'),L,eq('p',K)),ME('r','s')),'b'),'a')))))
+# thing = (id,((form,(breath,(rest,time))),(where,song)))     view = (names so far,(who,things))     who = (lo,(po,(to,(faced,(here,event)))))
+def th(t,f): return split(t,lambda i,r:split(r,lambda am,s:split(s,lambda at,w:split(w,lambda so,mk:f(i,am,at,so)))))
+def marks(t): return snd(snd(snd(snd(t))))
+def ident(t): return split(t,lambda i,r:i)
+AMT=ev(fun('q t',th('t',lambda i,am,at,so:split(am,lambda f,r:split(r,lambda p,s:split(s,lambda e,m:
+    iff(eq('q',R['le']),f,iff(eq('q',R['pe']),p,iff(eq('q',R['te']),e,iff(eq('q',R['pi']),m,iff(isleaf(so),L,K))))))))))) 
+def path(p):
+    e='v'
+    for c in p: e=fst(e) if c=='f' else snd(e)
+    return ev(lam('v',e))
+GET={k:path(p) for k,p in dict(b='f',w='sf',ts='ss',lo='sff',po='sfsf',to='sfssf',faced='sfsssf',here='sfssssf',e='sfsssss').items()}
+class V_(dict):
+    def __init__(s,v): s.v=v
+    def __missing__(s,k): return A(GET[k],s.v)
+def who(v,f): return f(V_(v))
+BYID=fix(fun('i ts',iff(isleaf('ts'),L,un('h','t',iff(eq(ident('h'),'i'),'h',ME('i','t')),'ts'))))
+FIRST=fix(fun('f ts',iff(isleaf('ts'),L,un('h','t',iff(A('f','h'),'h',ME('f','t')),'ts'))))
+WHOSE=['lo','po','to']; Q3=['le','pe','te','pi']
+# is this an amount: two breath, all my breath, enough breath, the singer's breath
+AMOUNT=ev(lam('d',case('d',dict(pa=lambda a,b:L,mu=lambda a,b:both(oneof(a,Q3),oneof(b,WHOSE+['ma','ta']))),K)))
+# is this a quality of the thing itself, rather than another thing that it holds or touches
+QUAL=fix(lam('d',case('d',dict(pu=lambda a,b:L,rune=lambda a,b:oneof('d',['le','pe','te','pi','me','ti']),pa=lambda a,b:oneof(a,['le','pe','te','pi','me']),la=lambda a,b:either(oneof(a,WHOSE),ME(a)),mu=lambda a,b:either(both(eq(a,R['me']),ME(b)),A(AMOUNT,'d'))),K)))
+MOM=node('mu',R['mo'],R['mo']); BESIDE=fork(K,K); AWAY=fork(K,(K,)); LOM=node('mu',R['lo'],R['mo']); LELOM=node('mu',R['le'],LOM); MEP=node('mu',R['me'],R['pe']); NOTHING=node('la',R['ma']); REFUSE=node('la',R['me'])
+def without(b): return both(eq(fst(b),TAG['la']),no(eq(fst(fst(snd(b))),TAG['li'])))      # without a thing. 'Neither form nor breath' is air, a thing
+def is_when(d,f,other): return case(d,dict(mu=lambda a,b:case(a,dict(mu=lambda p,c:iff(eq(p,R['pi']),f(c,b),other)),other)),other)
+# which quality a piece is about
+ABOUT=fix(lam('d',case('d',dict(rune=lambda a,b:'d',pa=lambda a,b:ME(a),la=lambda a,b:ME(a),mu=lambda a,b:ME(a)),L)))
+HAS=fix(fun('d s',iff(isleaf('s'),K,iff(eq(fst('s'),'d'),L,ME('d',snd('s'))))))
+MEMBER=fix(fun('q s',iff(isleaf('s'),K,iff(eq(fst('s'),'q'),L,ME('q',snd('s'))))))
+# is the thing t what d says? What is said last wins: mud with breath has breath, though mud has none. s holds the qualities already spoken for
+IS=fix(fun('v t d s',case('d',dict(
+    rune=lambda a,b:iff(oneof('d',['le','pe','te','pi','me']),either(A(MEMBER,'d','s'),A(GE,A(AMT,'d','t'),nat(1))),iff(eq('d',R['ma']),L,who('v',lambda V:eq(ident('t'),iff(eq('d',R['lo']),V['lo'],iff(eq('d',R['po']),V['po'],iff(eq('d',R['to']),V['to'],iff(eq('d',R['mo']),V['here'],K)))))))),
+    pa=lambda q,n:either(A(MEMBER,q,'s'),A(GE,A(AMT,q,'t'),n)),
+    la=lambda a,b:iff(A(QUAL,'d'),either(A(MEMBER,A(ABOUT,a),'s'),no(ME('v','t',a,L))),no(ME('v','t',a,L))),
+    pu=lambda a,b:A(HAS,'d',marks('t')),
+    li=lambda a,b:either(ME('v','t',a,'s'),ME('v','t',b,'s')),
+    mu=lambda a,b:iff(eq('d',MOM),th('t',lambda _i,am,at,so:eq(at,BESIDE)),who('v',lambda V:iff(A(AMOUNT,'d'),
+        iff(eq(b,R['ma']),L,iff(eq(b,R['ta']),A(GE,A(AMT,a,'t'),A(AMT,R['te'],'t')),
+            A(GE,A(AMT,a,'t'),A(AMT,a,A(BYID,iff(eq(b,R['lo']),V['lo'],iff(eq(b,R['po']),V['po'],V['to'])),V['ts']))))),
+        iff(A(QUAL,b),both(ME('v','t',b,'s'),ME('v','t',a,fork(A(ABOUT,b),'s'))),
+        both(ME('v','t',a,'s'),iff(eq(b,LOM),eq(ident('t'),V['faced']),iff(eq(b,R['mo']),L,
+            let(ident('t'),lambda i:let(without(b),lambda w_:let(iff(w_,fst(snd(b)),b),lambda in_:
+                iff(isleaf(A(FIRST,lam('o',both(th('o',lambda _i,am,at,so:eq(at,i)),ME('v','o',in_,L))),V['ts'])),w_,no(w_))))))))))))),K)))
+NAMED=fix(fun('d b',iff(isleaf('b'),L,un('h','t',split('h',lambda n,i:iff(eq(n,'d'),fork(i,L),ME('d','t'))),'b'))))
+HEAD=fix(lam('d',case('d',dict(rune=lambda a,b:'d',pa=lambda a,b:ME(a),la=lambda a,b:ME(a),mu=lambda a,b:ME(a),li=lambda a,b:ME(a)),L)))
+# which thing does this piece speak of? Someone in the song, a thing already spoken of, what I face, or the first other thing here that fits
+WHICH=ev(fun('v d',who('v',lambda V:
+    iff(eq('d',R['lo']),A(BYID,V['lo'],V['ts']),iff(eq('d',R['po']),A(BYID,V['po'],V['ts']),iff(eq('d',R['to']),A(BYID,V['to'],V['ts']),iff(eq('d',R['mo']),A(BYID,V['here'],V['ts']),iff(eq('d',LELOM),A(BYID,V['faced'],V['ts']),
+    let(A(NAMED,'d',V['b']),lambda n:iff(isleaf(n),A(FIRST,lam('o',both(both(no(eq(fst(snd(snd('o'))),AWAY)),iff(oneof(A(HEAD,'d'),WHOSE),L,no(either(eq(ident('o'),V['lo']),either(eq(ident('o'),V['to']),eq(ident('o'),V['here'])))))),A(IS,'v','o','d',L))),V['ts']),split(n,lambda i,_n:A(BYID,i,V['ts'])))))))))))) 
+CALLS=[False]     # does a song that speaks of a thing that isn't here call it?
+KEYED=fork(K,K)
+def find(v,d,f):
+    if not CALLS[0]: return got(A(WHICH,v,d),f)
+    F=lam('_t',f('_t'))
+    return let(A(WHICH,v,d),lambda t:iff(isleaf(t),iff(both(no(A(STEM,d)),oneof(A(HEAD,d),['le','pe','me'])),
+        got(A(BECOME,fork(KEYED,d),d),lambda b:got(f(fork(fork(KEYED,d),fork(fork(L,fork(L,fork(L,L))),fork(L,fork(L,L))))),lambda r:fork(req('make',L,d),A(APPEND,b,r)))),L),f(t)))
+# what a thing must become for a description to be true of it
+BECOME=fix(fun('i d',case('d',dict(
+    rune=lambda a,b:iff(oneof('d',['le','pe','te','pi','me','ti']),one(req('least','i','d',nat(1))),iff(either(oneof('d',['ma','mo']),both(oneof('d',WHOSE),no(either(isleaf('i'),eq(fst('i'),fork(K,K)))))),L,one(req('cant')))),
+    pa=lambda q,n:one(req('least','i',q,n)),
+    pu=lambda a,b:one(req('mark','i','d')),
+    la=lambda a,b:case(a,dict(rune=lambda x,y:one(req('none','i',a)),li=lambda x,y:A(APPEND,ME('i',fork(TAG['la'],fork(x,L))),ME('i',fork(TAG['la'],fork(y,L))))),one(req('cant'))),
+    mu=lambda a,b:iff(eq('d',MOM),one(req('join','i')),iff(A(AMOUNT,'d'),one(req('cant')),A(APPEND,ME('i',a),is_when(b,lambda x,y:one(req('teach','i',b)),iff(A(QUAL,b),ME('i',b),iff(without(b),L,fork(req('make','i'),A(APPEND,ME(L,b),one(req('done'))))))))))),one(req('cant')))))
+def amount(v,q,t):                                   # (quality,number) of an amount
+    return case(q,dict(pa=lambda a,n:fork(a,n),mu=lambda a,b:fork(a,iff(eq(b,R['ma']),A(AMT,a,t),iff(eq(b,R['ta']),A(AMT,R['te'],t),got(A(WHICH,v,b),lambda o:A(AMT,a,o)))))),fork(q,nat(1)))
+def DO_(self):
+    def link(a,b):
+        return case(b,dict(mu=lambda s,m:both_(s,m,a,b)),plain(a,b))
+    def both_(s,m,a,b): return iff(both(either(eq(m,MEP),eq(m,R['me'])),split(s,lambda t,_b:eq(t,TAG['name']))),one(req('name',s,a)),plain(a,b))
+    def plain(a,b):
+        return is_when('d',lambda c,then:iff(eq(c,R['pe']),self('v',then),who('v',lambda V:one(req('teach',V['faced'],'d')))),
+            iff(either(eq(fst(b),TAG['pu']),either(eq(fst(b),TAG['lu']),eq(fst(b),TAG['tu']))),self('v',b),
+            iff(eq(b,R['mi']),who('v',lambda V:one(req('teach',V['here'],a))),
+            iff(both(eq(a,R['mo']),no(A(QUAL,b))),iff(without(b),find('v',fst(snd(b)),lambda o:one(req('part',ident(o)))),find('v',b,lambda o:one(req('join',ident(o))))),
+            iff(eq(b,MOM),find('v',b,lambda o:find('v',a,lambda t:one(req('tie',ident(t),L,L,ident(o))))),
+            iff(either(eq(b,R['mo']),eq(b,LOM)),find('v',a,lambda t:who('v',lambda V:one(req('tie',ident(t),L,L,V['here'])))),
+            find('v',a,lambda t:is_when(b,lambda c,then:one(req('teach',ident(t),b)),
+                iff(A(QUAL,b),A(BECOME,ident(t),b),find('v',b,lambda o:one(req('touch',ident(t),L,L,ident(o)))))))))))))
+    def cut(a,b):
+        whole=lambda _a=None,_b=None:find('v',a,lambda s:find('v',b,lambda t:one(req('take',ident(t),R['le'],nat(1),ident(s)))))
+        return case(b,dict(mu=lambda x,q:iff(A(AMOUNT,q),find('v',a,lambda s:find('v',x,lambda t:split(amount('v',q,t),lambda k,n:one(req('take',ident(t),k,n,ident(s)))))),whole())),whole())
+    def change(a,b):
+        turn=lambda:find('v',a,lambda t:A(BECOME,ident(t),b))
+        def pair(x,p,y,q):
+            return iff(both(A(AMOUNT,p),A(AMOUNT,q)),find('v',x,lambda s:find('v',y,lambda t:split(amount('v',p,s),lambda k,n:split(amount('v',q,s),lambda k2,_n:one(req('move',ident(s),k,n,ident(t),k2)))))),
+                iff(both(eq(x,y),both(oneof(x,WHOSE),no(A(QUAL,q)))),find('v',x,lambda s:find('v',q,lambda t:one(req('tie',ident(s),L,L,ident(t))))),turn()))
+        return iff(eq(a,NOTHING),fork(req('make',L,L,L,K),A(BECOME,L,b)),iff(eq(b,MOM),find('v',b,lambda o:find('v',a,lambda t:one(req('tie',ident(t),L,L,ident(o))))),case(a,dict(mu=lambda x,p:case(b,dict(mu=lambda y,q:pair(x,p,y,q)),turn())),turn())))
+    def hold(a,b): return find('v',a,lambda t:one(req('teach',ident(t),fork(TAG['mu'],fork(fork(TAG['mu'],fork(R['pi'],fork(TAG['mu'],fork(R['to'],b)))),REFUSE)))))
+    return case('d',dict(mu=link,lu=cut,pu=change,tu=hold,li=lambda a,b:got(self('v',a),lambda r:r,self('v',b)),la=lambda a,b:iff(eq('d',REFUSE),one(req('refuse')),L),pa=lambda a,n:A(TIMES,n,self('v',a))))
+TIMES=fix(fun('n r',iff(isleaf('n'),L,let(ME(snd('n'),'r'),lambda h:A(APPEND,h,iff(eq(fst('n'),K),A(APPEND,h,'r'),h))))))
+HOLDS=fix(fun('v d',case('d',dict(la=lambda a,b:no(ME('v',a)),li=lambda a,b:either(ME('v',a),ME('v',b)),mu=lambda a,b:got(A(WHICH,'v',a),lambda t:A(IS,'v',t,fork(TAG['mu'],fork(R['ma'],b)),L),K)),K)))
+def build(calls):
+    CALLS[0]=calls; DO=fix(fun('v d',DO_(lambda v,d:ME(v,d))))
+    THEN=fix(fun('v d',is_when('d',lambda c,then:iff(A(HOLDS,'v',c),ME('v',then),L),A(DO,'v','d'))))
+    return ev(fun('s v',A(DO,'v','s'))),THEN
+# what happened = (kind,(x,y)): 0 time passed over x, y says if it was still; 1 x was touched by y; 2 x is not as it was, y is how it was, or nothing if it is new; 3 y was broken by x; 6 x goes to y
+def matches(self):
+    def link(a,b):
+        return who('v',lambda V:split(V['e'],lambda kind,r:split(r,lambda x,y:got(A(BYID,x,V['ts']),lambda X:iff(A(IS,'v',X,a,L),
+            let(fork(fork(a,x),L),lambda bound:
+              iff(eq(b,R['pi']),iff(eq(kind,nat(0)),bound,L),iff(eq(b,R['ti']),iff(both(eq(kind,nat(0)),eq(y,L)),bound,L),
+              iff(A(QUAL,b),iff(both(both(eq(kind,nat(2)),A(IS,'v',X,b,L)),no(both(no(isleaf(y)),both(A(IS,'v',y,a,L),A(IS,'v',y,b,L))))),bound,L),
+              iff(eq(kind,nat(1)),got(A(BYID,y,V['ts']),lambda Y:iff(A(IS,'v',Y,b,L),fork(fork(b,y),bound),L)),L))))),L)))))
+    def cut(a,b,k=3):
+        return who('v',lambda V:split(V['e'],lambda kind,r:split(r,lambda x,y:iff(eq(kind,nat(k)),got(A(BYID,x,V['ts']),lambda X:got(A(BYID,y,V['ts']),lambda Y:iff(both(A(IS,'v',X,a,L),A(IS,'v',Y,b,L)),fork(fork(a,x),fork(fork(b,y),L)),L))),L))))
+    def become(a,b):                                    # it was a and not b, and now it is b
+        return who('v',lambda V:split(V['e'],lambda kind,r:split(r,lambda x,y:iff(eq(kind,nat(2)),got(A(BYID,x,V['ts']),lambda X:
+            iff(both(A(IS,'v',X,b,L),iff(isleaf(y),eq(a,NOTHING),both(A(IS,'v',y,a,L),no(A(IS,'v',y,b,L))))),fork(fork(a,x),fork(fork(b,x),L)),L)),L))))
+    return case('d',dict(mu=link,lu=lambda a,b:cut(a,b),pu=lambda a,b:got(cut(a,b,6),lambda r:r,become(a,b)),li=lambda a,b:got(self('v',a),lambda r:r,self('v',b))))
+MATCH=fix(fun('v d',matches(lambda v,d:ME(v,d))))
+KEY=fix(lam('d',case('d',dict(lu=lambda a,b:nat(3),pu=lambda a,b:nat(6),li=lambda a,b:nat(4),mu=lambda a,b:iff(oneof(b,['pi','ti']),nat(5),iff(A(QUAL,b),nat(2),nat(1)))),nat(4))))   # what kind of happening a rule waits for, worked out once when it is taught. 5 is time, 4 is anything
+KEYOF=ev(lam('d',is_when('d',lambda c,then:A(KEY,c),nat(4))))
+def rule(THEN): return ev(fun('s v',is_when('s',lambda c,then:got(A(MATCH,'v',c),lambda b:split('v',lambda _b,r:A(THEN,fork(b,r),then))),L)))
+(SING,THEN),(SING_CALLS,THEN_CALLS)=build(False),build(True); RULE,RULE_CALLS=rule(THEN),rule(THEN_CALLS)
+ASK=ev(fun('d v',A(IS,'v',A(BYID,A(GET['faced'],'v'),A(GET['ts'],'v')),'d',L)))
+def lines(t):
+    """The tree written children first, each repeated part once: a list of (a,b) line numbers. One tree has exactly one such list."""
+    out=[]; at={}; num={}; st=[(t,0)]
+    while st:
+        x,done=st.pop()
+        if id(x) in num: continue
+        if done:
+            key=tuple(num[id(c)] for c in x)
+            if key not in at: at[key]=len(out); out.append(key)
+            num[id(x)]=at[key]
+        else: st.append((x,1)); st.extend((c,0) for c in reversed(x))
+    return out
+def size(t): return len(lines(t))
+if __name__=='__main__': print('SING',size(SING),'RULE',size(RULE),'both together',size((SING,RULE)),'different branches')

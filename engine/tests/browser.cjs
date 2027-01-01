@@ -1,0 +1,39 @@
+// Plays the page in a real browser. Run web/build.sh first, then: node tests/browser.cjs
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), assert = require('assert');
+const dist = path.join(__dirname, '../web/dist'), TYPES = { '.html': 'text/html', '.json': 'application/json', '.wasm': 'application/wasm' };
+const PLAY = [[3, 'le lom mu peal mu'], [5, 'le lom mu leip pu'], null, [2, 'lo peal tu'], [2, 'pu pu'], [2, 'le lom mu leal pu'], null, [2, 'lo mom pu']];
+(async () => {
+  const server = http.createServer((q, r) => {
+    const f = path.join(dist, q.url === '/' ? 'index.html' : path.basename(q.url));
+    if (!fs.existsSync(f)) return r.writeHead(404).end();
+    r.writeHead(200, { 'content-type': TYPES[path.extname(f)] }).end(fs.readFileSync(f));
+  }).listen(0);
+  const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: 390, height: 844 } }), wrong = [];
+  page.on('pageerror', e => wrong.push(e.message));
+  // a known key, so that the native engine can make the same world
+  await page.addInitScript(() => { crypto.getRandomValues = a => a.fill(7); Date.now = () => 0 });
+  await page.goto(`http://localhost:${server.address().port}/`);
+  await page.waitForSelector('#faces button');
+  const state = () => page.evaluate(() => document.getElementById('state').textContent);
+  const last = () => page.evaluate(() => document.querySelector('#told p:last-child').textContent);
+  for (const p of PLAY) {
+    if (!p) { await page.click('#rest'); continue }
+    const face = page.locator(`#faces [data-id="${p[0]}"]`);
+    if (await face.count()) await face.click();
+    await page.fill('#song', p[1]);
+    await page.click('#sing');
+  }
+  assert.match(await last(), /You step through/);
+  const here = await state();
+  const native = execFileSync('cargo', ['run', '-q', '--release', '--example', 'replay', '--', ...PLAY.map(p => p ? p.join(':') : 'rest')], { cwd: path.join(__dirname, '..') }).toString().trim();
+  assert.strictEqual(here, native, 'the browser and the native engine came to different worlds');
+  await page.evaluate(() => document.getElementById('check').click());
+  assert.match(await page.evaluate(() => document.getElementById('said').textContent), /came to the same world/);
+  await page.reload();
+  await page.waitForSelector('#faces button');
+  assert.strictEqual(await state(), here, 'reloading lost something');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the page is wider than a phone');
+  assert.deepStrictEqual(wrong, []);
+  console.log('the page plays, reloads, and agrees with the native engine:', here.slice(0, 16));
+  await browser.close(); server.close();
+})().catch(e => { console.error(e); process.exit(1) });

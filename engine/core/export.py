@@ -1,0 +1,78 @@
+"""Writes what the engine is built on and checked against, from the model in model/:
+  core.cbor           the trees that read songs and rules, each written children first with repeats once
+  ../tests/golden/*   what the model did, step for step, for the engine to match
+Run it again after changing the model: python3 export.py"""
+import hashlib,json,os,random,sys
+HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE+'/model'); sys.dont_write_bytecode=True
+import host,test_core
+from host import *
+def head(major,n):
+    if n<24: return bytes([major<<5|n])
+    for k,size in((24,1),(25,2),(26,4),(27,8)):
+        if n<1<<8*size: return bytes([major<<5|k])+n.to_bytes(size,'big')
+def cbor(x): return head(0,x) if isinstance(x,int) else head(4,len(x))+b''.join(map(cbor,x))
+TREES=dict(sing=SING,rule=RULE,sing_calling=SING_CALLS,rule_calling=RULE_CALLS,keyof=KEYOF,ask=ASK)
+def core(): open(HERE+'/core.cbor','wb').write(cbor([list(r) for r in lines(lst(list(TREES.values())))]))          # one list of six trees, so what they share is written once
+# ---- recordings
+class Book:
+    def __init__(s): s.trees=[]; s.at={}; s.ops=[]; s.deep=0
+    def tree(s,t):
+        k=tuple(lines(t))
+        if k not in s.at: s.at[k]=len(s.trees); s.trees.append([list(r) for r in k])
+        return s.at[k]
+    def state(s,w):
+        return dict(calls=w.core[0] is SING_CALLS,free=w.free,guard=w.guard,next=w.next,words=[[n,s.tree(t)] for n,t in sorted(w.words.items())],
+            things=[[i,t.at or 0,[t.q[k] for k in Q],t.song,[[s.tree(r),by,k] for r,by,k in t.rules],t.busy,list(t.joined),getattr(t,'owe',0),[s.tree(d) for d in t.did],[[s.tree(d),i] for d,i in t.borne]] for i,t in sorted(w.t.items())])
+B=Book()
+def watch(name):
+    real=getattr(World,name)
+    def wrapped(w,*a):
+        if B.deep: return real(w,*a)
+        B.deep+=1; before=B.state(w); st=w.steps
+        try: r=real(w,*a)
+        finally: B.deep-=1
+        if len(B.ops)<LIMIT[0]: B.ops.append(dict(op=name,args=list(a),before=before,after=B.state(w),result=r,why=w.why if name in('sing','law') else '',steps=w.steps-st))
+        return r
+    setattr(World,name,wrapped)
+LIMIT=[10**9]
+def songs(R):
+    X=['lo','le','le lom mu','leal','peal','leip','lial','lep','lem','mo','mom','ma','po','to','pe','te','pi','me','ma la','peal la','le pa ta','pe pa mo','lo pe pa ta mu','le lom mu pe pa pa mu','mo pe pa ta mu','pe ma mu','leal li peal','me ti mu','mep']
+    def piece(d): 
+        k=R.random()
+        if d==0 or k<.72: return R.choice(X)
+        if k<.8: return piece(d-1)+' la'
+        return f"{piece(d-1)} {piece(d-1)} {R.choice(['mu','mu','pu','lu','tu','li'])}"
+    k=R.random(); act=lambda:f"{piece(1)} {piece(1)} {R.choice(['mu','pu','lu','tu'])}"
+    if k<.6: return act()
+    if k<.8: return f"pi {act()} mu {act()} mu"+R.choice([' mi mu','',''])
+    if k<.9: return f"{R.choice(['leal','le lom mu','lo'])} pi {act()} mu {act()} mu mu"
+    return R.choice(['mo mom mu','mo mom la mu','ma la mom pu','lo mom pu','peal leal pu. leal peal pu','le leal mu pi la mu leit mep mu mu','leit lo mu','lo pu','me la','x',''])
+def wild(n,seed):
+    """Random songs in random rooms: most of them nonsense, because that is what an engine has to survive."""
+    R=random.Random(seed); odd={}
+    while n>0:
+        w=World(R.random()<.3); r=w.place(R.choice([0,50,4000])); w.guard=R.random()<.3
+        if R.random()<.5: w.join(r,w.place(100))
+        for l in R.sample([test_core.BURN,test_core.FADE,test_core.DIE1,test_core.DIE2,test_core.DIE3,test_core.REST,'pi lep mom pu mu me la mu mi mu','pi lep me lu mu me la mu mi mu'],R.randrange(5)): w.law(r,l)
+        who=[test_core.person(w,r,le=R.choice([1,3]),pe=R.choice([5,60,200])) for _ in range(2)]
+        for _ in range(R.randrange(5)): w.add(r,le=R.choice([0,1,5]),pe=R.choice([0,0,9]),pi=R.choice([0,1]))
+        for _ in range(8):
+            me=R.choice(who); f=R.choice(w.near(w.scope(me)[0]) if R.random()<.95 else list(w.t))
+            try: w.sing(me,f,songs(R))
+            except Exception as e: odd[type(e).__name__]=odd.get(type(e).__name__,0)+1; break       # the model itself stumbles: nothing to match
+            n-=1
+            if R.random()<.4: w.turn(); n-=1
+    return odd
+def machine(n):
+    R=random.Random(3); o=[]
+    def t(d): k=R.random(); return L if d==0 or k<.25 else (t(d-1),) if k<.5 else (t(d-1),t(d-1))
+    for _ in range(n):
+        f,x,fuel=t(6),t(4),R.choice([0,3,50,400]); m=Machine(f,x,fuel); st=m.run(); o.append([B.tree(f),B.tree(x),fuel,m.steps,B.tree(m.now[1]) if st=='done' else None])
+    return o
+MADE={f:hashlib.sha256(open(f'{HERE}/model/{f}.py','rb').read()).hexdigest() for f in('machine','words','core','host')}          # so a recording of an older model is easy to spot
+def save(name,**k): open(f'{HERE}/../tests/golden/{name}.json','w').write(json.dumps(dict(made_by=MADE,trees=B.trees,**k),separators=(',',':')))
+if __name__=='__main__':
+    os.makedirs(HERE+'/../tests/golden',exist_ok=True); core(); M=machine(1500); save('machine',runs=M); B.__init__()
+    for n in('sing','law','turn','ask','price'): watch(n)
+    for f in test_core.T: f()
+    k=len(B.ops); save('scenarios',ops=B.ops); B.__init__(); odd=wild(int(sys.argv[1]) if len(sys.argv)>1 else 600,1); save('wild',ops=B.ops); print(k,'operations from the tests,',len(B.ops),'wild ones; the model stumbled on',odd)
