@@ -69,7 +69,7 @@ class Maker(int):
     aim=None
     def __new__(c,i,aim): m=int.__new__(c,i); m.aim=aim; return m
 class World:
-    def __init__(s,calls=CALLING): s.core=(SING_CALLS,RULE_CALLS) if calls else (SING,RULE); s.t={}; s.next=1; s.words={w:assemble(d) for w,d in WORDS.items()}; s.steps=0; s.why=''; s.free=False; s.guard=False; s.late=0; s.tries=[]; s.answering=False; s.singer=None; s.spent=0; s.purse=float('inf'); s.check=False; s.root=None; s.aim=None; s.blame={}; s.log=[]
+    def __init__(s,calls=CALLING): s.core=(SING_CALLS,RULE_CALLS) if calls else (SING,RULE); s.t={}; s.next=1; s.words={w:assemble(d) for w,d in WORDS.items()}; s.steps=0; s.why=''; s.free=False; s.guard=False; s.late=0; s.tries=[]; s.answering=False; s.singer=None; s.spent=0; s.purse=float('inf'); s.check=False; s.root=None; s.aim=None; s.blame={}; s.log=[]; s.heard=0
     def add(s,at,song=False,did=(),**q):
         """did is what it is born remembering. Only whoever keeps the space can give that: no request a song makes reaches it."""
         i=s.next; s.next+=1; s.t[i]=Thing(at,song,**q); s.t[i].did=list(did); return i
@@ -140,8 +140,8 @@ class World:
         for r in unlst(tree):
             op,(x,(q,(n,(y,r2))))=r; back=lambda z:z if z==L or op==OP['name'] else ('called',z[1]) if z[0]==(K,K) else s.nums[unnat(z)-1]; x=back(x); y=y if op==OP['make'] else back(y); o.append((OPS[unnat(op)],x,q,n,y,r2))
         return o
-    def apply(s,reqs,by,law,doer=None,cause=None):
-        """All of it or none. Breath leaves only the one whose run it is, or anyone when a place's law moves it."""
+    def apply(s,reqs,by,law,doer=None,cause=None,rule=None):
+        """All of it or none. Breath leaves only the one whose run it is, or anyone when a place's law moves it. rule is the place's law that asks for this."""
         snap=s.snapshot(); ev=[]; made=None; stack=[]; called=[]; told=set()
         doer=by if doer is None else doer; late=s.late; owe=getattr(s.t[by],'owe',0)        # asking a law costs its steps, also when what was asked for fails
         def undo(why): s.restore(snap); s.t[by].owe=owe; s.pay(by,s.late-late); s.why=why; return None
@@ -173,7 +173,7 @@ class World:
                 j=i=who(x)
                 if j not in s.near(here): return undo('too far')
                 if not s.t[j].song or j==doer: return undo('nobody to tell')
-                if not law and j!=by and s.barred(j,None,by,13,doer,q[1][0]): s.why='held'; continue
+                if (rule or not law and j!=by) and s.barred(j,None,by,13,doer,q[1][0],rule=rule): s.why='held'; continue
                 c=q[1][0]; know=s.t[j].did; ev.append((13,j,c))
                 knew=doer in s.t and (s.knows(doer,against(c)) or not deed(c) and q not in [z[0] for z in s.t[doer].heard] and not s.so(doer,c,by))      # whether the teller knew otherwise is settled when they say it
                 if s.knows(j,against(c)): s.blame[j,c]=(doer,knew); ev.append((14,j,c))         # they know better
@@ -189,7 +189,7 @@ class World:
                     if not (d in know or q in know or any(m[0]==d for j in near+[here] for m in s.t[j].rules) or cause and s.truly(d,*cause[:2],by)): return undo('that never happened')
                     for j in [j for j in near if s.t[j].song and (law or j!=doer)] if n!=L else [i]:
                         if j not in near: return undo('too far')
-                        if not law and j!=by and s.barred(j,None,by,10,doer,d): s.why='held'; continue
+                        if (rule or not law and j!=by) and s.barred(j,None,by,10,doer,d,rule=rule): s.why='held'; continue
                         if q not in s.t[j].did: s.t[j].did.append(q)
                         ev.append((10,j,d)); ev+=s.learnt(j,d)
                     continue
@@ -209,7 +209,7 @@ class World:
                 if s.read(s.core[1],q)[0] is None: return undo('too long to learn')
                 if k==5 and refuses(q): return undo('nobody can refuse time')
                 if k==8 and refuses(q) and not t.place: return undo('only a place can guard words')      # or two lines that guard each other could never be broken
-                if not law and s.barred(i,None,by,9,doer,q): s.why='held'; continue      # what a place's own law adds is not judged
+                if (rule or not law) and s.barred(i,None,by,9,doer,q,rule=rule): s.why='held'; continue      # what a place's founder adds is not judged
                 t.rules.append((q,Maker(doer if doer in s.t else by,s.aim if t.place and not law and by==s.singer else None),k)); ev+=[(9,i,q),(2,i,0)]
             elif op=='least':
                 if k=='ti': t.busy=False; continue
@@ -236,7 +236,7 @@ class World:
                 a=who(y)
                 if k!='le' and i!=by and not law: return undo('not yours')
                 n=min(n,t.q[k])
-                if k=='le' and a!=i and s.barred(i,a,by,3,doer): s.why='held'; continue
+                if k=='le' and a!=i and s.barred(i,a,by,3,doer,rule=rule): s.why='held'; continue
                 if not n: continue
                 if k=='le': s.piece(i,a,n)
                 s.shift(i,k,-n)
@@ -277,21 +277,21 @@ class World:
                 j=who(y)
                 if j not in s.t or j==i: return undo('nowhere')
                 if t.at!=j and not (j==here or s.t[j].at==here or s.t[here].at==j or j in s.t[here].joined): return undo('no way there')
-                if t.at!=j and s.barred(i,j,by,6,doer): s.why='held'; continue
+                if t.at!=j and s.barred(i,j,by,6,doer,rule=rule): s.why='held'; continue
                 if t.at!=j: ev.append((6,i,j))
                 if t.at!=j: t.at=j; ev.append((2,i,0))                       # nothing changed, nothing happened
             elif op=='efface':                          # words on a thing are broken, and the thing isn't. A breath for every rune in them
                 a=who(y); k=next((k for k,x in enumerate(t.rules) if x[0]==q),None)
                 if t.place: return undo("a place's laws hold")
                 if k is None: return undo('no such words there')
-                if s.barred(i,a,by,8,doer,q): s.why='held'; continue
+                if s.barred(i,a,by,8,doer,q,rule=rule): s.why='held'; continue
                 n=runes(q)
                 if s.t[by].q['pe']<n: return undo('not enough breath')
                 if by==s.singer: s.spent+=n*UNIT
                 s.shift(by,'pe',-n); s.t[here].q['pe']+=n; del t.rules[k]; ev+=[(8,a,(i,q)),(2,i,0)]
             elif op=='touch':
                 j=who(y)
-                if s.barred(i,j,by,1,doer): s.why='held'; continue
+                if s.barred(i,j,by,1,doer,rule=rule): s.why='held'; continue
                 ev.append((1,i,j))
         for q,i in called:
             if s.t.get(i) and not s.brought(i,by,doer): return undo('nothing here brings it')
@@ -300,10 +300,12 @@ class World:
             if e[0]!=2: out.append(e)
             elif (e[1],e[3:]) not in seen:
                 seen.add((e[1],e[3:])); o=snap[0].get(e[1]); out.append((2,e[1],o and (o[1],[o[2][k] for k in Q],o[3],list(o[7]),list(o[6]),o[10]),*e[3:]))
-        if not law:                                     # what a singer or a creature does is judged before it stands. What a place's law does is not
-            no,n=s.judged([e for e in out if e[0]==2],by,doer); s.late+=n
+        if rule or not law:                             # what a singer or a creature does is judged before it stands. What a place's law does is judged only by what goes before that law
+            no,n=s.judged([e for e in out if e[0]==2],by,doer,rule)
+            if rule: s.heard+=n
+            else: s.late+=n
             if no: return undo('refused')
-            s.pay(by,n)
+            if not rule: s.pay(by,n)
         return out
     impulse=True
     def brought(s,i,by,doer):
@@ -314,22 +316,28 @@ class World:
             r,n=s.wake(g,rule,maker,doer,t); s.pay(by,n); s.late+=n
             if r and any(x[0]=='make' for x in s.requests(r)): return True
         return not s.impulse
-    def judged(s,es,by,doer):
+    def judged(s,es,by,doer,rule=None):
         """Does a law, or anything that carries a rule, refuse one of these? And the steps it took to find out."""
         steps=0
         for e in es:
-            for g,rule,maker in s.listeners(e[1],e):
-                if not refuses(rule): continue
-                r,n=s.wake(g,rule,maker,doer,e); steps+=n
-                if r and any(q[0]=='refuse' for q in s.requests(r)): s.tried(e,by,doer); return True,steps
+            for g,q,maker in s.listeners(e[1],e):
+                if not refuses(q) or rule and not s.before((g,q,maker),rule,e): continue
+                r,n=s.wake(g,q,maker,doer,e); steps+=n
+                if r and any(x[0]=='refuse' for x in s.requests(r)): s.tried(e,by,doer); return True,steps
         return False,steps
-    def barred(s,i,j,by,kind,doer,words=None):
+    def barred(s,i,j,by,kind,doer,words=None,rule=None):
         e=(3,j,i) if kind==3 else (8,j,(i,words)) if kind==8 else (kind,i,words) if kind in(9,10,13,14) else (kind,i,j)
-        for g,rule,maker in s.listeners(i,e):
-            if not refuses(rule) or kind==8 and not s.t[g].place: continue
-            r,n=s.wake(g,rule,maker,doer,e); s.pay(by,n); s.late+=n
-            if r and any(q[0]=='refuse' for q in s.requests(r)): s.tried(e,by,doer); return True
+        for g,q,maker in s.listeners(i,e):
+            if not refuses(q) or kind==8 and not s.t[g].place or rule and not s.before((g,q,maker),rule,e): continue
+            r,n=s.wake(g,q,maker,doer,e)
+            if rule: s.heard+=n
+            else: s.pay(by,n); s.late+=n
+            if r and any(x[0]=='refuse' for x in s.requests(r)): s.tried(e,by,doer); return True
         return False
+    def before(s,a,b,e):
+        """Does law a go before law b, for this? The one that says more does, then the nearest, then the oldest. So a later, broader law can't get past a refusal that says more, nor can a broad refusal hold back a law that says more."""
+        who=s.who(e[1],e); k=lambda g,q,m:(-exact(q),who.index(g) if g in who else len(who),next((n for n,x in enumerate(s.t[g].rules) if x[:2]==(q,m)),0) if g in s.t else 0)
+        return k(*a)<k(*b)
     def tried(s,e,by,doer):
         """Something was refused. Whoever listens for that is asked now, while what was tried can still be seen, and answers once it is undone."""
         if s.answering: return                          # an answer is never itself a try, so answers can't chase each other
@@ -338,12 +346,12 @@ class World:
             if refuses(rule): continue
             law=g in s.round(t); r,n=s.wake(g,rule,maker,doer,t); q=s.requests(r) if r else []
             true=[x[2] for x in q if x[0]=='mark' and s.truly(x[2],t,doer,None)]
-            s.tries.append((g,q,n,by,law,doer if law else g if s.t[g].song else maker,(t,doer,true)))
+            s.tries.append((g,q,n,by,law,doer if law else g if s.t[g].song else maker,(t,doer,true),(g,rule,maker) if law else None))
     def answer(s):
         s.answering=True; tries,s.tries=s.tries,[]
-        for g,q,n,by,law,did,cause in tries:
+        for g,q,n,by,law,did,cause,rule in tries:
             if g not in s.t: continue                   # it was made by the song that was undone
-            s.pay(by,n); more=s.apply(q,by if not law else g,law,did,cause) if q else None
+            s.pay(by,n); s.heard=0; more=s.apply(q,by if not law else g,law,did,cause,rule) if q else None; s.pay(by,s.heard)
             if more: s.settle(more,by,did)
         s.answering=False
     # ---- who listens: what carries a rule hears what happens to itself; a place hears everything in it
@@ -351,11 +359,14 @@ class World:
         """The places whose laws hear it. A way between two places is heard at both ends: the event says from which end (e[3]) it is seen."""
         return list(dict.fromkeys([e[3]]+s.scope(e[3]))) if len(e)>3 else s.scope(e[1])
     def listeners(s,i,e):
-        o=[]; e0=e[2] if e[0]==7 else e; own=([i] if i not in s.scope(i) else [])+([on] if e0[0] in(1,3,6,8) and (on:=e0[2][0] if e0[0]==8 else e0[2]) in s.t else []) if len(e)==3 else []
-        if e0[0]==3 and len(e)==3 and e0[1] in s.t: own=own+[e0[1]]          # whoever does the breaking hears it too, and words on them can hold their hand
-        for g in dict.fromkeys(own+s.round(e)):
+        o=[]
+        for g in s.who(i,e):
             o+=[(g,r,m) for r,m,k in s.t[g].rules if k==4 or k==(e[0] or 5) or k==6 and e[0]==2]
         return sorted(o,key=lambda x:-exact(x[1])) if len(o)>1 else o      # the one that says most about what happened goes first, then the nearest, then the oldest
+    def who(s,i,e):
+        e0=e[2] if e[0]==7 else e; own=([i] if i not in s.scope(i) else [])+([on] if e0[0] in(1,3,6,8) and (on:=e0[2][0] if e0[0]==8 else e0[2]) in s.t else []) if len(e)==3 else []
+        if e0[0]==3 and len(e)==3 and e0[1] in s.t: own=own+[e0[1]]          # whoever does the breaking hears it too, and words on them can hold their hand
+        return list(dict.fromkeys(own+s.round(e)))
     def wake(s,g,rule,maker,by,e,etched=True):
         """In a place's law the world is that place, wherever inside it the thing happened."""
         near=s.round(e); f,k=s.read(s.core[1],rule); return s.meet(f,s.view(maker if maker in s.t else g,by,maker.aim if getattr(maker,'aim',None) in s.t else g,e[1],near[0],e,g if g in near or s.t[g].place else None),1<<20,0 if etched else k)
@@ -380,7 +391,8 @@ class World:
                 if r:
                     did=doer if law else g if s.t[g].song else maker; asked=s.requests(r); sets=settles(asked)
                     if any(made.get(k,v)!=v for k,v in sets): continue
-                    more=s.apply(asked,payer if payer is not None and not law else g,law,did,(e,doer))
+                    s.heard=0; more=s.apply(asked,payer if payer is not None and not law else g,law,did,(e,doer),(g,rule,maker) if law else None); s.pay(payer,s.heard)
+                    if s.spent>s.purse: return False
                     if more is not None: made.update(sets)
                     if more: ev+=[(x,did) for x in more]
         return True
