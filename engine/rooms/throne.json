@@ -2,6 +2,7 @@
   "title": "The throne room",
   "things": [
     {
+      "place": true,
       "breath": 4000
     },
     {

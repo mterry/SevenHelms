@@ -268,9 +268,29 @@ def a_place_can_forbid_new_ways():
     ok,_,j,w,_,_=go('pi mom mom la pu mu me la mu mi mu',joined=True,sings='mo mom la mu'); assert not ok and len(j)==1                                       # and a way can be kept from closing
     assert go(joined=True,sings='mo mom la mu')[2]==[]
 @test
+def the_world_in_a_law_is_the_place_whose_law_it_is():
+    w,r=room(FADE); a=person(w,r); assert w.sing(a,a,'ma la leip peal mu pu'); stone,fire=[i for i in w.t if i>a]; total=w.breath(); air=w.t[r].q['pe']
+    w.turn(); assert w.t[fire].q['pe']==0 and w.t[stone].q['pe']==0 and w.t[r].q['pe']==air+1 and w.breath()==total                # a hot stone cools. It doesn't come alive
+    castle=World(False); c=castle.place(100); castle.law(c,FADE); hall=castle.place(50,at=c); f=castle.add(hall,pe=5); castle.turn(); assert (castle.t[f].q['pe'],castle.t[hall].q['pe'],castle.t[c].q['pe'])==(4,50,101)
+    castle.law(hall,'pi lial pi mu mu ma la leip pu mu mi mu'); castle.add(hall); n=len(castle.t); castle.turn(); assert castle.t[max(castle.t)].at==hall and len(castle.t)==n+1       # and what a law makes is in its place
+@test
+def only_places_can_be_joined():
+    w,r=room(); a=person(w,r); b=person(w,r); x=w.add(r,le=5,pi=1); cell=w.place(9,at=r)
+    for f in(x,b,a): assert not w.sing(a,f,'mo le lom mu mu') and w.why=='only places can be joined' and not w.t[r].joined
+    assert not w.sing(a,a,'mo leip mu') and not w.sing(a,a,'lo mom pu') and w.sing(a,cell,'mo le lom mu mu') and w.t[r].joined==[cell]
+@test
+def a_door_can_open_one_way():                              # when a living thing comes into the world whose law this is, refuse
+    w,r=room(); q=w.place(100); w.join(r,q); assert w.law(q,'pi lep mo pu mu me la mu mi mu'); a=person(w,r); b=person(w,q)
+    assert not w.sing(a,a,'lo mom pu') and w.t[a].at==r and w.sing(b,b,'lo mom pu') and w.t[b].at==r and not w.sing(b,b,'lo mom pu')
+@test
+def a_place_is_not_a_fire():
+    w=World(False); r=w.place(4000); w.law(r,BURN); w.law(r,FADE); q=w.place(500); w.join(r,q); cell=w.place(30,at=r); a=person(w,r); b=person(w,r)
+    assert not w.sing(a,b,HIT) and w.t[b].q['le']==3; w.turn(); assert w.t[cell].q['pe']==30
+    w=World(True); r=w.place(4000); a=person(w,r); w.sing(a,a,'ma la mo pu'); assert w.t[max(w.t)].place
+@test
 def both_ends_judge_a_new_way():                           # opened from a place inside, heard by the place around it, and by the place it leads to
     w,r=room(NOWAY); hut=w.add(r,le=1); w.add(hut,pe=5); a=person(w,hut); assert not w.sing(a,a,'ma la mom pu') and not w.t[hut].joined
-    w,r=room(); q=w.add(r,le=1); w.law(q,'pi ma mom pu mu me la mu mi mu'); a=person(w,r); assert not w.sing(a,q,'mo le lom mu mu') and not w.t[q].joined
+    w,r=room(); q=w.place(at=r); w.law(q,'pi ma mom pu mu me la mu mi mu'); a=person(w,r); assert not w.sing(a,q,'mo le lom mu mu') and not w.t[q].joined
 @test
 def a_place_can_ask_a_price_for_a_new_way():               # ten breath, or no way
     TOLL='pi ma la mom pu mu po pe pa te mu mo pe pa te mu pu mu mi mu'; POOR='pi ma la mom pu mu pi po pe pa te mu la mu me la mu mu mi mu'

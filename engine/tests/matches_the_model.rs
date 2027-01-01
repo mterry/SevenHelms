@@ -49,9 +49,9 @@ fn world(v: &Value, trees: &[Lines]) -> World {
     for x in all(&v["words"]) { w.list(2).text(x[0].as_str().unwrap()); trees[n(&x[1]) as usize].write(&mut w) }
     w.list(all(&v["things"]).len());
     for t in all(&v["things"]) {
-        w.list(10).num(n(&t[0])).num(n(&t[1])).list(4);
+        w.list(11).num(n(&t[0])).num(n(&t[1])).list(4);
         for q in all(&t[2]) { w.num(n(q)); }
-        w.yes(t[3].as_bool().unwrap()).yes(t[5].as_bool().unwrap()).num(n(&t[7])).list(all(&t[6]).len());
+        w.yes(t[3].as_bool().unwrap()).yes(t[10].as_bool().unwrap()).yes(t[5].as_bool().unwrap()).num(n(&t[7])).list(all(&t[6]).len());
         for j in all(&t[6]) { w.num(n(j)); }
         w.list(all(&t[4]).len());
         for r in all(&t[4]) { w.list(3).num(n(&r[1])).num(n(&r[2])); trees[n(&r[0]) as usize].write(&mut w) }
@@ -105,7 +105,7 @@ fn so_do_random_songs_in_random_rooms() { replay("wild") }
 #[test]
 fn a_world_reads_back_as_it_was_written() {
     let mut w = World::new(Ways::default());
-    let r = w.add(0, false, [0, 4000, 0, 0]);
+    let r = w.place(0, 4000);
     let me = w.add(r, true, [3, 200, 200, 0]);
     w.sing(me, me, "lo peal tu").unwrap();
     let mut b = sevenhelms_engine::cbor::Writer::default();

@@ -67,7 +67,7 @@ def th(t,f): return split(t,lambda i,r:split(r,lambda am,s:split(s,lambda at,w:s
 def marks(t): return snd(snd(snd(snd(t))))
 def ident(t): return split(t,lambda i,r:i)
 AMT=ev(fun('q t',th('t',lambda i,am,at,so:split(am,lambda f,r:split(r,lambda p,s:split(s,lambda e,m:
-    iff(eq('q',R['le']),f,iff(eq('q',R['pe']),p,iff(eq('q',R['te']),e,iff(eq('q',R['pi']),m,iff(isleaf(so),L,K))))))))))) 
+    iff(eq('q',R['le']),f,iff(eq('q',R['pe']),p,iff(eq('q',R['te']),e,iff(eq('q',R['pi']),m,iff(eq(so,K),nat(1),L))))))))))) 
 def path(p):
     e='v'
     for c in p: e=fst(e) if c=='f' else snd(e)
@@ -84,7 +84,7 @@ WHOSE=['lo','po','to']; Q3=['le','pe','te','pi']
 AMOUNT=ev(lam('d',case('d',dict(pa=lambda a,b:L,mu=lambda a,b:both(oneof(a,Q3),oneof(b,WHOSE+['ma','ta']))),K)))
 # is this a quality of the thing itself, rather than another thing that it holds or touches
 QUAL=fix(lam('d',case('d',dict(pu=lambda a,b:L,rune=lambda a,b:oneof('d',['le','pe','te','pi','me','ti']),pa=lambda a,b:oneof(a,['le','pe','te','pi','me']),la=lambda a,b:either(oneof(a,WHOSE),ME(a)),mu=lambda a,b:either(both(eq(a,R['me']),ME(b)),A(AMOUNT,'d'))),K)))
-MOM=node('mu',R['mo'],R['mo']); BESIDE=fork(K,K); AWAY=fork(K,(K,)); LOM=node('mu',R['lo'],R['mo']); LELOM=node('mu',R['le'],LOM); MEP=node('mu',R['me'],R['pe']); NOTHING=node('la',R['ma']); REFUSE=node('la',R['me'])
+MOM=node('mu',R['mo'],R['mo']); BESIDE=fork(K,K); AWAY=fork(K,(K,)); PLACE=(K,); LOM=node('mu',R['lo'],R['mo']); LELOM=node('mu',R['le'],LOM); MEP=node('mu',R['me'],R['pe']); NOTHING=node('la',R['ma']); REFUSE=node('la',R['me'])
 def without(b): return both(eq(fst(b),TAG['la']),no(eq(fst(fst(snd(b))),TAG['li'])))      # without a thing. 'Neither form nor breath' is air, a thing
 def is_when(d,f,other): return case(d,dict(mu=lambda a,b:case(a,dict(mu=lambda p,c:iff(eq(p,R['pi']),f(c,b),other)),other)),other)
 # which quality a piece is about
@@ -107,10 +107,12 @@ IS=fix(fun('v t d s',case('d',dict(
                 iff(isleaf(A(FIRST,lam('o',both(th('o',lambda _i,am,at,so:eq(at,i)),ME('v','o',in_,L))),V['ts'])),w_,no(w_))))))))))))),K)))
 NAMED=fix(fun('d b',iff(isleaf('b'),L,un('h','t',split('h',lambda n,i:iff(eq(n,'d'),fork(i,L),ME('d','t'))),'b'))))
 HEAD=fix(lam('d',case('d',dict(rune=lambda a,b:'d',pa=lambda a,b:ME(a),la=lambda a,b:ME(a),mu=lambda a,b:ME(a),li=lambda a,b:ME(a)),L)))
+# a place is where things are, and never one of them: it holds breath and has no form, but it isn't a fire
+FITS=ev(fun('v t d',iff(both(th('t',lambda i,am,at,so:eq(so,PLACE)),no(oneof(A(HEAD,'d'),['mo','ma','lo','po','to']))),K,A(IS,'v','t','d',L))))
 # which thing does this piece speak of? Someone in the song, a thing already spoken of, what I face, or the first other thing here that fits
 WHICH=ev(fun('v d',who('v',lambda V:
     iff(eq('d',R['lo']),A(BYID,V['lo'],V['ts']),iff(eq('d',R['po']),A(BYID,V['po'],V['ts']),iff(eq('d',R['to']),A(BYID,V['to'],V['ts']),iff(eq('d',R['mo']),A(BYID,V['here'],V['ts']),iff(eq('d',LELOM),A(BYID,V['faced'],V['ts']),
-    let(A(NAMED,'d',V['b']),lambda n:iff(isleaf(n),A(FIRST,lam('o',both(both(no(eq(fst(snd(snd('o'))),AWAY)),iff(oneof(A(HEAD,'d'),WHOSE),L,no(either(eq(ident('o'),V['lo']),either(eq(ident('o'),V['to']),eq(ident('o'),V['here'])))))),A(IS,'v','o','d',L))),V['ts']),split(n,lambda i,_n:A(BYID,i,V['ts'])))))))))))) 
+    let(A(NAMED,'d',V['b']),lambda n:iff(isleaf(n),A(FIRST,lam('o',both(both(no(eq(fst(snd(snd('o'))),AWAY)),iff(oneof(A(HEAD,'d'),WHOSE),L,no(either(eq(ident('o'),V['lo']),either(eq(ident('o'),V['to']),eq(ident('o'),V['here'])))))),A(FITS,'v','o','d'))),V['ts']),split(n,lambda i,_n:A(BYID,i,V['ts'])))))))))))) 
 CALLS=[False]     # does a song that speaks of a thing that isn't here call it?
 KEYED=fork(K,K)
 def find(v,d,f):
@@ -120,7 +122,7 @@ def find(v,d,f):
         got(A(BECOME,fork(KEYED,d),d),lambda b:got(f(fork(fork(KEYED,d),fork(fork(L,fork(L,fork(L,L))),fork(L,fork(L,L))))),lambda r:fork(req('make',L,d),A(APPEND,b,r)))),L),f(t)))
 # what a thing must become for a description to be true of it
 BECOME=fix(fun('i d',case('d',dict(
-    rune=lambda a,b:iff(oneof('d',['le','pe','te','pi','me','ti']),one(req('least','i','d',nat(1))),iff(either(oneof('d',['ma','mo']),both(oneof('d',WHOSE),no(either(isleaf('i'),eq(fst('i'),fork(K,K)))))),L,one(req('cant')))),
+    rune=lambda a,b:iff(oneof('d',['le','pe','te','pi','me','ti']),one(req('least','i','d',nat(1))),iff(eq('d',R['mo']),iff(isleaf('i'),one(req('least','i','d',nat(1))),L),iff(either(eq('d',R['ma']),both(oneof('d',WHOSE),no(either(isleaf('i'),eq(fst('i'),fork(K,K)))))),L,one(req('cant'))))),
     pa=lambda q,n:one(req('least','i',q,n)),
     pu=lambda a,b:one(req('mark','i','d')),
     la=lambda a,b:case(a,dict(rune=lambda x,y:one(req('none','i',a)),li=lambda x,y:A(APPEND,ME('i',fork(TAG['la'],fork(x,L))),ME('i',fork(TAG['la'],fork(y,L))))),one(req('cant'))),
@@ -160,13 +162,13 @@ def build(calls):
 # what happened = (kind,(x,y)): 0 time passed over x, y says if it was still; 1 x was touched by y; 2 x is not as it was, y is how it was, or nothing if it is new; 3 y was broken by x; 6 x goes to y
 def matches(self):
     def link(a,b):
-        return who('v',lambda V:split(V['e'],lambda kind,r:split(r,lambda x,y:got(A(BYID,x,V['ts']),lambda X:iff(A(IS,'v',X,a,L),
+        return who('v',lambda V:split(V['e'],lambda kind,r:split(r,lambda x,y:got(A(BYID,x,V['ts']),lambda X:iff(A(FITS,'v',X,a),
             let(fork(fork(a,x),L),lambda bound:
               iff(eq(b,R['pi']),iff(eq(kind,nat(0)),bound,L),iff(eq(b,R['ti']),iff(both(eq(kind,nat(0)),eq(y,L)),bound,L),
               iff(A(QUAL,b),iff(both(both(eq(kind,nat(2)),A(IS,'v',X,b,L)),no(both(no(isleaf(y)),both(A(IS,'v',y,a,L),A(IS,'v',y,b,L))))),bound,L),
-              iff(eq(kind,nat(1)),got(A(BYID,y,V['ts']),lambda Y:iff(A(IS,'v',Y,b,L),fork(fork(b,y),bound),L)),L))))),L)))))
+              iff(eq(kind,nat(1)),got(A(BYID,y,V['ts']),lambda Y:iff(A(FITS,'v',Y,b),fork(fork(b,y),bound),L)),L))))),L)))))
     def cut(a,b,k=3):
-        return who('v',lambda V:split(V['e'],lambda kind,r:split(r,lambda x,y:iff(eq(kind,nat(k)),got(A(BYID,x,V['ts']),lambda X:got(A(BYID,y,V['ts']),lambda Y:iff(both(A(IS,'v',X,a,L),A(IS,'v',Y,b,L)),fork(fork(a,x),fork(fork(b,y),L)),L))),L))))
+        return who('v',lambda V:split(V['e'],lambda kind,r:split(r,lambda x,y:iff(eq(kind,nat(k)),got(A(BYID,x,V['ts']),lambda X:got(A(BYID,y,V['ts']),lambda Y:iff(both(A(FITS,'v',X,a),A(FITS,'v',Y,b)),fork(fork(a,x),fork(fork(b,y),L)),L))),L))))
     def become(a,b):                                    # it was a and not b, and now it is b
         return who('v',lambda V:split(V['e'],lambda kind,r:split(r,lambda x,y:iff(eq(kind,nat(2)),got(A(BYID,x,V['ts']),lambda X:
             iff(both(A(IS,'v',X,b,L),iff(isleaf(y),eq(a,NOTHING),both(A(IS,'v',y,a,L),no(A(IS,'v',y,b,L))))),fork(fork(a,x),fork(fork(b,x),L)),L)),L))))
