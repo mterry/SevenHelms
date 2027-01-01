@@ -31,6 +31,7 @@ CBOR in its deterministic form (RFC 8949), COSE signatures (RFC 9052) with Ed255
 
     cargo test                                  # everything
     cargo run --release --example measure       # how long turns take
+    cargo run --release --example luck          # what random singers stumble on
     web/build.sh && python3 -m http.server -d web/dist
 
 The browser build needs `rustup target add wasm32-unknown-unknown`.
