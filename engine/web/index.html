@@ -77,9 +77,9 @@ function tell(a,b){
     if(!was){if(a.here===b.here)o.push(t.beside?T.way:room.kinds[t.kind]?.new||T.new.replace('{one}',room.kinds[t.kind]?.one||'something'));continue}
     if(was.sings&&!t.sings)o.push(self?T.dead:say(t.form&&t.breath?T.living:t.kind===was.kind||t.form===0?T.gone:room.kinds[t.kind]?.become||T.gone,was));
     else if(self&&was.kind!==t.kind&&kind(was)==='person'&&kind(t)==='breathless person')o.push(T['my breath'][0]);
-    else if(self&&was.kind!==t.kind)o.push(kind(was)==='breathless person'&&kind(t)==='person'?T['my breath'][1]:T.me);
+    else if(self&&was.kind!==t.kind)o.push(kind(was)==='breathless person'&&kind(t)==='person'?T['my breath'][1]:room.kinds[t.kind]?.me||T.me);
     else if(was.kind!==t.kind&&kind(t)==='breathless person')o.push(say(T.winded,was));
-    else if(was.kind!==t.kind&&!t.beside)o.push(say(kind(t)==='person'?T.person:kind(t)==='living thing'?T.living:room.kinds[t.kind]?.become||T.quiet,was));
+    else if(was.kind!==t.kind&&!t.beside)o.push(say(kind(t)==='person'?T.person:kind(t)==='living thing'?T.living:kind(was)==='person'&&room.kinds[t.kind]?.person||room.kinds[t.kind]?.become||T.quiet,was));
     else if(t.form<was.form)o.push(say(self?T.hurt:T.broken,was));
     else if(!self&&t.sings&&t.breath>was.breath+1)o.push(say(T.gift,was));
     if(t.songs>was.songs)o.push(say(T.taught,was));

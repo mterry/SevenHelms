@@ -1,6 +1,7 @@
 // Plays the page in a real browser. Run web/build.sh first, then: node tests/browser.cjs
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), assert = require('assert');
 const dist = path.join(__dirname, '../web/dist'), TYPES = { '.html': 'text/html', '.json': 'application/json', '.wasm': 'application/wasm' };
+const told = JSON.parse(fs.readFileSync(path.join(__dirname, '../rooms/throne.json'))).telling;
 const PLAY = [[3, 'le lom mu peal mu'], [5, 'le lom mu leip pu'], null, [2, 'lo peal tu'], [2, 'pu pu'], [2, 'le lom mu leal pu'], null, [2, 'lo mom pu']];
 (async () => {
   const server = http.createServer((q, r) => {
@@ -23,7 +24,7 @@ const PLAY = [[3, 'le lom mu peal mu'], [5, 'le lom mu leip pu'], null, [2, 'lo 
     await page.fill('#song', p[1]);
     await page.click('#sing');
   }
-  assert.match(await last(), /You step through/);
+  assert.ok((await last()).endsWith(told.left));
   const here = await state();
   const native = execFileSync('cargo', ['run', '-q', '--release', '--example', 'replay', '--', ...PLAY.map(p => p ? p.join(':') : 'rest')], { cwd: path.join(__dirname, '..') }).toString().trim();
   assert.strictEqual(here, native, 'the browser and the native engine came to different worlds');
@@ -43,7 +44,7 @@ const PLAY = [[3, 'le lom mu peal mu'], [5, 'le lom mu leip pu'], null, [2, 'lo 
   // running out of breath is told as that, and not as turning into water
   await page.fill('#song', 'lo pe la pu');
   await page.click('#sing');
-  assert.match(await last(), /The last of your breath/);
+  assert.ok((await last()).endsWith(told['my breath'][0]));
   // a room from another engine is set aside, and the page says so
   await page.evaluate(() => { const k = Object.keys(localStorage)[0], s = JSON.parse(localStorage.getItem(k)); s.log = '00000006' + 'x'; localStorage.setItem(k, JSON.stringify(s)) });
   await page.reload();
