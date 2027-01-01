@@ -122,9 +122,9 @@ def a_law_of_the_place_forbids_breaking_a_song():          # beat 13 of the Firs
     assert not w.sing(a,b,'lo le lom mu lu') and w.t[b].q['le']==3 and w.sing(a,x,'lo le lom mu lu') and w.t[x].q['le']==1
 @test
 def a_song_may_call_what_it_names():
-    w=World(True); r=w.place(4000); w.law(r,BURN); a=person(w,r); b=person(w,r); total=w.breath()
-    assert w.sing(a,b,HIT) and w.t[b].q['le']==2 and len(w.t)==4 and w.breath()==total          # no fire was here
-    assert w.sing(a,b,HIT) and w.t[b].q['le']==1 and len(w.t)==4                                # it is still here, so it isn't called again
+    w=World(True); r=w.place(4000); w.law(r,BURN); w.law(r,'pi ma la mu ma la ma pu mu mi mu'); a=person(w,r); b=person(w,r); total=w.breath()
+    assert w.sing(a,b,HIT) and w.t[b].q['le']==2 and len(w.t)==5 and w.breath()==total          # no fire was here
+    assert w.sing(a,b,HIT) and w.t[b].q['le']==1 and len(w.t)==5                                # it is still here, so it isn't called again
     n=len(w.t); assert not w.sing(a,b,'leal mom mu') and len(w.t)==n                             # half a line is no line
 @test
 def a_path_is_made_walked_and_closed():
@@ -543,7 +543,7 @@ def patience_can_run_out():                                    # each thing they
 @test
 def each_call_fills_its_own_thing():                          # three helms in one line are three whole helms, not one and two empty things
     for said,n,inner in(('pe le la mu lo mu pa mo',3,0),('le le pi mu mu lo mu pa mo',6,3)):
-        w=World(True); r=w.place(4000); a=person(w,r); had=set(w.t); assert w.sing(a,a,said),w.why
+        w=World(True); r=w.place(4000); w.law(r,'pi ma la mu ma la ma pu mu mi mu'); a=person(w,r); had=set(w.t); assert w.sing(a,a,said),w.why
         new=[w.t[i] for i in w.t if i not in had]; assert len(new)==n and all(t.q['le'] or t.q['pe'] for t in new),[(t.at,t.q) for t in new]
         assert len({t.at for t in new if t.at!=r})==inner
 def one(k):

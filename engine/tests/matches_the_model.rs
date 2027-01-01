@@ -2,7 +2,7 @@
 
 use serde_json::Value;
 use sevenhelms_engine::tree::{End, Lines, Run, Tree, Trees};
-use sevenhelms_engine::world::{Ways, World};
+use sevenhelms_engine::world::{Sung, Ways, World};
 
 fn load(name: &str) -> Value { serde_json::from_slice(&std::fs::read(format!("tests/golden/{name}.json")).unwrap()).unwrap() }
 fn n(v: &Value) -> u64 { v.as_u64().unwrap_or_else(|| panic!("a number, not {v}")) }
@@ -49,16 +49,25 @@ fn world(v: &Value, trees: &[Lines]) -> World {
     for x in all(&v["words"]) { w.list(2).text(x[0].as_str().unwrap()); trees[n(&x[1]) as usize].write(&mut w) }
     w.list(all(&v["things"]).len());
     for t in all(&v["things"]) {
-        w.list(11).num(n(&t[0])).num(n(&t[1])).list(4);
+        w.list(15).num(n(&t[0])).num(n(&t[1])).list(4);
         for q in all(&t[2]) { w.num(n(q)); }
         w.yes(t[3].as_bool().unwrap()).yes(t[10].as_bool().unwrap()).yes(t[5].as_bool().unwrap()).num(n(&t[7])).list(all(&t[6]).len());
         for j in all(&t[6]) { w.num(n(j)); }
         w.list(all(&t[4]).len());
-        for r in all(&t[4]) { w.list(3).num(n(&r[1])).num(n(&r[2])); trees[n(&r[0]) as usize].write(&mut w) }
+        for r in all(&t[4]) { w.list(4).num(n(&r[1])).num(n(&r[2])).num(n(&r[3])); trees[n(&r[0]) as usize].write(&mut w) }
         w.list(all(&t[8]).len());
         for d in all(&t[8]) { trees[n(d) as usize].write(&mut w) }
         w.list(all(&t[9]).len());
         for d in all(&t[9]) { w.list(2).num(n(&d[1])); trees[n(&d[0]) as usize].write(&mut w) }
+        w.num(n(&t[11])).list(t[12].as_u64().iter().len());
+        if let Some(d) = t[12].as_u64() { trees[d as usize].write(&mut w) }
+        match &t[13] {
+            Value::Null => { w.list(0); }
+            Value::Array(l) => { w.list(2).num(0).list(l.len()); for x in l { w.num(n(&x[0]) * 2 + x[1].as_bool().unwrap() as u64); } }
+            d => { w.list(1); trees[n(d) as usize].write(&mut w) }
+        }
+        w.list(all(&t[14]).len());
+        for d in all(&t[14]) { w.list(2).num(n(&d[1])); trees[n(&d[0]) as usize].write(&mut w) }
     }
     World::from(&mut sevenhelms_engine::cbor::Reader::new(&w.0)).unwrap()
 }
@@ -78,6 +87,8 @@ fn replay(name: &str) {
             "price" => (w.price(n(&a[0]), n(&a[1]), s(2)).into(), String::new()),
             _ => { w.turn(); (Value::Null, String::new()) }
         };
+        let felt = w.felt.as_ref().map_or(Value::Null, |f| match f.capacity { None => serde_json::json!({ "costs": f.costs, "enough": f.enough }), Some(c) => serde_json::json!({ "costs": f.costs, "capacity": c }) });
+        if o["op"] == "sing" && felt != o["felt"] { wrong.push(format!("{name} {i}: {a}\n  wanted to feel {}\n  felt {felt}", o["felt"])) }
         let same_why = o["result"] != Value::Bool(false) || o["why"] == why.as_str();
         if ok != o["result"] || !same_why || w.steps != n(&o["steps"]) && o["op"] != "price" || w.things != remap(&want, &w) || w.fingerprint() != want.fingerprint() {
             wrong.push(format!("{name} {i}: {} {a}\n  wanted {} '{}' in {} steps\n  got    {ok} '{why}' in {} steps\n  wanted {:?}\n  got    {:?}", o["op"], o["result"], o["why"], o["steps"], w.steps, want.things, w.things));
@@ -92,7 +103,9 @@ fn remap(w: &World, to: &World) -> std::collections::BTreeMap<u64, sevenhelms_en
     for x in things.values_mut() {
         for r in &mut x.rules { same(&mut r.song) }
         for d in &mut x.did { same(d) }
-        for d in &mut x.borne { same(&mut d.0) }
+        for d in x.borne.iter_mut().chain(&mut x.heard) { same(&mut d.0) }
+        if let Some(d) = &mut x.was { same(d) }
+        if let Some(Sung::As(d)) = &mut x.sung { same(d) }
     }
     things
 }

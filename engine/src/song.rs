@@ -13,7 +13,19 @@ pub const WORDS: [(&str, &str); 13] = [
     ("leal", "le pi la mu pe la mu"), ("mom", "mo mo mu"), ("peal", "pe le la mu"), ("lial", "le pe li la"),
     ("peil", "pe le la mu le pe li la mu"), ("leip", "le pi mu pe la mu"), ("lom", "lo mo mu"), ("lem", "le me pe mu mu"),
 ];
-pub type Words = BTreeMap<String, Tree>;
+/// The words of a space, in the order they were named, because that is the order songs are shown them in.
+#[derive(Clone, Default, Debug, PartialEq, Eq)]
+pub struct Words(Vec<(String, Tree)>);
+impl Words {
+    pub fn get(&self, w: &str) -> Option<Tree> { self.0.iter().find(|x| x.0 == w).map(|x| x.1) }
+    pub fn insert(&mut self, w: String, t: Tree) { match self.0.iter_mut().find(|x| x.0 == w) { Some(x) => x.1 = t, None => self.0.push((w, t)) } }
+    pub fn iter(&self) -> std::slice::Iter<'_, (String, Tree)> { self.0.iter() }
+    pub fn len(&self) -> usize { self.0.len() }
+    pub fn is_empty(&self) -> bool { self.0.is_empty() }
+    pub fn clear(&mut self) { self.0.clear() }
+}
+/// What a phrase says of a thing itself: each quality it names (form, breath, rest, time, song), and whether the thing has it.
+pub type Says = Vec<(usize, bool)>;
 
 /// Why a line isn't a song.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -35,7 +47,7 @@ impl std::fmt::Display for Fizzle {
 
 /// Where everything small stands: each rune is a stem holding its consonant and its vowel, and each deed is a fork.
 #[derive(Clone)]
-pub struct Signs { small: [Tree; 6], pa: Tree, name: Tree, share: Tree, pub runes: [Tree; 20], pub refuse: Tree }
+pub struct Signs { small: [Tree; 6], pa: Tree, name: Tree, share: Tree, pub runes: [Tree; 20], pub refuse: Tree, way: Tree, pub broken: Tree, pub piece: Tree, pub not_as: Tree }
 
 impl Signs {
     pub fn new(t: &mut Trees) -> Signs {
@@ -47,10 +59,60 @@ impl Signs {
             let both = t.fork(of("mlpt", 0), of("aoeui", 1));
             t.stem(both)
         });
-        let mut s = Signs { small, pa: t.stem(kk), name: t.fork(k, k), share: t.fork(k, kk), runes, refuse: LEAF };
+        let mut s = Signs { small, pa: t.stem(kk), name: t.fork(k, k), share: t.fork(k, kk), runes, refuse: LEAF, way: LEAF, broken: LEAF, piece: t.fork(k, k), not_as: LEAF };
         s.refuse = s.deed(t, "la", s.rune("me").unwrap(), LEAF);
+        s.way = s.deed(t, "mu", s.runes[4], s.runes[4]);
+        let whole = s.deed(t, "mu", s.rune("le").unwrap(), s.runes[0]);
+        s.broken = s.deed(t, "la", whole, LEAF);
+        s.not_as = t.fork(k, s.piece);
         s
     }
+    /// A deed's own sign and its two parts. None for a rune.
+    fn parts(&self, t: &Trees, d: Tree) -> Option<(Tree, Tree, Tree)> { let (g, ab) = t.pair(d)?; let (a, b) = t.pair(ab)?; Some((g, a, b)) }
+    pub fn mu(&self, t: &mut Trees, a: Tree, b: Tree) -> Tree { self.deed(t, "mu", a, b) }
+    /// Nothing becomes this.
+    pub fn comes(&self, t: &mut Trees, d: Tree) -> Tree { let nothing = self.deed(t, "la", self.runes[0], LEAF); self.deed(t, "pu", nothing, d) }
+    /// "X is not so", or X itself if that is what it denies.
+    pub fn against(&self, t: &mut Trees, d: Tree) -> Tree { match self.parts(t, d) { Some((g, a, _)) if g == self.small[5] => a, _ => self.deed(t, "la", d, LEAF) } }
+    fn ends_in(&self, t: &Trees, d: Tree, r: &str) -> Option<Tree> { self.parts(t, d).filter(|(g, _, b)| *g == self.small[0] && Some(*b) == self.rune(r)).map(|p| p.1) }
+    /// A claim, "D mi mu": what someone is told. It need not be so.
+    pub fn told(&self, t: &Trees, d: Tree) -> Option<Tree> { self.ends_in(t, d, "mi") }
+    /// A song that is felt and not sung, and whether capacity is offered for it.
+    pub fn felt(&self, t: &Trees, d: Tree) -> Option<(Tree, bool)> {
+        let (g, song, how) = self.parts(t, d)?;
+        let way = |r: &str| self.parts(t, how).is_some_and(|(g, a, b)| g == self.small[0] && Some(a) == self.rune("mi") && Some(b) == self.rune(r));
+        if g != self.small[0] { None } else if way("to") { Some((song, false)) } else if way("te") { Some((song, true)) } else { None }
+    }
+    /// The qualities of a thing, as `world` numbers them.
+    fn own(&self, d: Tree) -> Option<usize> { ["le", "pe", "te", "pi", "me"].iter().position(|r| self.rune(r) == Some(d)) }
+    /// What was said first isn't forgotten: ice is water that lasts, and it is water again when its time is taken. Said twice counts twice.
+    pub fn says(&self, t: &Trees, d: Tree) -> Says {
+        if let Some(q) = self.own(d) { return vec![(q, true)] }
+        let Some((g, a, b)) = self.parts(t, d) else { return vec![] };
+        if g == self.pa { return self.says(t, a) }
+        if g == self.small[5] {
+            if let Some(q) = self.own(a) { return vec![(q, false)] }
+            return match self.parts(t, a) { Some((g, x, y)) if g == self.small[4] => match (self.own(x), self.own(y)) { (Some(x), Some(y)) => vec![(x, false), (y, false)], _ => vec![] }, _ => vec![] };
+        }
+        if g != self.small[0] { return vec![] }
+        let mut l = self.says(t, a);
+        if self.quality(t, b) { l.extend(self.says(t, b)) }
+        l
+    }
+    fn quality(&self, t: &Trees, d: Tree) -> bool {
+        self.own(d).is_some() || self.parts(t, d).is_some_and(|(g, a, b)| if g == self.pa || g == self.small[5] { self.quality(t, a) } else { g == self.small[0] && self.own(a) == Some(4) && self.quality(t, b) })
+    }
+    /// Whether it can be made by naming it: a thing of form or breath, a way, or a deed. Not a time, a song, a share or a where.
+    pub fn a_thing(&self, t: &Trees, d: Tree) -> bool {
+        if matches!(self.own(d), Some(0 | 1)) || d == self.way { return true }
+        let Some((g, a, b)) = self.parts(t, d) else { return false };
+        if self.a_deed(t, d) { return true }
+        if g == self.small[0] && (Some(b) == self.rune("ma") || Some(b) == self.rune("ta")) { return false }
+        (g == self.small[0] || g == self.pa) && self.a_thing(t, a)
+    }
+    pub fn a_deed(&self, t: &Trees, d: Tree) -> bool { t.pair(d).is_some_and(|(g, _)| g == self.small[1] || g == self.small[2]) }
+    /// Sung alone, the name of a thing calls it.
+    pub fn a_name_alone(&self, t: &Trees, d: Tree) -> bool { d != self.way && t.pair(d).is_some_and(|p| p.0 == self.small[0]) && self.a_thing(t, d) }
     pub fn rune(&self, r: &str) -> Option<Tree> { RUNES.iter().position(|x| *x == r).map(|i| self.runes[i]) }
     fn deed(&self, t: &mut Trees, tag: &str, a: Tree, b: Tree) -> Tree {
         let tag = match tag {
@@ -62,8 +124,7 @@ impl Signs {
     }
     /// A memory with a watcher, "D to mu": what was seen, read or shown. Never the same as having done it.
     pub fn seen(&self, t: &Trees, memory: Tree) -> Option<Tree> {
-        let (what, who) = t.pair(memory).filter(|m| m.0 == self.small[0]).and_then(|m| t.pair(m.1))?;
-        (Some(who) == self.rune("to")).then_some(what)
+        self.ends_in(t, memory, "to")
     }
     /// How many runes it takes to sing this. A song may say the same word many times over, so each part is counted once and remembered.
     pub fn length(&self, t: &Trees, song: Tree) -> u64 {
@@ -88,7 +149,7 @@ impl Signs {
     }
     /// The words of a space nobody has added to.
     pub fn words(&self, t: &mut Trees) -> Words {
-        let mut w = Words::new();
+        let mut w = Words::default();
         for (name, runes) in WORDS { let x = self.assemble(t, &w, runes).expect("built-in words are in runes"); w.insert(name.into(), x); }
         w
     }
@@ -131,7 +192,7 @@ impl Signs {
                     let named = matches!((said(i + 1), said(i + 2), said(i + 3)), ("mep" | "me", "mu", "mu"));
                     st.push(if let Some(r) = self.rune(w) { r }
                         else if named { let n = spell(t, w); self.deed(t, "name", n, LEAF) }
-                        else { *words.get(w).ok_or_else(|| Fizzle::Nobody(w.into()))? });
+                        else { words.get(w).ok_or_else(|| Fizzle::Nobody(w.into()))? });
                 }
             }
             i += 1;
@@ -204,7 +265,7 @@ mod tests {
         }
         // a word of words of words is long, and still quick to measure
         for _ in 0..80 { let x = s.assemble(&mut t, &w, "lom lom mu").unwrap(); w.insert("lom".into(), x); }
-        assert_eq!(s.length(&t, w["lom"]), u64::MAX);
+        assert_eq!(s.length(&t, w.get("lom").unwrap()), u64::MAX);
     }
 
     #[test]

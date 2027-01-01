@@ -3,7 +3,7 @@
 
 use crate::cbor::{Bad, Reader, Writer};
 use crate::core::Core;
-use crate::song::{Words, spelled};
+use crate::song::{Says, Words, spelled};
 use crate::tree::{LEAF, Lines, Tree, Trees};
 use std::collections::{BTreeMap, VecDeque};
 
@@ -22,7 +22,13 @@ pub const REST: usize = 2;
 pub const TIME: usize = 3;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Rule { pub song: Tree, pub by: Id, waits_for: u64 }
+pub struct Rule { pub song: Tree, pub by: Id, waits_for: u64,
+    /// For a law, whom its singer faced when they sang it, or 0.
+    at: Id }
+
+/// What a thing was last said to be: a phrase, or only the qualities that are left of one.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Sung { As(Tree), Left(Says) }
 
 #[derive(Clone, Debug, PartialEq, Eq, Default)]
 pub struct Thing {
@@ -44,31 +50,44 @@ pub struct Thing {
     pub did: Vec<Tree>,
     /// Deeds done to it, and who did them.
     pub borne: Vec<(Tree, Id)>,
+    /// The thing this is a piece of, or 0, and how that, and what broke it, were then.
+    pub from: Id,
+    pub was: Option<Tree>,
+    /// What it was sung as. Nothing for what was never sung, which goes by its amounts.
+    pub sung: Option<Sung>,
+    /// What it was told, and by whom. It need not be so.
+    pub heard: Vec<(Tree, Id)>,
 }
 
-/// How a thing was: where, how much of each, whether it could sing, what it had done, and the places beside it.
-type Was = (Id, [u64; 4], bool, Vec<Tree>, Vec<Id>);
+/// How a thing was: where, how much of each, whether it could sing, what it had done, the places beside it, and what it was sung as.
+type Was = (Id, [u64; 4], bool, Vec<Tree>, Vec<Id>, Option<Sung>);
 
 #[derive(Clone, Debug)]
 /// Something that happened. A way between two places changes both, so each end hears of the other, and `seen_from` says which end that is.
 /// What a law refused never happened, but that someone tried did.
-pub enum Event { Time { x: Id, still: bool }, Touch(Id, Id), Changed { x: Id, was: Option<Was>, seen_from: Option<Id> }, Broke { by: Id, x: Id }, Went(Id, Id), Rubbed { by: Id, x: Id, words: Tree }, Took { x: Id, words: Tree }, Shown { x: Id, what: Tree }, Refused(Box<Event>) }
+pub enum Event { Time { x: Id, still: bool }, Touch(Id, Id), Changed { x: Id, was: Option<Was>, seen_from: Option<Id> }, Broke { by: Id, x: Id }, Went(Id, Id), Rubbed { by: Id, x: Id, words: Tree }, Took { x: Id, words: Tree }, Shown { x: Id, what: Tree }, Refused(Box<Event>),
+    /// A song spoke of this, and there was none.
+    Missing(Id),
+    /// Breath given, by `x`.
+    Gave { x: Id, to: Id, n: u64 },
+    /// Someone was told something, and someone learnt that what `who` told them isn't so.
+    Told { x: Id, what: Tree }, Better { x: Id, what: Tree, who: Id } }
 
 impl Event {
     /// The thing isn't as it was. How it was is filled in when the whole line is done.
     fn changed(x: Id) -> Event { Event::Changed { x, was: None, seen_from: None } }
     fn at_both_ends(a: Id, b: Id) -> [Event; 2] { [(b, a), (a, b)].map(|(x, from)| Event::Changed { x, was: None, seen_from: Some(from) }) }
-    fn kind(&self) -> u64 { match self { Event::Time { .. } => 0, Event::Touch(..) => 1, Event::Changed { .. } => 2, Event::Broke { .. } => 3, Event::Went(..) => 6, Event::Refused(_) => 7, Event::Rubbed { .. } => 8, Event::Took { .. } => 9, Event::Shown { .. } => 10 } }
+    fn kind(&self) -> u64 { match self { Event::Time { .. } => 0, Event::Touch(..) => 1, Event::Changed { .. } => 2, Event::Broke { .. } => 3, Event::Went(..) => 6, Event::Refused(_) => 7, Event::Rubbed { .. } => 8, Event::Took { .. } => 9, Event::Shown { .. } => 10, Event::Missing(_) => 11, Event::Gave { .. } => 12, Event::Told { .. } => 13, Event::Better { .. } => 14 } }
     /// What happened, or what would have.
     fn itself(&self) -> &Event { if let Event::Refused(e) = self { e } else { self } }
     /// Whom it happened to or through.
-    fn first(&self) -> Id { match *self.itself() { Event::Time { x, .. } | Event::Changed { x, .. } | Event::Touch(x, _) | Event::Went(x, _) | Event::Took { x, .. } | Event::Shown { x, .. } => x, Event::Broke { by, .. } | Event::Rubbed { by, .. } => by, Event::Refused(_) => 0 } }
+    fn first(&self) -> Id { match *self.itself() { Event::Time { x, .. } | Event::Changed { x, .. } | Event::Touch(x, _) | Event::Went(x, _) | Event::Took { x, .. } | Event::Shown { x, .. } | Event::Missing(x) | Event::Gave { x, .. } | Event::Told { x, .. } | Event::Better { x, .. } => x, Event::Broke { by, .. } | Event::Rubbed { by, .. } => by, Event::Refused(_) => 0 } }
     fn second(&self) -> Option<Id> { match *self.itself() { Event::Touch(_, y) | Event::Went(_, y) => Some(y), Event::Broke { x, .. } | Event::Rubbed { x, .. } => Some(x), _ => None } }
 }
 
 /// Why nothing happened.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Why { NoSong, Fizzled(crate::song::Fizzle), OutOfBreath, NoAnswer, CantBe, WordTaken, Refused, NothingThere, NotYours, NotEnough, NotEnoughBreath, HasBreath, NeverBecomes, NoneToGive, Itself, Nowhere, NoWay, Held, NoRefusingTime, NeverHappened, TooFar, NotAPlace, OnlyPlacesGuard, LawsHold, NoSuchWords, NobodyToGiveTo }
+pub enum Why { NoSong, Fizzled(crate::song::Fizzle), OutOfBreath, NoAnswer, CantBe, WordTaken, Refused, NothingThere, NotYours, NotEnough, NotEnoughBreath, HasBreath, NeverBecomes, NoneToGive, Itself, Nowhere, NoWay, Held, NoRefusingTime, NeverHappened, TooFar, NotAPlace, OnlyPlacesGuard, LawsHold, NoSuchWords, NobodyToGiveTo, NobodyToTell, PieceMissing, NothingBrings, OneSong }
 
 impl std::fmt::Display for Why {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
@@ -99,6 +118,10 @@ impl std::fmt::Display for Why {
             Why::LawsHold => "a place's laws hold",
             Why::NoSuchWords => "no such words there",
             Why::NobodyToGiveTo => "a place has nobody to give it to",
+            Why::NobodyToTell => "nobody to tell",
+            Why::PieceMissing => "a piece is missing",
+            Why::NothingBrings => "nothing here brings it",
+            Why::OneSong => "one song at a time",
         })
     }
 }
@@ -111,7 +134,7 @@ enum Whom { Made, Called(Tree), Thing(Id) }
 struct Request { op: u64, x: Whom, x_tree: Tree, q: Tree, n: Tree, y: Whom, y_tree: Tree, r: Tree }
 
 const TAKE: u64 = 0; const MAKE: u64 = 1; const LEAST: u64 = 2; const NO: u64 = 3; const MOVE: u64 = 4; const TIE: u64 = 5; const TEACH: u64 = 6;
-const TOUCH: u64 = 7; const NAME: u64 = 8; const REFUSE: u64 = 9; const DONE: u64 = 11; const JOIN: u64 = 12; const PART: u64 = 13; const MARK: u64 = 14; const EFFACE: u64 = 15;
+const TOUCH: u64 = 7; const NAME: u64 = 8; const REFUSE: u64 = 9; const DONE: u64 = 11; const JOIN: u64 = 12; const PART: u64 = 13; const MARK: u64 = 14; const EFFACE: u64 = 15; const MEND: u64 = 16; const AS: u64 = 17;
 
 /// Who pays for a run, who did what it does, whether a place's law does it, and what woke it, with who did that.
 /// `known` is the deeds already found true, when what woke it can no longer be seen.
@@ -126,6 +149,10 @@ struct Answer { from: Id, asked: Option<Vec<Request>>, steps: u64, pays: Id, law
 #[derive(Clone, Copy)]
 struct Singer { id: Id, spent: u64, purse: u64 }
 impl Singer { fn over(&self) -> bool { self.spent > self.purse } }
+
+/// What a song was felt to take: how much breath, whether the singer has it, and how much capacity would make up for it if they offered some.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Felt { pub costs: u64, pub enough: bool, pub capacity: Option<u64> }
 
 /// What a run was shown, and which thing each short number in it meant.
 struct View { tree: Tree, nums: Vec<Id> }
@@ -144,7 +171,7 @@ pub struct Ways {
 }
 
 #[derive(Clone)]
-pub struct World { pub trees: Trees, pub core: Core, pub ways: Ways, pub things: BTreeMap<Id, Thing>, pub next: Id, pub words: Words, pub steps: u64, late: u64, answers: Vec<Answer>, answering: bool, singer: Option<Singer> }
+pub struct World { pub trees: Trees, pub core: Core, pub ways: Ways, pub things: BTreeMap<Id, Thing>, pub next: Id, pub words: Words, pub steps: u64, late: u64, answers: Vec<Answer>, answering: bool, singer: Option<Singer>, aim: Id, pub felt: Option<Felt> }
 
 /// Nothing if the run was cut short or had nothing to say, and nothing inside that if what it asked for makes no sense.
 type Asked = Option<Option<Vec<Request>>>;
@@ -157,7 +184,7 @@ impl World {
         let mut trees = Trees::default();
         let core = Core::load(&mut trees);
         let words = core.signs.words(&mut trees);
-        World { trees, core, ways, things: BTreeMap::new(), next: 1, words, steps: 0, late: 0, answers: vec![], answering: false, singer: None }
+        World { trees, core, ways, things: BTreeMap::new(), next: 1, words, steps: 0, late: 0, answers: vec![], answering: false, singer: None, aim: 0, felt: None }
     }
     pub fn add(&mut self, at: Id, song: bool, q: [u64; 4]) -> Id {
         let i = self.next;
@@ -192,6 +219,12 @@ impl World {
         let mut o = of(&|t| t.at == here);
         let held = of(&|t| o.contains(&t.at));
         o.extend(held);
+        // what is held is there however deep it is held, up to the next place
+        loop {
+            let more: Vec<Id> = self.things.iter().filter(|(i, t)| **i != here && o.contains(&t.at) && !o.contains(i) && !self.things[&t.at].place).map(|(i, _)| *i).collect();
+            if more.is_empty() { break }
+            o.extend(more);
+        }
         let beside: Vec<Id> = self.things.get(&here).map_or(vec![], |t| t.joined.iter().filter(|j| !o.contains(j)).copied().collect());
         o.extend(beside);
         o.push(here);
@@ -200,6 +233,15 @@ impl World {
 
     // ---- what a run is shown
 
+    /// The names that fit a thing's amounts and say more than was ever said of it: a ring isn't water.
+    fn not_as(&mut self, sung: &Option<Sung>, q: [u64; 4], song: bool, known: &[(Tree, Says)]) -> Vec<Tree> {
+        let own = match sung { None => return vec![], Some(Sung::Left(l)) => l.clone(), Some(Sung::As(d)) => self.core.signs.says(&self.trees, *d) };
+        let many = |l: &Says, x| l.iter().filter(|y| **y == x).count();
+        known.iter().filter(|(_, l)| {
+            let fits = (0..5).all(|k| l.iter().rev().find(|x| x.0 == k).is_none_or(|x| x.1 == if k == 4 { song } else { q[k] > 0 }));
+            fits && l.iter().any(|x| many(&own, *x) < many(l, *x))
+        }).map(|(d, _)| *d).collect::<Vec<_>>().into_iter().map(|d| self.trees.fork(self.core.signs.not_as, d)).collect()
+    }
     fn amounts(&mut self, q: [u64; 4]) -> Tree {
         let [f, b, r, t] = q.map(|n| self.trees.nat(n));
         let rt = self.trees.fork(r, t);
@@ -223,12 +265,24 @@ impl World {
         let away = self.trees.stem(yes);
         let away = self.trees.fork(yes, away);
         let joined = self.things[&s.here].joined.clone();
+        let mut known: Vec<(Tree, Says)> = vec![];
+        for (_, d) in self.words.iter() {
+            if known.iter().any(|k| k.0 == *d) { continue }
+            let l = self.core.signs.says(&self.trees, *d);
+            if !l.is_empty() { known.push((*d, l)) }
+        }
+        let broken: Vec<Id> = self.things.values().filter(|t| t.from != 0).map(|t| t.from).collect();
         let mut shown = vec![];
         for &i in &nums {
-            let Thing { at, q, song, place: is_place, did, .. } = self.things[&i].clone();
+            let Thing { at, q, song, place: is_place, did, rules, was, sung, heard, .. } = self.things[&i].clone();
             let am = self.amounts(q);
             let place = if !near.contains(&i) { away } else if joined.contains(&i) { beside } else { no(at) };
-            let did = self.trees.list(&did);
+            let mut marks = self.not_as(&sung, q, song, &known);
+            if let Some(w) = was { marks.push(self.trees.fork(self.core.signs.piece, w)) }
+            if broken.contains(&i) { marks.push(self.core.signs.broken) }
+            if !is_place { marks.extend(rules.iter().map(|r| r.song)) }
+            marks.extend(heard.iter().map(|h| h.0).chain(did));
+            let did = self.trees.list(&marks);
             let sings = self.trees.fork(if song { yes } else if is_place { a_place } else { LEAF }, did);
             let rest = self.trees.fork(place, sings);
             let rest = self.trees.fork(am, rest);
@@ -240,8 +294,11 @@ impl World {
                 let second = match e.itself().clone() {
                     Event::Time { still, .. } => if still { LEAF } else { self.trees.nat(1) },
                     Event::Changed { was: None, .. } => LEAF,
-                    Event::Changed { x, was: Some((at, q, song, did, joined)), .. } => {
+                    Event::Changed { x, was: Some((at, q, song, did, joined, sung)), .. } => {
                         let am = self.amounts(q);
+                        let mut marks = self.not_as(&sung, q, song, &known);
+                        marks.extend(did);
+                        let did = marks;
                         let did = self.trees.list(&did);
                         let sings = self.trees.fork(if song { yes } else { LEAF }, did);
                         let rest = self.trees.fork(if joined.contains(&s.here) { beside } else { no(at) }, sings);
@@ -249,7 +306,8 @@ impl World {
                         self.trees.fork(no(x), rest)
                     }
                     Event::Rubbed { x, words, .. } => self.trees.fork(no(x), words),
-                    Event::Took { words: said, .. } | Event::Shown { what: said, .. } => said,
+                    Event::Took { words: said, .. } | Event::Shown { what: said, .. } | Event::Told { what: said, .. } | Event::Better { what: said, .. } => said,
+                    Event::Gave { to, n, .. } => { let n = self.trees.nat(n); self.trees.fork(no(to), n) }
                     _ => no(e.second().unwrap_or(0)),
                 };
                 let mut all = second;
@@ -314,7 +372,7 @@ impl World {
             if let Event::Changed { x, seen_from, .. } = e {
                 if seen.contains(&(x, seen_from)) { continue }
                 seen.push((x, seen_from));
-                let was = before.0.get(&x).map(|t| (t.at, t.q, t.song, t.did.clone(), t.joined.clone()));
+                let was = before.0.get(&x).map(|t| (t.at, t.q, t.song, t.did.clone(), t.joined.clone(), t.sung.clone()));
                 out.push(Event::Changed { x, was, seen_from });
             } else { out.push(e) }
         }
@@ -335,7 +393,7 @@ impl World {
     }
     fn each(&mut self, requests: &[Request], b: By, held: &mut bool, before: &Saved) -> Result<Vec<Event>, Why> {
         let By { pays: by, doer, law, cause, known } = b;
-        let (mut ev, mut made, mut stack, mut called) = (vec![], 0, vec![], vec![]);
+        let (mut ev, mut made, mut stack, mut called, mut said) = (vec![], 0, vec![], vec![], vec![]);
         let here = if law { by } else { self.scope(by)[0] };
         let signs = self.core.signs.clone();
         let quality = |q: Tree| ["le", "pe", "te", "pi", "me", "ti", "mo"].iter().position(|r| signs.rune(r) == Some(q));
@@ -360,19 +418,39 @@ impl World {
                     if called_up { called.push((r.q, new)) } else { stack.push(made); made = new }
                     continue;
                 }
+                // becoming one who did something is not becoming another thing
+                AS => {
+                    let i = who(r.x, made, &called);
+                    said.push(i);
+                    let t = self.things.get(&i).ok_or(Why::NothingThere)?;
+                    if !t.place && !signs.says(&self.trees, r.q).is_empty() { self.thing(i).sung = Some(Sung::As(r.q)) }
+                    continue;
+                }
                 DONE => { made = stack.pop().ok_or(Why::CantBe)?; continue }
                 NAME => {
                     let w = spelled(&self.trees, r.x_tree).ok_or(Why::CantBe)?;
-                    if self.words.contains_key(&w) { return Err(Why::WordTaken) }
+                    if self.words.get(&w).is_some() { return Err(Why::WordTaken) }
                     self.words.insert(w, r.q);
                     continue;
                 }
                 REFUSE => return Err(Why::Refused),
-                TAKE | LEAST | NO | MOVE | TIE | TEACH | TOUCH | JOIN | PART | MARK | EFFACE => {}
+                TAKE | LEAST | NO | MOVE | TIE | TEACH | TOUCH | JOIN | PART | MARK | EFFACE | MEND => {}
                 _ => return Err(Why::CantBe),
             }
             let i = who(r.x, made, &called);
             if !self.things.contains_key(&i) { return Err(Why::NothingThere) }
+            if let (MARK, Some(what)) = (r.op, signs.told(&self.trees, r.q)) {
+                // told: it need not be so. It is kept apart from what was seen or done
+                if !self.near(here).contains(&i) { return Err(Why::TooFar) }
+                if !self.things[&i].song || i == doer { return Err(Why::NobodyToTell) }
+                let e = Event::Told { x: i, what };
+                if !law && i != by && self.barred(e.clone(), i, b) { *held = true; continue }
+                ev.push(e);
+                let not = signs.against(&mut self.trees, what);
+                if self.knows(i, not) { ev.push(Event::Better { x: i, what, who: doer }) }
+                else if !self.knows(i, what) && !self.things[&i].heard.iter().any(|h| h.0 == r.q) { self.thing(i).heard.push((r.q, doer)) }
+                continue;
+            }
             if let (MARK, Some(what)) = (r.op, signs.seen(&self.trees, r.q)) {
                 // seen, read or shown: true if whoever tells it did it or knows it, if the words are here, or if it is what just happened
                 let near = self.near(here);
@@ -386,6 +464,7 @@ impl World {
                     if !law && j != by && self.barred(e.clone(), j, b) { *held = true; continue }
                     if !self.things[&j].did.contains(&r.q) { self.thing(j).did.push(r.q) }
                     ev.push(e);
+                    ev.extend(self.learnt(j, what));
                 }
                 continue;
             }
@@ -394,6 +473,7 @@ impl World {
                 let (e, _) = cause.filter(|c| c.1 == i).ok_or(Why::NeverHappened)?;
                 if !known.map_or_else(|| self.truly(r.q, e, i, Some(by)), |k| k.contains(&r.q)) { return Err(Why::NeverHappened) }
                 if !self.things[&i].did.contains(&r.q) { self.thing(i).did.push(r.q) }
+                ev.extend(self.learnt(i, r.q));
                 if let Some(v) = self.things.get_mut(&e.first()).filter(|v| !v.borne.contains(&(r.q, i))) { v.borne.push((r.q, i)) }
                 continue;
             }
@@ -401,6 +481,11 @@ impl World {
             let k = quality(r.q);
             if !match r.op { LEAST => k.is_some(), NO => k.is_some_and(|k| k != STILL && k != PLACE), TAKE | MOVE => k.is_some_and(|k| k < 4), _ => true } { return Err(Why::CantBe) }
             let n = self.trees.unnat(r.n).unwrap_or(0);
+            if let (LEAST | NO, Some(k @ 0..=SONG), false, Some(s)) = (r.op, k, said.contains(&i), &self.things[&i].sung) {
+                let mut own = match s { Sung::As(d) => signs.says(&self.trees, *d), Sung::Left(l) => l.clone() };
+                if !own.contains(&(k, r.op == LEAST)) { own.push((k, r.op == LEAST)) }
+                self.thing(i).sung = Some(Sung::Left(own));
+            }
             let j = who(r.y, made, &called);
             let other = || if self.things.contains_key(&j) { Ok(j) } else { Err(Why::NothingThere) };
             match r.op {
@@ -413,7 +498,8 @@ impl World {
                     let e = Event::Took { x: i, words: r.q };
                     if !law && self.barred(e.clone(), i, b) { *held = true; continue }
                     let by = if self.things.contains_key(&doer) { doer } else { by };
-                    self.thing(i).rules.push(Rule { song: r.q, by, waits_for });
+                    let at = if self.things[&i].place && !law && self.singer.is_some_and(|s| s.id == b.pays) { self.aim } else { 0 };
+                    self.thing(i).rules.push(Rule { song: r.q, by, waits_for, at });
                     ev.extend([e, Event::changed(i)]);
                 }
                 LEAST => match k.unwrap() {
@@ -452,6 +538,7 @@ impl World {
                     let n = n.min(self.things[&i].q[k]);
                     if k == FORM && a != i && self.barred(Event::Broke { by: a, x: i }, i, b) { *held = true; continue }
                     if n == 0 { continue }
+                    if k == FORM { self.piece(i, a, n) }
                     let t = self.thing(i);
                     t.q[k] = t.q[k].saturating_sub(n);
                     if k == BREATH { self.thing(here).q[BREATH] += n }
@@ -472,6 +559,14 @@ impl World {
                     self.thing(i).q[k] -= n;
                     self.thing(j).q[k2] += n;
                     ev.extend([Event::changed(i), Event::changed(j)]);
+                    if i != j { ev.push(Event::Gave { x: i, to: j, n }) }
+                }
+                MEND => {
+                    let mut whole = i;
+                    while self.things.contains_key(&self.things[&whole].from) { whole = self.things[&whole].from }
+                    let had = self.things[&whole].q[FORM];
+                    if self.things[&whole].from != 0 || !self.gather(whole, here) { return Err(Why::PieceMissing) }
+                    if self.things[&whole].q[FORM] != had { ev.push(Event::changed(whole)) }
                 }
                 JOIN => {
                     if i == here { return Err(Why::Itself) }
@@ -519,7 +614,78 @@ impl World {
                 }
             }
         }
+        for (_, i) in called { if self.things.contains_key(&i) && !self.brought(i, b) { return Err(Why::NothingBrings) } }
         Ok(ev)
+    }
+    /// A thing that is called and isn't here comes only if some law, hearing that it is missing, makes one.
+    fn brought(&mut self, i: Id, b: By) -> bool {
+        let e = Event::Missing(i);
+        for (g, r) in self.listeners(i, &e) {
+            if self.refuses(r.song) { continue }
+            let (asked, n) = self.wake(g, &r, b.doer, &e);
+            self.pay(Some(b.pays), n);
+            self.late += n;
+            if asked.flatten().is_some_and(|q| q.iter().any(|q| q.op == MAKE)) { return true }
+        }
+        false
+    }
+    /// What breaks off lies where it fell, and knows what it came from and what broke it, as both were then.
+    fn piece(&mut self, i: Id, by: Id, n: u64) {
+        let t = self.things[&i].clone();
+        let holds = self.things.values().any(|u| u.at == i);
+        let at = if t.at == 0 || t.q[FORM] == 0 && !t.song && holds { i } else { t.at };
+        if let Some(u) = self.things.values_mut().find(|u| u.from == i && u.at == at) { u.q[FORM] += n; return }
+        let inside: Vec<Id> = self.things.iter().filter(|(_, u)| u.at == i).map(|(j, _)| *j).collect();
+        let here = self.trees.nat(1);
+        let mut shown: Vec<Tree> = vec![];
+        for (k, x) in [i, by].into_iter().chain(inside).enumerate() {
+            let Thing { q, song, .. } = self.things[&x];
+            let (k_, am, yes) = (self.trees.nat(k as u64 + 1), self.amounts(q), self.trees.stem(LEAF));
+            let sings = self.trees.fork(if song { yes } else { LEAF }, LEAF);
+            let rest = self.trees.fork(if k < 2 { LEAF } else { here }, sings);
+            let rest = self.trees.fork(am, rest);
+            shown.push(self.trees.fork(k_, rest));
+        }
+        let held = self.trees.list(&shown[2..]);
+        let was = self.trees.fork(shown[1], held);
+        let was = self.trees.fork(shown[0], was);
+        let sung = t.sung.map(|s| Sung::Left(match s { Sung::As(d) => self.core.signs.says(&self.trees, d), Sung::Left(l) => l }.into_iter().filter(|x| ![(BREATH, true), (4, true), (REST, true)].contains(x)).collect()));
+        let j = self.add(at, false, [n, 0, 0, t.q[TIME]]);
+        let p = self.thing(j);
+        (p.from, p.was, p.sung) = (i, Some(was), sung);
+    }
+    /// Takes every piece of a thing back into it, if all of them are here.
+    fn gather(&mut self, x: Id, here: Id) -> bool {
+        let pieces: Vec<Id> = self.things.iter().filter(|(_, u)| u.from == x).map(|(j, _)| *j).collect();
+        for j in pieces {
+            let near = self.near(here);
+            if !near.contains(&j) || !near.contains(&x) || !self.gather(j, here) { return false }
+            let u = self.things.remove(&j).expect("it was just found");
+            let t = self.thing(x);
+            (t.q[FORM], t.q[BREATH]) = (t.q[FORM] + u.q[FORM], t.q[BREATH] + u.q[BREATH]);
+            t.rules.extend(u.rules);
+            for c in self.things.values_mut() { if c.at == j { c.at = x } }
+        }
+        true
+    }
+    /// Whether someone did this, or saw it, read it or was shown it.
+    fn knows(&mut self, i: Id, d: Tree) -> bool {
+        let signs = self.core.signs.clone();
+        let saw = signs.mu(&mut self.trees, d, signs.rune("to").unwrap());
+        self.things[&i].did.iter().any(|x| *x == d || *x == saw)
+    }
+    /// They know it now, so whatever they were told about it goes. If they were told otherwise, that is a happening, and the teller is its doer.
+    fn learnt(&mut self, i: Id, d: Tree) -> Vec<Event> {
+        let signs = self.core.signs.clone();
+        let not = signs.against(&mut self.trees, d);
+        let mut o = vec![];
+        for (q, who) in self.things[&i].heard.clone() {
+            let c = signs.told(&self.trees, q);
+            if c != Some(d) && c != Some(not) { continue }
+            self.thing(i).heard.retain(|h| *h != (q, who));
+            if c == Some(not) { o.push(Event::Better { x: i, what: not, who }) }
+        }
+        o
     }
 
     // ---- who listens
@@ -537,7 +703,9 @@ impl World {
         let (around, mut who) = (self.around(e), vec![]);
         let own = if matches!(e.itself(), Event::Changed { seen_from: Some(_), .. }) { [None, None] }
             else { [Some(i).filter(|i| !self.scope(*i).contains(i)), e.second().filter(|j| self.things.contains_key(j))] };
-        for g in own.into_iter().flatten().chain(around) { if !who.contains(&g) { who.push(g) } }
+        // whoever does the breaking hears it too, and words on them can hold their hand
+        let hand = if let Event::Broke { by, .. } = e.itself() { Some(*by).filter(|g| self.things.contains_key(g)) } else { None };
+        for g in own.into_iter().flatten().chain(hand).chain(around) { if !who.contains(&g) { who.push(g) } }
         let hears = |k: u64| k == 4 || k == (if e.kind() == 0 { 5 } else { e.kind() }) || k == 6 && e.kind() == 2;
         who.into_iter().flat_map(|g| self.things[&g].rules.iter().filter(|r| hears(r.waits_for)).map(move |r| (g, r.clone()))).collect()
     }
@@ -554,7 +722,7 @@ impl World {
         let x = e.first();
         let near = self.around(e);
         let (here, world) = (near[0], Some(g).filter(|g| near.contains(g) || self.things[g].place));
-        let v = self.view(Stand { lo: if self.things.contains_key(&r.by) { r.by } else { g }, po: by, to: g, faced: x, here }, Some(e), world);
+        let v = self.view(Stand { lo: if self.things.contains_key(&r.by) { r.by } else { g }, po: by, to: if self.things.contains_key(&r.at) { r.at } else { g }, faced: x, here }, Some(e), world);
         let (a, n) = self.go(self.core.rule[self.ways.calling as usize], r.song, Some(v.tree), RULE_FUEL);
         (a.filter(|a| *a != LEAF).map(|a| self.requests(a, &v)), n)
     }
@@ -566,7 +734,7 @@ impl World {
         let both = self.trees.fork(when, self.core.signs.refuse);
         let song = self.trees.fork(LEAF, both);
         let x = e.first();
-        let (asked, n) = self.wake(x, &Rule { song, by: x, waits_for: 4 }, doer, e);
+        let (asked, n) = self.wake(x, &Rule { song, by: x, waits_for: 4, at: 0 }, doer, e);
         self.late += n;
         self.pay(by, n);
         asked.is_some()
@@ -647,6 +815,7 @@ impl World {
         while let Some((e, doer)) = ev.pop_front().filter(|_| left > 0) {
             left -= 1;
             let x = e.first();
+            let doer = if let Event::Better { who, .. } = e { who } else { doer };
             if !self.things.contains_key(&x) { continue }
             for (g, r) in self.listeners(x, &e) {
                 if self.refuses(r.song) { continue }
@@ -681,12 +850,33 @@ impl World {
     pub fn sing(&mut self, me: Id, faced: Id, song: &str) -> Result<(), Why> {
         if !self.things.get(&me).is_some_and(|t| t.song && t.q[BREATH] > 0) { return Err(Why::NoSong) }
         let lines = self.read(song)?;
+        self.sing_lines(me, faced, lines)
+    }
+    fn sing_lines(&mut self, me: Id, faced: Id, mut lines: Vec<Tree>) -> Result<(), Why> {
+        if !self.things.get(&me).is_some_and(|t| t.song && t.q[BREATH] > 0) { return Err(Why::NoSong) }
         let (before, owe) = (self.save(), self.things[&me].owe);
         let (mut events, mut owed, mut held) = (vec![], 0, false);
         self.late = 0;
         self.answers.clear();
         // a song is paid whole, with every law it wakes, or it doesn't happen
         let purse = if self.ways.free { u64::MAX } else { (self.things[&me].q[BREATH] + 1) * UNIT - owe - 1 };
+        (self.aim, self.felt) = (faced, None);
+        let signs = self.core.signs.clone();
+        let several = lines.len() > 1;
+        for line in &mut lines {
+            if let Some((song, offer)) = signs.felt(&self.trees, *line) {
+                // the song is felt, not sung: a breath for every rune of it
+                let n = signs.length(&self.trees, song);
+                if several { return Err(Why::OneSong) }
+                if self.things[&me].q[BREATH] <= n { return Err(Why::OutOfBreath) }
+                let here = self.scope(me)[0];
+                self.thing(me).q[BREATH] -= n;
+                self.thing(here).q[BREATH] += n;
+                self.felt = self.feel(me, faced, song, offer);
+                return Ok(());
+            }
+            if self.words.iter().any(|w| w.1 == *line) && signs.a_name_alone(&self.trees, *line) { *line = signs.mu(&mut self.trees, *line, signs.rune("lo").unwrap()) }
+        }
         self.singer = Some(Singer { id: me, spent: 0, purse });
         let mut sung = (|| {
             for line in lines {
@@ -699,8 +889,23 @@ impl World {
                 let a = a.filter(|_| paid).ok_or(Why::OutOfBreath)?;
                 if a == LEAF { return Err(Why::NoAnswer) }
                 let asked = self.requests(a, &v);
-                events.extend(self.apply(asked, By { pays: me, doer: me, law: false, cause: None, known: None }, &mut held)?);
+                let named: Vec<Tree> = asked.iter().flatten().filter(|q| q.op == NAME && signs.a_thing(&self.trees, q.q)).map(|q| q.q).collect();
+                let b = By { pays: me, doer: me, law: false, cause: None, known: None };
+                events.extend(self.apply(asked, b, &mut held)?);
                 if self.singer.is_some_and(|s| s.over()) { return Err(Why::OutOfBreath) }
+                // naming a thing makes it, and naming a deed does it. If a law won't have it, the word is still learnt
+                for d in named {
+                    let song = if signs.a_deed(&self.trees, d) { d } else { signs.comes(&mut self.trees, d) };
+                    let here = self.scope(me)[0];
+                    let v = self.view(Stand { lo: me, po: me, to: me, faced, here }, None, None);
+                    let fuel = if self.ways.free { RULE_FUEL } else { self.things[&me].q[BREATH] * UNIT };
+                    let (a, n) = self.go(self.core.sing[self.ways.calling as usize], song, Some(v.tree), fuel);
+                    owed += n;
+                    let paid = self.pay(Some(me), n);
+                    let a = a.filter(|_| paid).ok_or(Why::OutOfBreath)?;
+                    if a != LEAF { let asked = self.requests(a, &v); if let Ok(more) = self.apply(asked, b, &mut false) { events.extend(more) } }
+                    if self.singer.is_some_and(|s| s.over()) { return Err(Why::OutOfBreath) }
+                }
             }
             Ok(())
         })();
@@ -720,6 +925,25 @@ impl World {
         }
         self.answer();
         if held { Err(Why::Held) } else { Ok(()) }
+    }
+    /// What a song would take, tried on the side and put back. Nothing, if it is more than they can hold.
+    fn feel(&mut self, me: Id, faced: Id, song: Tree, offer: bool) -> Option<Felt> {
+        let (steps, before) = (self.steps, self.save());
+        let [_, have, rest, _] = self.things[&me].q;
+        let mut costs = 0;
+        // first with the breath they have, so that what they feel is what they will pay. Then with the most that could still tell them anything
+        for much in [have, have + rest] {
+            self.thing(me).q[BREATH] = much;
+            let done = self.sing_lines(me, faced, vec![song]);
+            costs = much - self.things[&me].q[BREATH].min(much);
+            self.things = before.0.clone();
+            self.restore(&before);
+            if !matches!(done, Err(Why::OutOfBreath | Why::NotEnoughBreath)) { break }
+        }
+        self.steps = steps;
+        let short = costs.saturating_sub(have);
+        if if offer { short > 0 && short >= rest } else { costs > rest } { return None }
+        Some(Felt { costs, enough: costs <= have, capacity: offer.then_some(short) })
     }
     /// A founder's line: sung by the place itself, before anyone is there to pay.
     pub fn found(&mut self, place: Id, faced: Id, line: &str) -> Result<(), Why> {
@@ -762,19 +986,28 @@ impl World {
     pub fn write(&self, w: &mut Writer) {
         w.list(4).num(self.ways.calling as u64 | (self.ways.guard as u64) << 1 | (self.ways.free as u64) << 2).num(self.next);
         w.list(self.words.len());
-        for (name, t) in &self.words { w.list(2).text(name); self.trees.lines(*t).write(w) }
+        for (name, t) in self.words.iter() { w.list(2).text(name); self.trees.lines(*t).write(w) }
         w.list(self.things.len());
         for (i, t) in &self.things {
-            w.list(11).num(*i).num(t.at).list(4);
+            w.list(15).num(*i).num(t.at).list(4);
             for n in t.q { w.num(n); }
             w.yes(t.song).yes(t.place).yes(t.busy).num(t.owe).list(t.joined.len());
             for j in &t.joined { w.num(*j); }
             w.list(t.rules.len());
-            for r in &t.rules { w.list(3).num(r.by).num(r.waits_for); self.trees.lines(r.song).write(w) }
+            for r in &t.rules { w.list(4).num(r.by).num(r.waits_for).num(r.at); self.trees.lines(r.song).write(w) }
             w.list(t.did.len());
             for d in &t.did { self.trees.lines(*d).write(w) }
             w.list(t.borne.len());
             for (d, who) in &t.borne { w.list(2).num(*who); self.trees.lines(*d).write(w) }
+            w.num(t.from).list(t.was.iter().len());
+            if let Some(d) = t.was { self.trees.lines(d).write(w) }
+            match &t.sung {
+                None => { w.list(0); }
+                Some(Sung::As(d)) => { w.list(1); self.trees.lines(*d).write(w) }
+                Some(Sung::Left(l)) => { w.list(2).num(0).list(l.len()); for (k, v) in l { w.num(*k as u64 * 2 + *v as u64); } }
+            }
+            w.list(t.heard.len());
+            for (d, who) in &t.heard { w.list(2).num(*who); self.trees.lines(*d).write(w) }
         }
     }
     pub fn from(r: &mut Reader) -> Result<World, Bad> {
@@ -784,17 +1017,15 @@ impl World {
         let mut w = World::new(Ways { calling: ways & 1 > 0, guard: ways & 2 > 0, free: ways & 4 > 0 });
         w.next = r.num()?;
         w.words.clear();
-        let mut last = String::new();
         for _ in 0..r.list()? {
             r.exactly(2)?;
             let name = r.text()?.to_string();
-            if name <= last { return Err(Bad::Wrong) }
+            if w.words.get(&name).is_some() { return Err(Bad::Wrong) }
             let t = w.trees.read(&Lines::from(r)?).ok_or(Bad::Wrong)?;
-            last = name.clone();
             w.words.insert(name, t);
         }
         for _ in 0..r.list()? {
-            r.exactly(11)?;
+            r.exactly(15)?;
             let (i, at) = (r.num()?, r.num()?);
             if i == 0 || i >= w.next || w.things.last_key_value().is_some_and(|(l, _)| *l >= i) { return Err(Bad::Wrong) }
             r.exactly(4)?;
@@ -802,12 +1033,21 @@ impl World {
             let mut t = Thing { at, q, song: r.yes()?, place: r.yes()?, busy: r.yes()?, owe: r.num()?, ..Thing::default() };
             for _ in 0..r.list()? { t.joined.push(r.num()?) }
             for _ in 0..r.list()? {
-                r.exactly(3)?;
-                let (by, waits_for) = (r.num()?, r.num()?);
-                t.rules.push(Rule { song: w.trees.read(&Lines::from(r)?).ok_or(Bad::Wrong)?, by, waits_for });
+                r.exactly(4)?;
+                let (by, waits_for, at) = (r.num()?, r.num()?, r.num()?);
+                t.rules.push(Rule { song: w.trees.read(&Lines::from(r)?).ok_or(Bad::Wrong)?, by, waits_for, at });
             }
             for _ in 0..r.list()? { t.did.push(w.trees.read(&Lines::from(r)?).ok_or(Bad::Wrong)?) }
             for _ in 0..r.list()? { r.exactly(2)?; let who = r.num()?; t.borne.push((w.trees.read(&Lines::from(r)?).ok_or(Bad::Wrong)?, who)) }
+            t.from = r.num()?;
+            t.was = match r.list()? { 0 => None, 1 => Some(w.trees.read(&Lines::from(r)?).ok_or(Bad::Wrong)?), _ => return Err(Bad::Wrong) };
+            t.sung = match r.list()? {
+                0 => None,
+                1 => Some(Sung::As(w.trees.read(&Lines::from(r)?).ok_or(Bad::Wrong)?)),
+                2 if r.num()? == 0 => { let mut l = vec![]; for _ in 0..r.list()? { let k = r.num()?; if k > 9 { return Err(Bad::Wrong) } l.push((k as usize / 2, k % 2 > 0)) } Some(Sung::Left(l)) }
+                _ => return Err(Bad::Wrong),
+            };
+            for _ in 0..r.list()? { r.exactly(2)?; let who = r.num()?; t.heard.push((w.trees.read(&Lines::from(r)?).ok_or(Bad::Wrong)?, who)) }
             w.things.insert(i, t);
         }
         let here = |i: &Id| w.things.contains_key(i);

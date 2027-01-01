@@ -7,7 +7,7 @@ use crate::tree::{Lines, Tree, Trees};
 
 const BUILT: &[u8] = include_bytes!("../core/core.cbor");
 /// Changes when the machine would count steps differently, or the engine would apply requests differently.
-pub const ENGINE: u64 = 7;
+pub const ENGINE: u64 = 8;
 
 #[derive(Clone)]
 pub struct Core {
