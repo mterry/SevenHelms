@@ -52,23 +52,23 @@ type Was = (Id, [u64; 4], bool, Vec<Tree>, Vec<Id>);
 #[derive(Clone, Debug)]
 /// Something that happened. A way between two places changes both, so each end hears of the other, and `seen_from` says which end that is.
 /// What a law refused never happened, but that someone tried did.
-pub enum Event { Time { x: Id, still: bool }, Touch(Id, Id), Changed { x: Id, was: Option<Was>, seen_from: Option<Id> }, Broke { by: Id, x: Id }, Went(Id, Id), Refused(Box<Event>) }
+pub enum Event { Time { x: Id, still: bool }, Touch(Id, Id), Changed { x: Id, was: Option<Was>, seen_from: Option<Id> }, Broke { by: Id, x: Id }, Went(Id, Id), Rubbed { by: Id, x: Id, words: Tree }, Took { x: Id, words: Tree }, Refused(Box<Event>) }
 
 impl Event {
     /// The thing isn't as it was. How it was is filled in when the whole line is done.
     fn changed(x: Id) -> Event { Event::Changed { x, was: None, seen_from: None } }
     fn at_both_ends(a: Id, b: Id) -> [Event; 2] { [(b, a), (a, b)].map(|(x, from)| Event::Changed { x, was: None, seen_from: Some(from) }) }
-    fn kind(&self) -> u64 { match self { Event::Time { .. } => 0, Event::Touch(..) => 1, Event::Changed { .. } => 2, Event::Broke { .. } => 3, Event::Went(..) => 6, Event::Refused(_) => 7 } }
+    fn kind(&self) -> u64 { match self { Event::Time { .. } => 0, Event::Touch(..) => 1, Event::Changed { .. } => 2, Event::Broke { .. } => 3, Event::Went(..) => 6, Event::Refused(_) => 7, Event::Rubbed { .. } => 8, Event::Took { .. } => 9 } }
     /// What happened, or what would have.
     fn itself(&self) -> &Event { if let Event::Refused(e) = self { e } else { self } }
     /// Whom it happened to or through.
-    fn first(&self) -> Id { match *self.itself() { Event::Time { x, .. } | Event::Changed { x, .. } | Event::Touch(x, _) | Event::Went(x, _) => x, Event::Broke { by, .. } => by, Event::Refused(_) => 0 } }
-    fn second(&self) -> Option<Id> { match *self.itself() { Event::Touch(_, y) | Event::Went(_, y) => Some(y), Event::Broke { x, .. } => Some(x), _ => None } }
+    fn first(&self) -> Id { match *self.itself() { Event::Time { x, .. } | Event::Changed { x, .. } | Event::Touch(x, _) | Event::Went(x, _) | Event::Took { x, .. } => x, Event::Broke { by, .. } | Event::Rubbed { by, .. } => by, Event::Refused(_) => 0 } }
+    fn second(&self) -> Option<Id> { match *self.itself() { Event::Touch(_, y) | Event::Went(_, y) => Some(y), Event::Broke { x, .. } | Event::Rubbed { x, .. } => Some(x), _ => None } }
 }
 
 /// Why nothing happened.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Why { NoSong, Fizzled(crate::song::Fizzle), OutOfBreath, NoAnswer, CantBe, WordTaken, Refused, NothingThere, NotYours, NotEnough, NotEnoughBreath, HasBreath, NeverBecomes, NoneToGive, Itself, Nowhere, NoWay, Held, NoRefusingTime, NeverHappened, TooFar, NotAPlace }
+pub enum Why { NoSong, Fizzled(crate::song::Fizzle), OutOfBreath, NoAnswer, CantBe, WordTaken, Refused, NothingThere, NotYours, NotEnough, NotEnoughBreath, HasBreath, NeverBecomes, NoneToGive, Itself, Nowhere, NoWay, Held, NoRefusingTime, NeverHappened, TooFar, NotAPlace, OnlyPlacesGuard, LawsHold, NoSuchWords, NobodyToGiveTo }
 
 impl std::fmt::Display for Why {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
@@ -95,6 +95,10 @@ impl std::fmt::Display for Why {
             Why::NeverHappened => "that never happened",
             Why::TooFar => "too far",
             Why::NotAPlace => "only places can be joined",
+            Why::OnlyPlacesGuard => "only a place can guard words",
+            Why::LawsHold => "a place's laws hold",
+            Why::NoSuchWords => "no such words there",
+            Why::NobodyToGiveTo => "a place has nobody to give it to",
         })
     }
 }
@@ -107,7 +111,7 @@ enum Whom { Made, Called(Tree), Thing(Id) }
 struct Request { op: u64, x: Whom, x_tree: Tree, q: Tree, n: Tree, y: Whom, y_tree: Tree, r: Tree }
 
 const TAKE: u64 = 0; const MAKE: u64 = 1; const LEAST: u64 = 2; const NO: u64 = 3; const MOVE: u64 = 4; const TIE: u64 = 5; const TEACH: u64 = 6;
-const TOUCH: u64 = 7; const NAME: u64 = 8; const REFUSE: u64 = 9; const DONE: u64 = 11; const JOIN: u64 = 12; const PART: u64 = 13; const MARK: u64 = 14;
+const TOUCH: u64 = 7; const NAME: u64 = 8; const REFUSE: u64 = 9; const DONE: u64 = 11; const JOIN: u64 = 12; const PART: u64 = 13; const MARK: u64 = 14; const EFFACE: u64 = 15;
 
 /// Who pays for a run, who did what it does, whether a place's law does it, and what woke it, with who did that.
 /// `known` is the deeds already found true, when what woke it can no longer be seen.
@@ -244,6 +248,8 @@ impl World {
                         let rest = self.trees.fork(am, rest);
                         self.trees.fork(no(x), rest)
                     }
+                    Event::Rubbed { x, words, .. } => self.trees.fork(no(x), words),
+                    Event::Took { words, .. } => words,
                     _ => no(e.second().unwrap_or(0)),
                 };
                 let mut all = second;
@@ -362,7 +368,7 @@ impl World {
                     continue;
                 }
                 REFUSE => return Err(Why::Refused),
-                TAKE | LEAST | NO | MOVE | TIE | TEACH | TOUCH | JOIN | PART | MARK => {}
+                TAKE | LEAST | NO | MOVE | TIE | TEACH | TOUCH | JOIN | PART | MARK | EFFACE => {}
                 _ => return Err(Why::CantBe),
             }
             let i = who(r.x, made, &called);
@@ -385,9 +391,14 @@ impl World {
                 TEACH => {
                     let waits_for = self.waits_for(r.q, by);
                     if waits_for == 5 && self.refuses(r.q) { return Err(Why::NoRefusingTime) }
+                    // or two lines that guard each other could never be broken
+                    if waits_for == 8 && self.refuses(r.q) && !self.things[&i].place { return Err(Why::OnlyPlacesGuard) }
+                    // what a place's own law adds isn't judged
+                    let e = Event::Took { x: i, words: r.q };
+                    if !law && self.barred(e.clone(), i, b) { *held = true; continue }
                     let by = if self.things.contains_key(&doer) { doer } else { by };
                     self.thing(i).rules.push(Rule { song: r.q, by, waits_for });
-                    ev.push(Event::changed(i));
+                    ev.extend([e, Event::changed(i)]);
                 }
                 LEAST => match k.unwrap() {
                     STILL => self.thing(i).busy = false,
@@ -410,6 +421,7 @@ impl World {
                     let t = &self.things[&i];
                     if if k == SONG { !t.song } else { t.q[k] == 0 } { continue }
                     if self.ways.guard && t.song && i != by && !law && matches!(k, FORM | BREATH | SONG) && before.0.get(&i).is_some_and(|t| t.q[BREATH] > 0) { return Err(Why::HasBreath) }
+                    if k == BREATH && i == here { return Err(Why::NobodyToGiveTo) }
                     if k == SONG { self.thing(i).song = false }
                     else {
                         let had = std::mem::take(&mut self.thing(i).q[k]);
@@ -469,6 +481,20 @@ impl World {
                     if self.barred(Event::Went(i, j), i, b) { *held = true; continue }
                     self.thing(i).at = j;
                     ev.extend([Event::Went(i, j), Event::changed(i)]);
+                }
+                // words on a thing are broken, and the thing isn't. A breath for every rune in them
+                EFFACE => {
+                    if self.things[&i].place { return Err(Why::LawsHold) }
+                    let at = self.things[&i].rules.iter().position(|x| x.song == r.q).ok_or(Why::NoSuchWords)?;
+                    let e = Event::Rubbed { by: j, x: i, words: r.q };
+                    if self.barred(e.clone(), i, b) { *held = true; continue }
+                    let n = self.core.signs.length(&self.trees, r.q);
+                    let t = self.thing(by);
+                    t.q[BREATH] = t.q[BREATH].checked_sub(n).ok_or(Why::NotEnoughBreath)?;
+                    self.thing(here).q[BREATH] += n;
+                    if let Some(s) = self.singer.as_mut().filter(|s| s.id == by) { s.spent += n * UNIT }
+                    self.thing(i).rules.remove(at);
+                    ev.extend([e, Event::changed(i)]);
                 }
                 _ => {
                     let j = other()?;
@@ -546,7 +572,7 @@ impl World {
     /// Asks every rule whose answer is a refusal whether this may happen to `i`. Whoever's run it is pays for the asking.
     fn barred(&mut self, e: Event, i: Id, b: By) -> bool {
         for (g, r) in self.listeners(i, &e) {
-            if !self.refuses(r.song) { continue }
+            if !self.refuses(r.song) || e.kind() == 8 && !self.things[&g].place { continue }
             let (asked, n) = self.wake(g, &r, b.doer, &e);
             self.pay(Some(b.pays), n);
             self.late += n;

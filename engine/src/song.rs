@@ -60,6 +60,27 @@ impl Signs {
         let ab = t.fork(a, b);
         t.fork(tag, ab)
     }
+    /// How many runes it takes to sing this. A song may say the same word many times over, so each part is counted once and remembered.
+    pub fn length(&self, t: &Trees, song: Tree) -> u64 {
+        let (mut known, mut left) = (BTreeMap::new(), vec![song]);
+        while let Some(&x) = left.last() {
+            let parts = t.pair(x).filter(|_| !self.runes.contains(&x)).and_then(|(tag, ab)| Some((tag, t.pair(ab)?)));
+            let (rest, own) = match parts {
+                None => (vec![], 1),
+                Some((g, (a, _))) if g == self.small[5] => (vec![a], 1),
+                Some((g, (a, n))) if g == self.pa => (vec![a], 2 * std::iter::successors(t.unnat(n), |n| Some(n / 19).filter(|n| *n > 0)).count() as u64),
+                Some((g, (a, _))) if g == self.share => (vec![a], 6),
+                Some((g, (a, _))) if g == self.name => (vec![], t.unlist(a).map_or(1, |l| l.len() as u64)),
+                Some((_, (a, b))) => (vec![a, b], 1),
+            };
+            let todo: Vec<Tree> = rest.iter().filter(|r| !known.contains_key(*r)).copied().collect();
+            if todo.is_empty() {
+                known.insert(x, rest.iter().fold(own, |n, r| n.saturating_add(known[r])));
+                left.pop();
+            } else { left.extend(todo) }
+        }
+        known[&song]
+    }
     /// The words of a space nobody has added to.
     pub fn words(&self, t: &mut Trees) -> Words {
         let mut w = Words::new();
@@ -165,6 +186,20 @@ mod tests {
                 assert_eq!(s.assemble(&mut t, &w, &format!("{name} {tail}")), s.assemble(&mut t, &w, &format!("{runes} {tail}")), "{name}");
             }
         }
+    }
+
+    #[test]
+    fn a_song_is_as_long_as_its_runes() {
+        let mut t = Trees::default();
+        let s = Signs::new(&mut t);
+        let mut w = s.words(&mut t);
+        for (l, n) in [("le", 1), ("le la", 2), ("le pa ti", 3), ("le pa pa pa ma", 5), ("le pa ma pa pa pa ta", 7), ("lom", 3), ("pi to pi mu mu to lo mu mu", 9)] {
+            let x = s.assemble(&mut t, &w, l).unwrap();
+            assert_eq!(s.length(&t, x), n, "{l}");
+        }
+        // a word of words of words is long, and still quick to measure
+        for _ in 0..80 { let x = s.assemble(&mut t, &w, "lom lom mu").unwrap(); w.insert("lom".into(), x); }
+        assert_eq!(s.length(&t, w["lom"]), u64::MAX);
     }
 
     #[test]

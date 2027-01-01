@@ -63,10 +63,10 @@ class World:
         o=[i for i,t in s.t.items() if t.at==here]; o+=[i for i,t in s.t.items() if t.at in o]; return o+[j for j in s.t[here].joined if j not in o]+[here]
     def view(s,lo,po,to,faced,here,event=None,mo=None):
         """Things get short numbers that mean nothing outside this run, the ones in the song first, so nobody's price depends on when they arrived."""
-        near=s.near(here); e0=event[2] if event and event[0]==7 else event; s.nums=list(dict.fromkeys([i for i in (po,faced,e0 and e0[1],e0[2] if e0 and e0[0] in(1,3,6) else None,lo,to) if i in near or i in s.t and i in(po,event and event[1])]+near+([mo] if mo else []))); away=[i for i in s.nums if i not in near]; no={x:nat(k+1) for k,x in enumerate(s.nums)}; no_=lambda i:no.get(i,L)
+        near=s.near(here); e0=event[2] if event and event[0]==7 else event; s.nums=list(dict.fromkeys([i for i in (po,faced,e0 and e0[1],e0[2] if e0 and e0[0] in(1,3,6) else e0[2][0] if e0 and e0[0]==8 else None,lo,to) if i in near or i in s.t and i in(po,event and event[1])]+near+([mo] if mo else []))); away=[i for i in s.nums if i not in near]; no={x:nat(k+1) for k,x in enumerate(s.nums)}; no_=lambda i:no.get(i,L)
         th=lambda i:(no[i],(tuple2([nat(s.t[i].q[k]) for k in Q]),((K,(K,)) if i in away else (K,K) if i in s.t[here].joined else no_(s.t[i].at),(K if s.t[i].song else (K,) if s.t[i].place else L,lst([d for d in s.t[i].did])))))
         was=lambda e:L if e[2] is None else (no_(e[1]),(tuple2([nat(x) for x in e[2][1]]),((K,K) if here in e[2][4] else no_(e[2][0]),(K if e[2][2] else L,lst(e[2][3])))))
-        evt=lambda e:(nat(e[0]),(no_(e[1]),no_(e[2]) if e[0] in(1,3,6) else was(e) if e[0]==2 else evt(e[2]) if e[0]==7 else nat(e[2])))
+        evt=lambda e:(nat(e[0]),(no_(e[1]),no_(e[2]) if e[0] in(1,3,6) else was(e) if e[0]==2 else evt(e[2]) if e[0]==7 else (no_(e[2][0]),e[2][1]) if e[0]==8 else e[2] if e[0]==9 else nat(e[2])))
         ev=L if event is None else evt(event)
         return (L,((no_(lo),(no_(po),(no_(to),(no_(faced),(no[mo or here],ev))))),lst([th(i) for i in s.nums])))
     def go(s,prog,song,view,fuel):
@@ -118,7 +118,9 @@ class World:
             if op=='teach':
                 k=s.key(q,by)
                 if k==5 and refuses(q): return undo('nobody can refuse time')
-                t.rules.append((q,doer if doer in s.t else by,k)); ev.append((2,i,0))
+                if k==8 and refuses(q) and not t.place: return undo('only a place can guard words')      # or two lines that guard each other could never be broken
+                if not law and s.barred(i,None,by,9,doer,q): s.why='held'; continue      # what a place's own law adds is not judged
+                t.rules.append((q,doer if doer in s.t else by,k)); ev+=[(9,i,q),(2,i,0)]
             elif op=='least':
                 if k=='ti': t.busy=False; continue
                 if k=='mo': t.place=True; continue
@@ -134,6 +136,7 @@ class World:
             elif op=='none':
                 if not (t.song if k=='me' else t.q[k]): continue
                 if s.guard and t.song and i!=by and not law and i in snap[0] and snap[0][i][2]['pe'] and k in('le','pe','me'): return undo('it still has breath')   # a switch, off: nobody unmakes another singer who still has breath
+                if k=='pe' and i==here: return undo('a place has nobody to give it to')
                 if k=='me': t.song=False
                 else:
                     if k=='pe': s.t[here].q['pe']+=t.q['pe']
@@ -172,6 +175,15 @@ class World:
                 if t.at!=j and s.barred(i,j,by,6,doer): s.why='held'; continue
                 if t.at!=j: ev.append((6,i,j))
                 if t.at!=j: t.at=j; ev.append((2,i,0))                       # nothing changed, nothing happened
+            elif op=='efface':                          # words on a thing are broken, and the thing isn't. A breath for every rune in them
+                a=who(y); k=next((k for k,x in enumerate(t.rules) if x[0]==q),None)
+                if t.place: return undo("a place's laws hold")
+                if k is None: return undo('no such words there')
+                if s.barred(i,a,by,8,doer,q): s.why='held'; continue
+                n=runes(q)
+                if s.t[by].q['pe']<n: return undo('not enough breath')
+                if by==s.singer: s.spent+=n*UNIT
+                s.t[by].q['pe']-=n; s.t[here].q['pe']+=n; del t.rules[k]; ev+=[(8,a,(i,q)),(2,i,0)]
             elif op=='touch':
                 j=who(y)
                 if s.barred(i,j,by,1,doer): s.why='held'; continue
@@ -195,10 +207,10 @@ class World:
                 r,n=s.wake(g,rule,maker,doer,e); steps+=n
                 if r and any(q[0]=='refuse' for q in s.requests(r)): s.tried(e,by,doer); return True,steps
         return False,steps
-    def barred(s,i,j,by,kind,doer):
-        e=(3,j,i) if kind==3 else (kind,i,j)
+    def barred(s,i,j,by,kind,doer,words=None):
+        e=(3,j,i) if kind==3 else (8,j,(i,words)) if kind==8 else (9,i,words) if kind==9 else (kind,i,j)
         for g,rule,maker in s.listeners(i,e):
-            if not refuses(rule): continue
+            if not refuses(rule) or kind==8 and not s.t[g].place: continue
             r,n=s.wake(g,rule,maker,doer,e); s.pay(by,n); s.late+=n
             if r and any(q[0]=='refuse' for q in s.requests(r)): s.tried(e,by,doer); return True
         return False
@@ -223,7 +235,7 @@ class World:
         """The places whose laws hear it. A way between two places is heard at both ends: the event says from which end (e[3]) it is seen."""
         return list(dict.fromkeys([e[3]]+s.scope(e[3]))) if len(e)>3 else s.scope(e[1])
     def listeners(s,i,e):
-        o=[]; e0=e[2] if e[0]==7 else e; own=([i] if i not in s.scope(i) else [])+([e0[2]] if e0[0] in(1,3,6) and e0[2] in s.t else []) if len(e)==3 else []
+        o=[]; e0=e[2] if e[0]==7 else e; own=([i] if i not in s.scope(i) else [])+([on] if e0[0] in(1,3,6,8) and (on:=e0[2][0] if e0[0]==8 else e0[2]) in s.t else []) if len(e)==3 else []
         for g in dict.fromkeys(own+s.round(e)):
             o+=[(g,r,m) for r,m,k in s.t[g].rules if k==4 or k==(e[0] or 5) or k==6 and e[0]==2]
         return o
@@ -304,6 +316,11 @@ class World:
         for i in ids:
             if i in s.t: s.settle([(0,i,0 if still[i] else 1)],None); s.answer()
 def tuple2(l): return l[0] if len(l)==1 else (l[0],tuple2(l[1:]))
+def runes(t):
+    """How many runes it takes to sing it."""
+    if t in RUNE_OF: return 1
+    g,(a,b)=t; return runes(a)+1 if g==TAG['la'] else runes(a)+2*len(figures(unnat(b))) if g==TAG['pa'] else runes(a)+6 if g==TAG['share'] else len(unlst(a)) if g==TAG['name'] else runes(a)+runes(b)+1
+def figures(n): return [n] if n<19 else figures(n//19)+[n%19]
 def refuses(rule):                                      # when A, refuse. Or when A, when B, refuse
     is_w=lambda t:len(t)==2 and t[0]==TAG['mu'] and len(t[1][0])==2 and t[1][0][0]==TAG['mu'] and t[1][0][1][0]==R['pi']
     while is_w(rule): rule=rule[1][1]
