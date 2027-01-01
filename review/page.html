@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Seven Helms review</title>
-<meta name="claude:search" content="A review page for changes to a text adventure called Seven Helms. Each change is played before and after, with pictures of the room, the principles it touches, the tests it passed, and buttons to approve it or say what is wrong. Like a pull request review made for a phone.">
+<meta name="claude:search" content="A review page for the engine and language of a text adventure called Seven Helms, read from the top down: the architecture, the language, whether the two can prove its creation song, step by step, and last the single changes, played before and after. Buttons to agree or say what is wrong. Made for a phone.">
 <meta name="viewport" content="width=device-width">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;600&family=Jacquard+24&display=swap" rel="stylesheet">
 <style>
@@ -23,12 +23,20 @@ details{margin:14px 0}summary{cursor:pointer;min-height:44px;padding:9px 0;color
 button[aria-pressed=true]{background:var(--yes);color:#10251a;border-color:var(--yes)}button.bad[aria-pressed=true]{background:var(--no);color:#33120b;border-color:var(--no)}
 textarea{width:100%;font:16px/1.4 Alegreya,serif;min-height:64px;margin-top:8px;padding:10px;background:#140d18;color:var(--ink);border:1px solid #6b5578}
 :focus-visible{outline:3px solid var(--fire);outline-offset:2px}blockquote{margin:8px 0;padding:0;color:var(--song);font-style:italic}
+.cells{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin:14px 0 8px}.cells a,.key i{display:grid;place-items:center;min-height:36px;border:2px solid #6b5578;color:var(--ink);text-decoration:none;font-size:15px;font-style:normal}
+.proved{background:var(--yes)!important;border-color:var(--yes)!important;color:#10251a!important}.part{background:linear-gradient(to top,#4f7d60 50%,transparent 50%);border-color:#8fd0a0!important}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--dim);font-size:15px;margin:0 0 16px}.key span{display:flex;align-items:center;gap:6px}.key i{width:18px;min-height:18px}
+.big{font-size:20px;line-height:1.4}.tag{color:var(--dim);font-size:15px;margin:-4px 0 10px}.beat{border-top:1px solid #44324f;margin:0}.beat summary{color:var(--ink);display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center}.beat summary::marker{content:""}.beat summary::-webkit-details-marker{display:none}
+.beat summary .n{display:grid;place-items:center;min-height:32px;border:2px solid #6b5578;font-size:15px}.beat .in{padding:0 0 14px 48px}.beat .in i{color:var(--song)}.item{border-top:1px solid #44324f;padding-top:22px;margin-top:22px}
+.gap{border-top:1px solid #44324f;margin:0}.gap summary{display:flex;justify-content:space-between;gap:12px;color:var(--ink)}.gap summary::-webkit-details-marker{display:none}.gap summary .dim{flex:none}
 </style></head><body><main>
-<div id="home"><h1>What's waiting for you</h1>
-<p id="lead"></p><p id="save" class="dim" role="status"></p></div>
+<div id="home"><h1>Can this make the First Song's world?</h1>
+<p id="lead" class="big"></p><div id="strip"></div><p id="why"></p><p id="save" class="dim" role="status"></p></div>
 <nav id="list"></nav>
+<div id="architecture"></div><div id="language"></div><div id="song"></div>
+<div id="details"><div class="go"><a href="#start">Start</a></div><section><h2>The details</h2><p id="dlead"></p></section><nav id="dlist"></nav></div>
 <div id="changes"></div>
-<div id="principles"><div class="go"><a href="#start">All changes</a></div><section><h2>The principles, as I understand them</h2><p>Every change is held up against these. I drew them from what you've said, so please correct anything that isn't yours.</p></section><div id="rules"></div></div>
+<div id="principles"><div class="go"><a href="#start">Start</a></div><section><h2>The principles</h2><p>Everything here is held up against these. Your notes are kept with each one, and under it is what still has to be proved.</p></section><div id="rules"></div></div>
 </main><script type="application/json" id="data">"DATA"</script>
 <script>{
 const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
@@ -39,28 +47,49 @@ const line=l=>l.gone?'There is nothing to sing to.':l.said;
 const scene=(c,s,i)=>{const b=c.before?.[i],n=c.now[i];return`<h3>${esc(s.look)}</h3><div class="pics${b?'':' one'}">${b?pic(c,'before',i):''}${pic(c,'now',i)}</div>`+
   n.lines.map((l,k)=>{const was=b&&line(b.lines[k]);return`<div class="step">${l.song?`<i>${esc(l.song)}</i>`:'<b>Wait a turn</b>'}${was&&was!==line(l)?`<div class="was"><b>Before:</b> ${esc(was)}</div><div class="now"><b>Now:</b> ${esc(line(l))}</div>`:`<div>${esc(line(l))}</div>`}</div>`}).join('')};
 const say=(kind,id,q,yes,no)=>`<div class="say" data-kind="${kind}" data-id="${id}"><p>${q}</p><div class="two"><button data-v="yes" aria-pressed="false">${yes}</button><button class="bad" data-v="no" aria-pressed="false">${no}</button></div><textarea id="note-${kind}-${id}" aria-label="What you'd change" placeholder="What you'd change, if anything"></textarea><p class="dim" role="status"></p></div>`;
-$('lead').textContent=`${D.changes.length} changes are waiting on staging. ${D.failed.length?`${D.failed.length} of ${D.passed+D.failed.length} tests FAILED, so don't approve this yet.`:`All ${D.passed} tests passed.`} The tests say each one works. Only you can say it belongs.`;
-$('list').innerHTML=D.changes.map(c=>`<a href="#${c.id}">${esc(c.title)}<span data-for="changes/${c.id}">Not looked at</span></a>`).join('')+`<a href="#principles">The principles<span id="pcount"></span></a>`;
-$('changes').innerHTML=D.changes.map((c,i)=>`<section id="${c.id}"><div class="go"><a href="#start">All changes</a><span class="dim">${i+1} of ${D.changes.length}</span></div><h2>${esc(c.title)}</h2><p>${esc(c.says)}</p>${c.now?c.scenes.map((s,i)=>scene(c,s,i)).join(''):''}
+const B=D.song.beats,N=D.song.needs,count=s=>B.filter(b=>b.state===s).length,cls=s=>({proved:'proved','in part':'part'})[s]||'',T=Object.fromEntries(D.changes.map(c=>[c.id,c.title]));
+const strip=`<div class="cells">${B.map(b=>`<a class="${cls(b.state)}" href="#beat-${b.n}" aria-label="Step ${b.n}: ${b.state}">${b.n}</a>`).join('')}</div><p class="key"><span><i class="proved"></i>proved</span><span><i class="part"></i>in part</span><span><i></i>a gap</span></p>`;
+$('lead').textContent=`The First Song in runes is the proof. Of its ${B.length} steps, the engine and the language can prove ${count('proved')} today and ${count('in part')} in part. ${count('gap')} are still gaps. The engine checked every line itself.`;
+$('why').textContent=`The most common gap is a small one: ${N.naming.beats.length} steps name a thing that nobody makes. One short line in each would close most of them.`;
+$('strip').innerHTML=strip;
+const beats=l=>l.map(n=>`<a href="#beat-${n}">${n}</a>`).join(', ');
+const level=(id,name,intro,items,next)=>$(id).innerHTML=`<div class="go"><a href="#start">Start</a><span class="dim">${items.length} choices</span></div><section><h2>${name}</h2><p>${intro}</p></section>`+items.map(c=>`<section class="item" id="${id}-${c.id}"><h2>${esc(c.title)}</h2>${c.state?`<p class="tag">${{built:'Built','in part':'Built in part','only designed':'Only designed, not built'}[c.state]}</p>`:''}<p>${esc(c.says)}</p>
+<p><b>What it gives.</b> ${esc(c.gives)}</p><p><b>What it costs.</b> ${esc(c.costs)}</p>${c.beats?.length?`<p class="dim">The First Song needs it at step${c.beats.length>1?'s':''} ${beats(c.beats)}</p>`:''}
+${c.tests?.length||c.changes?.length?`<details><summary>What backs this up</summary>${c.changes?.length?`<ul>${c.changes.map(x=>`<li><a href="#${x}">${esc(T[x])}</a></li>`).join('')}</ul>`:''}${c.tests?.length?tests(c.tests):''}</details>`:''}${say(id,c.id,esc(c.ask),'Yes','No, or not quite')}</section>`).join('')+`<div class="go"><a href="#start">Start</a><a href="#${next[0]}">Next: ${next[1]}</a></div>`;
+level('architecture','The architecture','How a world is held, by whom, and what may change it. These are the choices everything else stands on.',D.architecture,['language','the language']);
+level('language','The language','What a song can say. These choices decide what anyone can ever make.',D.language,['song','the First Song as the proof']);
+const kinds={song:['The song needs a line changed or added','Each of these could be closed in the song itself. Nothing is changed until you say so.'],language:['The language has to grow',"The song asks for something runes can't do yet."],engine:['A fault to mend','This one is ours.']};
+const needs=Object.entries(N).map(([id,n])=>({...n,id,beats:B.filter(b=>b.needs.includes(id)).map(b=>b.n)})).filter(n=>n.beats.length).sort((a,b)=>b.beats.length-a.beats.length),steps=l=>`step${l.length>1?'s':''} ${beats(l)}`;
+let part='';
+$('song').innerHTML=`<div class="go"><a href="#start">Start</a></div><section><h2>The First Song as the proof</h2><p>Each beat is a step. It is proved only if what it says is really there afterwards, and only from what is given or proved before it. That the song was accepted isn't enough.</p>${strip}</section>
+<section><h2>What is given</h2><p>Taken as true before the first step, and not proved.</p><ul>${D.song.assumes.map(a=>`<li>${esc(a)}</li>`).join('')}</ul></section>
+<section><h2>The gaps</h2><p>Each one holds up at least one step. Open it to see why, and what I'd change.</p>${Object.entries(kinds).map(([k,[t,w]])=>{const l=needs.filter(n=>n.kind===k);return l.length?`<h3>${t} (${l.length})</h3><p class="dim">${w}</p>${l.map(n=>`<details class="gap"><summary><span>${esc(n.name)}</span><span class="dim" data-for="gaps/${n.id}" data-else="${n.beats.length} step${n.beats.length>1?'s':''}"></span></summary><p>${esc(n.missing)}</p><p><b>Why it is so.</b> ${esc(n.choice)}</p><p class="dim">It holds up ${steps(n.beats)}.</p>${say('gaps',n.id,`<b>What I'd change.</b> ${esc(n.change)}<br><span class="dim">${esc(n.checked)}</span>`,'Do that','Something else')}</details>`).join('')}`:''}).join('')}</section>
+<section><h2>Step by step</h2>${B.map(b=>{const h=b.part&&b.part!==part?`<h3>${esc(part=b.part)}</h3>`:'';return h+`<details class="beat" id="beat-${b.n}"><summary><span class="n ${cls(b.state)}">${b.n}</span><span>${esc(b.says)}</span></summary><div class="in"><p class="dim">${{proved:'Proved','in part':'Proved in part',gap:'A gap'}[b.state]}${b.from?.length?`. Rests on ${beats(b.from)}`:''}${b.needs.length?`. Missing: ${esc(b.needs.map(n=>N[n].name.toLowerCase()).join(', '))}`:''}</p>${b.lines.map(l=>`<div class="step"><i>${esc(l.song)}</i><div class="${l.ok?'':'was'}">${esc(l.gloss)}</div><div class="dim">${esc(l.ok?l.made||'':'Nothing: '+l.why)}</div></div>`).join('')}${b.claim?`<p><b>Checked by the engine:</b> ${esc(b.claim.on)}. No before this step, yes after it.</p>`:''}</div></details>`}).join('')}
+${say('song','measure','Would you accept this as the proof, once the gaps are closed?','Yes','No, or not quite')}</section><div class="go"><a href="#start">Start</a><a href="#details">Next: the details</a></div>`;
+$('dlead').textContent=`The ${D.changes.length} changes that brought it this far, each played before and after. ${D.failed.length?`${D.failed.length} of ${D.passed+D.failed.length} tests FAILED.`:`All ${D.passed} tests passed.`} Nothing here needs your answer before the levels above do.`;
+$('list').innerHTML=[['architecture','1. The architecture',D.architecture.length],['language','2. The language',D.language.length],['song','3. The First Song as the proof',1],['details','4. The details',D.changes.length],['principles','The principles',D.principles.length]].map(([id,t])=>`<a href="#${id}">${t}<span id="n-${id}"></span></a>`).join('');
+$('dlist').innerHTML=D.changes.map(c=>`<a href="#${c.id}">${esc(c.title)}<span data-for="changes/${c.id}">Not looked at</span></a>`).join('');
+$('changes').innerHTML=D.changes.map((c,i)=>`<section id="${c.id}"><div class="go"><a href="#details">All details</a><span class="dim">${i+1} of ${D.changes.length}</span></div><h2>${esc(c.title)}</h2><p>${esc(c.says)}</p>${c.now?c.scenes.map((s,i)=>scene(c,s,i)).join(''):''}
 <h3>Held up against the principles</h3><ul>${Object.entries(c.principles).map(([p,t])=>`<li><b>${esc(P[p].name)}.</b> ${esc(t)}</li>`).join('')}</ul>
 ${c.unsure.length?`<h3>What I'm not sure of</h3><ul>${c.unsure.map(u=>`<li>${esc(u)}</li>`).join('')}</ul>`:''}
 <details><summary>What the tests proved</summary>${tests(c.tests)}</details>
-${say('changes',c.id,Object.keys(c.principles).map(p=>esc(P[p].ask)).join('<br>'),'It belongs','Not yet')}<div class="go"><a href="#start">All changes</a><a href="#${D.changes[i+1]?.id||'principles'}">Next: ${esc(D.changes[i+1]?.title||'the principles')}</a></div></section>`).join('');
+${say('changes',c.id,Object.keys(c.principles).map(p=>esc(P[p].ask)).join('<br>'),'It belongs','Not yet')}<div class="go"><a href="#details">All details</a><a href="#${D.changes[i+1]?.id||'principles'}">Next: ${esc(D.changes[i+1]?.title||'the principles')}</a></div></section>`).join('');
 $('rules').innerHTML=D.principles.map(p=>`<section id="p-${p.id}"><h2>${esc(p.name)}</h2><p>${esc(p.means)}</p>${p.words.map(w=>`<blockquote>“${esc(w)}”</blockquote>`).join('')}
-${p.tests.length?`<details><summary>Tests that guard it</summary>${tests(p.tests)}</details>`:'<p class="dim">No test can judge this one. It needs you.</p>'}${say('principles',p.id,'Is this one of yours?','Yes','Change it')}</section>`).join('');
+${p.tests.length?`<details><summary>Tests that guard it</summary>${tests(p.tests)}</details>`:'<p class="dim">No test can judge this one. It needs you.</p>'}${p.then?`<p><b>Still to prove.</b> ${esc(p.then)}</p>`:''}${say('principles',p.id,'Is this one of yours?','Yes','Change it')}</section>`).join('');
 const show=()=>{document.querySelectorAll('.say').forEach(s=>{const v=got[s.dataset.kind+'/'+s.dataset.id];s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',v?.v===b.dataset.v));const t=s.querySelector('textarea');if(document.activeElement!==t&&v)t.value=v.note||''});
-  document.querySelectorAll('[data-for]').forEach(s=>{const v=got[s.dataset.for]?.v;s.textContent=v==='yes'?'It belongs':v==='no'?'Not yet':'Not looked at';s.className=v||''});
-  $('pcount').textContent=D.principles.filter(p=>got['principles/'+p.id]?.v).length+' of '+D.principles.length};
+  document.querySelectorAll('[data-for]').forEach(s=>{const v=got[s.dataset.for]?.v;const own=s.dataset.else;s.textContent=v==='yes'?(own?'Do that':'It belongs'):v==='no'?(own?'Something else':'Not yet'):own||'Not looked at';s.className=v||''});
+  const at={architecture:['architecture',D.architecture],language:['language',D.language],song:['song',[{id:'measure'}]],details:['changes',D.changes],principles:['principles',D.principles]};
+  for(const[v,[k,l]]of Object.entries(at)){const a=l.map(x=>got[k+'/'+x.id]?.v).filter(Boolean),no=a.filter(x=>x==='no').length;$('n-'+v).textContent=!a.length?'Not looked at':`${a.length} of ${l.length} answered`+(no?`, ${no} to change`:'')}};
 show();
 // one thing at a time, so that nothing is a long scroll on a phone
-const VIEWS=['principles',...D.changes.map(c=>c.id)],go=()=>{const at=location.hash.slice(1),v=VIEWS.includes(at)?at:'';for(const i of VIEWS)$(i).hidden=i!==v;$('home').hidden=$('list').hidden=!!v;scrollTo(0,0)};
+const VIEWS=['architecture','language','song','details','principles',...D.changes.map(c=>c.id)],go=()=>{const at=location.hash.slice(1),beat=/^beat-\d+$/.test(at)&&$(at),v=beat?'song':VIEWS.includes(at)?at:'';for(const i of VIEWS)$(i).hidden=i!==v;$('home').hidden=$('list').hidden=!!v;if(beat){beat.open=true;beat.scrollIntoView()}else scrollTo(0,0)};
 addEventListener('hashchange',go);go();
 (async()=>{const note=t=>$('save').textContent=t;let db=null;try{db=await window.claude?.use('db')}catch{}
   if(!db)return note("This copy can't keep your answers. Open it in the Claude app, signed in, or answer in the thread.");
-  note('Your answers are kept as you give them. When you are done, answer the card in the thread.');
+  note('Your answers are kept as you give them. I read them here.');
   // an answer about a change is about those exact files: a later version of the change asks again
   const at=Object.fromEntries(D.changes.map(c=>[c.id,c.at])),key=(k,id)=>k==='changes'?`${id}.${at[id]}`:id;
-  for(const k of['changes','principles'])db.collection(k).onSnapshot(s=>{for(const d of s.docs){const id=d.id.split('.')[0];if(key(k,id)===d.id)got[k+'/'+id]=d.data()}show()},()=>note("Your earlier answers didn't load. Try opening the page again."));
+  for(const k of['architecture','language','song','gaps','changes','principles'])db.collection(k).onSnapshot(s=>{for(const d of s.docs){const id=d.id.split('.')[0];if(key(k,id)===d.id)got[k+'/'+id]=d.data()}show()},()=>note("Your earlier answers didn't load. Try opening the page again."));
   const save=async(s,v)=>{const{kind,id}=s.dataset,said=t=>s.querySelector('[role=status]').textContent=t,now={...got[kind+'/'+id],...v,when:new Date().toISOString()};got[kind+'/'+id]=now;show();
     try{await db.doc(`${kind}/${key(kind,id)}`).set(now);said('Saved.')}catch{said("That didn't save. Check your connection and tap again.")}};
   document.addEventListener('click',e=>{const b=e.target.closest('.say button');if(b)save(b.closest('.say'),{v:b.dataset.v,note:b.closest('.say').querySelector('textarea').value})});

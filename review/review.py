@@ -2,7 +2,8 @@
 """Puts each change in front of the person who decides. See review/README.md.
 
 review.py check BASE HEAD [PULL]      every pull request between BASE and HEAD is explained, and every test it names exists
-review.py make  BASE HEAD OUT [WORDS] play the changes before and after, run the tests, and write the page into OUT
+review.py make  BASE HEAD OUT [WORDS] play the changes before and after, run the tests, and write the page into OUT.
+                            WORDS is a file of what the person has said about each principle; it stays out of the repository
 review.py approve BASE HEAD           write down that the person approved exactly this
 review.py gate  BASE HEAD             refuse unless exactly this was approved
 """
@@ -36,7 +37,7 @@ def check(base,head,pull=None,approval=False):
         wrong+=[f'{c["id"]} names an unknown principle: {p}' for p in c['principles'] if p not in P]
         wrong+=[f'{c["id"]} names a test that does not exist: {t}' for t in c['tests'] if t not in known]
         if not c['scenes'] and not c['unsure']: wrong.append(f'{c["id"]} shows nothing to look at and does not say why')
-    wrong+=[f'principle {p["id"]} names a test that does not exist: {t}' for p in load('principles.json') for t in p['tests'] if t not in known]
+    wrong+=[f'{p["id"]} names a test that does not exist: {t}' for p in load('principles.json')+load('architecture.json') for t in p['tests'] if t not in known]
     return wrong
 def build(sha):
     """The playable page as it was at a commit, or None if there wasn't one."""
@@ -66,11 +67,12 @@ def make(base,head,out,words=None):
         return json.loads(run('node',HERE+'/scenes.cjs',dist[sha],f.name,f'{out}/{c["id"]}-{which}'))
     jobs=[(c,w,ends[c['id']][i]) for c in C for i,w in enumerate(('before','now'))]
     with ThreadPoolExecutor(3) as x: played=list(x.map(play,jobs))
-    ran=results(); pr=load('principles.json'); said=json.load(open(words)) if words else {}
+    ran=results(); pr=load('principles.json'); said=json.load(open(words)) if words else {}; song=load('first-song.json'); first=load('architecture.json'); lang=load('language.json')['choices']; del song['recording']
     for p in pr: p['words']=said.get(p['id'],[])
     for i,c in enumerate(C): c.update(before=played[2*i],now=played[2*i+1],at=ends[c['id']][1][:12])
-    data=dict(tree=tree(head),passed=sum(ran.values()),failed=[n for n,ok in ran.items() if not ok],changes=C,principles=pr,
-              tests={t:ran.get(t) for x in C+pr for t in x['tests']})
+    for c in first: c['changes']=[x for x in c['changes'] if x in {y['id'] for y in C}]
+    data=dict(tree=tree(head),architecture=first,language=lang,song=song,passed=sum(ran.values()),failed=[n for n,ok in ran.items() if not ok],changes=C,principles=pr,
+              tests={t:ran.get(t) for x in C+pr+first+lang for t in x.get('tests',[])})
     page=open(HERE+'/page.html').read().replace('"DATA"',json.dumps(data,ensure_ascii=False).replace('<','\\u003c'))
     open(out+'/index.html','w').write(page); return data
 if __name__=='__main__':

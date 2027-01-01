@@ -1,0 +1,159 @@
+[
+ {
+  "id": "things",
+  "title": "Everything is one kind of thing",
+  "state": "built",
+  "beats": [
+   4,
+   6,
+   7,
+   8,
+   9,
+   19,
+   20,
+   21
+  ],
+  "says": "A fire, a stone, a queen and a room are all made alike: some form, some breath, some room for more breath, some time, perhaps a song, and the words laid on them. The engine knows none of their names.",
+  "gives": "A new material, creature or law needs no new code. Someone sings it.",
+  "costs": "What can't be said in those few amounts can't be told apart. Sand, wood and bone are all just stone today.",
+  "ask": "Are form, breath, capacity and time enough to make a world from?",
+  "changes": [
+   "08-materials"
+  ],
+  "tests": [
+   "the_engine_names_no_thing_of_the_world",
+   "one_law_covers_every_material",
+   "one_material_becomes_another_step_by_step"
+  ]
+ },
+ {
+  "id": "log",
+  "title": "The world is everything that was ever sung",
+  "state": "built",
+  "beats": [
+   5,
+   13
+  ],
+  "says": "Nobody keeps a copy of how the world is now. They keep every song, signed and in order, and the world is where those songs lead. Sing them again and the same world comes back.",
+  "gives": "“It was sung, and could not be unsung” isn't a rule we added. It's how the thing works. Anyone can check the whole history for themselves.",
+  "costs": "Mistakes stay in the history. It only grows, and if every copy of it is lost, so is the world.",
+  "ask": "Is this what you meant by a song that can't be unsung?",
+  "changes": [
+   "03-engine"
+  ],
+  "tests": [
+   "living_a_log_again_leads_to_the_same_world",
+   "a_changed_byte_is_always_noticed",
+   "turns_cannot_be_dropped_or_moved"
+  ]
+ },
+ {
+  "id": "sung",
+  "title": "Only songs change anything",
+  "state": "in part",
+  "beats": [
+   1,
+   2,
+   10,
+   13,
+   16,
+   24
+  ],
+  "says": "A place's laws, a creature's habits and a player's magic are all songs in the same runes. The engine shows a song what is near, and does everything it asks or none of it.",
+  "gives": "Players can make anything we can, and there is no second, secret way to change the world.",
+  "costs": "Every happening is work, and someone's breath pays for it. And a new space still begins as a written list of things. It isn't sung into being yet.",
+  "ask": "Should every new space have to be sung from nothing, the way the first world was?",
+  "changes": [
+   "06-places",
+   "11-paid-whole"
+  ],
+  "tests": [
+   "no_song_breaks_the_engine",
+   "asking_is_never_free",
+   "a_creature_acts_and_pays_for_itself"
+  ]
+ },
+ {
+  "id": "agents",
+  "title": "Most people in the world live by habits in runes",
+  "state": "in part",
+  "beats": [
+   15,
+   16,
+   24,
+   25
+  ],
+  "says": "Most characters will be generated, not played. Each one is a person like yours, with habits laid on them as songs: when this happens, do that. Something happens, and whoever has a habit for it acts and pays with their own breath.",
+  "gives": "Nobody has to run them. Every device works out the same habits and sees the same person do the same thing, so there is nothing to agree on or to cheat with. And a habit can be read, learned or changed by song.",
+  "costs": "A habit can't weigh things up or plan. A richer mind would have to think on one keeper's device, and its choice would go into the history as a song, like a player's. Generating people needs chance that every device agrees on. Neither is built. And today time wakes everyone at every turn, busy or not: a thousand people with one habit each took half a second a turn on the computer I build on. They need to sleep until something concerns them.",
+  "ask": "Habits for everyone, and a thinking device only for a few whose choices are written into the history. Is that right?",
+  "changes": [
+   "08-materials",
+   "13-words-on-things",
+   "14-showing"
+  ],
+  "tests": [
+   "a_creature_acts_and_pays_for_itself",
+   "a_believer_can_be_convinced_in_order",
+   "patience_can_run_out"
+  ]
+ },
+ {
+  "id": "spaces",
+  "title": "A world is many spaces, and each keeps itself",
+  "state": "only designed",
+  "beats": [
+   6,
+   27,
+   37,
+   41,
+   44
+  ],
+  "says": "Each space lives on the devices of the people who keep it. Every device works out every song for itself, and together they only agree on the order. Paths join one space to the next.",
+  "gives": "No server and no owner. Each space has its own laws, and one can die without taking the others with it.",
+  "costs": "It takes four keepers to be safe from one cheat. And whoever keeps a space can read its secrets, hidden traps included. Today one person plays on one device, and paths only run inside a space.",
+  "ask": "Can you live with keepers who could look up a secret, if they chose to?",
+  "changes": [
+   "05-both-ends"
+  ],
+  "tests": [
+   "more_than_two_thirds_of_the_keepers_sign",
+   "keepers_whose_state_differs_find_out_at_the_next_turn",
+   "both_ends_judge_a_new_way"
+  ]
+ },
+ {
+  "id": "people",
+  "title": "One person, many characters, many devices",
+  "state": "only designed",
+  "beats": [
+   15,
+   16
+  ],
+  "says": "You asked for this on the principles. One key would stand for a person. It could hold several characters, and any of that person's devices could sing for them.",
+  "gives": "Pick up the same character on your phone or your laptop, without an account anywhere.",
+  "costs": "Whoever keeps the history could see that two characters belong to the same person. The killer's mark needs exactly that, and staying anonymous needs the opposite. Today one key sings for one character, on one device.",
+  "ask": "Should others be able to tell that two characters are one person?",
+  "changes": [],
+  "tests": [
+   "only_the_singer_sings_and_only_once"
+  ]
+ },
+ {
+  "id": "telling",
+  "title": "The world happens first, and is told after",
+  "state": "in part",
+  "beats": [
+   14
+  ],
+  "says": "The engine settles what happened. Only then is it put into words, from your lines first, and later perhaps by a small model on the person's own device. The telling can't change the world.",
+  "gives": "Two people can read it differently and still share one world. It works with no model at all.",
+  "costs": "The telling can't add a door that isn't there, so everything worth finding has to be sung. Only written lines exist so far, and nothing tests a generated one.",
+  "ask": "Is it right that the telling never changes what happened?",
+  "changes": [
+   "03-engine",
+   "12-out-of-breath"
+  ],
+  "tests": []
+ }
+]
