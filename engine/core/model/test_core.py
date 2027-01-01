@@ -540,6 +540,12 @@ def patience_can_run_out():                                    # each thing they
     w,r,a,b,c,d=crowd(); w.t[a].did.append(assemble(FIRED)); assert w.sing(b,b,f'lo {L2} mu'); o=[]
     for _ in range(4): w.t[a].q['pe']=200; o.append(bool(w.sing(a,b,SHOW(FIRED))))
     assert o==[True,True,False,False],o
+@test
+def each_call_fills_its_own_thing():                          # three helms in one line are three whole helms, not one and two empty things
+    for said,n,inner in(('pe le la mu lo mu pa mo',3,0),('le le pi mu mu lo mu pa mo',6,3)):
+        w=World(True); r=w.place(4000); a=person(w,r); had=set(w.t); assert w.sing(a,a,said),w.why
+        new=[w.t[i] for i in w.t if i not in had]; assert len(new)==n and all(t.q['le'] or t.q['pe'] for t in new),[(t.at,t.q) for t in new]
+        assert len({t.at for t in new if t.at!=r})==inner
 def one(k):
     import time,traceback; t=time.time(); f=T[k]
     try: f(); r='pass'

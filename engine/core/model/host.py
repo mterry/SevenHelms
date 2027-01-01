@@ -86,7 +86,7 @@ class World:
         snap=s.snapshot(); ev=[]; made=None; stack=[]; called=[]
         doer=by if doer is None else doer; late=s.late; owe=getattr(s.t[by],'owe',0)        # asking a law costs its steps, also when what was asked for fails
         def undo(why): s.restore(snap); s.t[by].owe=owe; s.pay(by,s.late-late); s.why=why; return None
-        num=lambda n:unnat(n) or 0; who=lambda x:made if x==L else next(i for d,i in called if d==x[1]) if isinstance(x,tuple) else x; here=by if law else s.scope(by)[0]           # in a law, the world is the place whose law it is
+        num=lambda n:unnat(n) or 0; who=lambda x:made if x==L else next(i for d,i in reversed(called) if d==x[1]) if isinstance(x,tuple) else x; here=by if law else s.scope(by)[0]           # in a law, the world is the place whose law it is
         qual=lambda q:QN.get(q)
         for op,x,q,n,y,r2 in reqs:
             if op=='make':
