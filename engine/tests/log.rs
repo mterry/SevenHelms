@@ -381,3 +381,18 @@ fn nobody_can_sing_the_breath_out_of_a_room() {
     for song in ["mo leal pu", "te mo leal pu mu", "mo pe la pu"] { s.act(9, sing(0, song)).unwrap(); assert_eq!(all(&s), before, "{song}"); }
     assert!(s.space.world.things[&1].q[1] >= 4000);
 }
+#[test]
+fn only_what_is_true_can_be_shown() {
+    let mut s = Solo::begin(&room(), key(1)).unwrap();
+    let (law, kill) = ("pi ma la mom pu mu me la mu", "peal ma lu");
+    let knows = |s: &Solo, i: u64| s.space.world.things[&i].did.len();
+    s.act(9, sing(5, &format!("le lom mu {kill} to mu pu"))).unwrap();
+    assert_eq!(knows(&s, 5), 0, "nobody can show what never happened");
+    s.act(9, sing(5, &format!("le lom mu {law} to mu pu"))).unwrap();
+    assert_eq!((knows(&s, 5), knows(&s, 6)), (1, 0), "the room's own law is there for anyone to point at");
+    s.act(9, sing(0, &format!("lo {law} to mu pu"))).unwrap();
+    assert_eq!(knows(&s, 6), 1);
+    let now = facts(&mut s.space.world, 6, &[]);
+    let me = now["things"].as_array().unwrap().iter().find(|t| t["id"] == 6).unwrap();
+    assert_eq!((me["deeds"].as_u64(), me["seen"].as_u64()), (Some(0), Some(1)), "having seen it isn't having done it");
+}

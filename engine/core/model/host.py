@@ -66,7 +66,7 @@ class World:
         near=s.near(here); e0=event[2] if event and event[0]==7 else event; s.nums=list(dict.fromkeys([i for i in (po,faced,e0 and e0[1],e0[2] if e0 and e0[0] in(1,3,6) else e0[2][0] if e0 and e0[0]==8 else None,lo,to) if i in near or i in s.t and i in(po,event and event[1])]+near+([mo] if mo else []))); away=[i for i in s.nums if i not in near]; no={x:nat(k+1) for k,x in enumerate(s.nums)}; no_=lambda i:no.get(i,L)
         th=lambda i:(no[i],(tuple2([nat(s.t[i].q[k]) for k in Q]),((K,(K,)) if i in away else (K,K) if i in s.t[here].joined else no_(s.t[i].at),(K if s.t[i].song else (K,) if s.t[i].place else L,lst([d for d in s.t[i].did])))))
         was=lambda e:L if e[2] is None else (no_(e[1]),(tuple2([nat(x) for x in e[2][1]]),((K,K) if here in e[2][4] else no_(e[2][0]),(K if e[2][2] else L,lst(e[2][3])))))
-        evt=lambda e:(nat(e[0]),(no_(e[1]),no_(e[2]) if e[0] in(1,3,6) else was(e) if e[0]==2 else evt(e[2]) if e[0]==7 else (no_(e[2][0]),e[2][1]) if e[0]==8 else e[2] if e[0]==9 else nat(e[2])))
+        evt=lambda e:(nat(e[0]),(no_(e[1]),no_(e[2]) if e[0] in(1,3,6) else was(e) if e[0]==2 else evt(e[2]) if e[0]==7 else (no_(e[2][0]),e[2][1]) if e[0]==8 else e[2] if e[0] in(9,10) else nat(e[2])))
         ev=L if event is None else evt(event)
         return (L,((no_(lo),(no_(po),(no_(to),(no_(faced),(no[mo or here],ev))))),lst([th(i) for i in s.nums])))
     def go(s,prog,song,view,fuel):
@@ -107,6 +107,15 @@ class World:
             i=who(x); t=s.t.get(i); 
             if t is None: return undo('nothing there')
             if op=='mark':                              # a memory is only of what was really done, by the one who did it
+                if saw(q):                              # seen, read or shown: true if the one who tells it did it or knows it, if it is what just happened, or if the words are here
+                    d=q[1][0]; near=s.near(here); know=s.t[doer].did if doer in s.t else []
+                    if not (d in know or q in know or any(m[0]==d for j in near+[here] for m in s.t[j].rules) or cause and s.truly(d,*cause[:2],by)): return undo('that never happened')
+                    for j in [j for j in near if s.t[j].song and (law or j!=doer)] if n!=L else [i]:
+                        if j not in near: return undo('too far')
+                        if not law and j!=by and s.barred(j,None,by,10,doer,d): s.why='held'; continue
+                        if q not in s.t[j].did: s.t[j].did.append(q)
+                        ev.append((10,j,d))
+                    continue
                 if cause is None or i!=cause[1] or not (q in cause[2] if len(cause)>2 else s.truly(q,*cause,by)): return undo('that never happened')
                 if q not in t.did: t.did.append(q)
                 v=s.t.get(cause[0][1])
@@ -208,7 +217,7 @@ class World:
                 if r and any(q[0]=='refuse' for q in s.requests(r)): s.tried(e,by,doer); return True,steps
         return False,steps
     def barred(s,i,j,by,kind,doer,words=None):
-        e=(3,j,i) if kind==3 else (8,j,(i,words)) if kind==8 else (9,i,words) if kind==9 else (kind,i,j)
+        e=(3,j,i) if kind==3 else (8,j,(i,words)) if kind==8 else (kind,i,words) if kind in(9,10) else (kind,i,j)
         for g,rule,maker in s.listeners(i,e):
             if not refuses(rule) or kind==8 and not s.t[g].place: continue
             r,n=s.wake(g,rule,maker,doer,e); s.pay(by,n); s.late+=n
@@ -321,6 +330,7 @@ def runes(t):
     if t in RUNE_OF: return 1
     g,(a,b)=t; return runes(a)+1 if g==TAG['la'] else runes(a)+2*len(figures(unnat(b))) if g==TAG['pa'] else runes(a)+6 if g==TAG['share'] else len(unlst(a)) if g==TAG['name'] else runes(a)+runes(b)+1
 def figures(n): return [n] if n<19 else figures(n//19)+[n%19]
+def saw(q): return len(q)==2 and q[0]==TAG['mu'] and q[1][1]==R['to']
 def refuses(rule):                                      # when A, refuse. Or when A, when B, refuse
     is_w=lambda t:len(t)==2 and t[0]==TAG['mu'] and len(t[1][0])==2 and t[1][0][0]==TAG['mu'] and t[1][0][1][0]==R['pi']
     while is_w(rule): rule=rule[1][1]

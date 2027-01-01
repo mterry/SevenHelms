@@ -42,9 +42,10 @@ pub fn facts(w: &mut World, me: Id, kinds: &[String]) -> Value {
     let things: Vec<Value> = w.near(here).into_iter().map(|i| {
         let kind = kinds.iter().position(|k| w.ask(me, i, k) == Ok(true));
         let t = &w.things[&i];
+        let seen = t.did.iter().filter(|d| w.core.signs.seen(&w.trees, **d).is_some()).count();
         json!({
             "id": i, "kind": kind, "in": t.at, "beside": beside.contains(&i), "sings": t.song, "place": t.place,
-            "form": t.q[0], "breath": t.q[1], "rest": t.q[2], "time": t.q[3], "songs": t.rules.len(), "deeds": t.did.len(),
+            "form": t.q[0], "breath": t.q[1], "rest": t.q[2], "time": t.q[3], "songs": t.rules.len(), "deeds": t.did.len() - seen, "seen": seen,
         })
     }).collect();
     json!({ "me": me, "here": here, "things": things })
