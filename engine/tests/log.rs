@@ -1,0 +1,204 @@
+//! The log is the world: whoever has it has everything, and nobody can change it unseen.
+
+use ed25519_dalek::SigningKey;
+use serde_json::{Value, json};
+use sevenhelms_engine::log::{Book, Broken, record, records, replay};
+use sevenhelms_engine::sign;
+use sevenhelms_engine::solo::{Solo, answer, facts, founding, hex};
+use sevenhelms_engine::space::{Deed, Founding, No, Space};
+
+fn key(n: u8) -> SigningKey { SigningKey::from_bytes(&[n; 32]) }
+fn public(k: &SigningKey) -> [u8; 32] { *k.verifying_key().as_bytes() }
+fn room() -> Value { serde_json::from_str(include_str!("../rooms/throne.json")).unwrap() }
+fn sing(faced: u64, song: &str) -> Deed { Deed::Sing { faced, song: song.into() } }
+fn played() -> Solo {
+    let mut s = Solo::begin(&room(), key(1)).unwrap();
+    for d in [sing(3, "le lom mu peal mu"), Deed::Rest, sing(5, "lo peal tu"), sing(2, "le lom mu leal pu"), sing(0, "nonsense"), sing(0, "lo mom pu"), Deed::Rest] { s.act(d).unwrap(); }
+    s
+}
+
+#[test]
+fn living_a_log_again_leads_to_the_same_world() {
+    let s = played();
+    let (again, end) = replay(&s.log).unwrap();
+    assert_eq!((again.state(), again.turns, end), (s.space.state(), 7, s.log.len()));
+}
+#[test]
+fn sweeping_out_old_trees_changes_nothing() {
+    let (mut a, mut b) = (played().space, played().space);
+    a.sweep();
+    assert!(a.world.trees.len() < b.world.trees.len());
+    for d in [sing(4, "le lom mu peal mu"), Deed::Rest, sing(0, "ma la leip pu")] {
+        let t = a.write_turn(&[a.sign(&key(1), &d).unwrap()], &[&key(1)]);
+        a.live(&t).unwrap();
+        b.live(&t).unwrap();
+        assert_eq!(a.state(), b.state());
+    }
+}
+#[test]
+fn a_write_cut_short_anywhere_loses_only_itself() {
+    let s = played();
+    let (all, _) = records(&s.log).unwrap();
+    let last = all.last().unwrap().0;
+    for cut in last..s.log.len() { assert_eq!(records(&s.log[..cut]).unwrap().1, last) }
+    let mut padded = s.log[..last + 20].to_vec();
+    padded.truncate(last);
+    padded.extend([0; 50]);
+    assert_eq!(replay(&padded).unwrap().0.turns, 6);
+}
+#[test]
+fn a_changed_byte_is_always_noticed() {
+    let s = played();
+    let honest = s.space.state();
+    let first = records(&s.log).unwrap().0[1].0;
+    for i in (0..s.log.len()).step_by(7) {
+        let mut l = s.log.clone();
+        l[i] ^= 4;
+        match replay(&l) {
+            Err(_) => {}
+            // the founding decides the space's name. Changed from the start it is another space, and no turn of this one fits it
+            Ok((space, _)) => panic!("byte {i} of {} (turns from {first}): {} turns, same state {}", l.len(), space.turns, space.state() == honest),
+        }
+    }
+}
+#[test]
+fn turns_cannot_be_dropped_or_moved() {
+    let s = played();
+    let parts: Vec<&[u8]> = records(&s.log).unwrap().0.iter().map(|r| r.1).collect();
+    let join = |which: &[usize]| which.iter().flat_map(|i| record(parts[*i])).collect::<Vec<u8>>();
+    for which in [&[0, 2, 3][..], &[0, 1, 1], &[0, 2, 1], &[0, 1, 3]] { assert!(matches!(replay(&join(which)), Err(Broken::Turn { no: No::OutOfPlace, .. })), "{which:?}") }
+    assert!(replay(&join(&[0, 1, 2])).is_ok());
+    assert_eq!(replay(&[]).err(), Some(Broken::Empty));
+}
+#[test]
+fn a_file_keeps_it_and_mends_a_torn_end() {
+    let dir = std::env::temp_dir().join(format!("seven-helms-{}", std::process::id()));
+    let _ = std::fs::remove_file(&dir);
+    let written = Space::plan(&founding(&room(), &key(1)).unwrap());
+    let mut space = Space::found(&written).unwrap();
+    let mut book = Book::begin(&dir, &written).unwrap();
+    assert!(Book::begin(&dir, &written).is_err(), "never writes over a log");
+    let go = |space: &mut Space, book: &mut Book, d: Deed| { let t = space.write_turn(&[space.sign(&key(1), &d).unwrap()], &[&key(1)]); space.live(&t).unwrap(); book.add(&t).unwrap() };
+    go(&mut space, &mut book, sing(0, "ma la leip pu"));
+    drop(book);
+    let good = std::fs::read(&dir).unwrap();
+    std::fs::write(&dir, [&good[..], &record(b"half a turn")[..13]].concat()).unwrap();
+    let (mut book, mut again) = Book::open(&dir).unwrap();
+    assert_eq!(again.state(), space.state());
+    assert_eq!(std::fs::read(&dir).unwrap(), good);
+    go(&mut again, &mut book, Deed::Rest);
+    drop(book);
+    assert_eq!(Book::open(&dir).unwrap().1.state(), again.state());
+    std::fs::remove_file(&dir).unwrap();
+}
+
+/// Three singers and four keepers: what networking will need, tested without any.
+fn shared() -> Space {
+    let mut f: Founding = founding(&room(), &key(1)).unwrap();
+    f.singers.push((public(&key(2)), 5));
+    f.keepers = (1..=4).map(|n| public(&key(n))).collect();
+    Space::found(&Space::plan(&f)).unwrap()
+}
+#[test]
+fn more_than_two_thirds_of_the_keepers_sign() {
+    let s = shared();
+    assert_eq!(s.enough(), 3);
+    let with = |ks: &[u8]| { let ks: Vec<_> = ks.iter().map(|n| key(*n)).collect(); s.clone().live(&s.write_turn(&[], &ks.iter().collect::<Vec<_>>())).err() };
+    assert_eq!(with(&[1, 2, 3]), None);
+    assert_eq!(with(&[1, 2]), Some(No::TooFewKeepers));
+    assert_eq!(with(&[1, 2, 3, 9]), Some(No::TooFewKeepers), "a stranger's signature counts against it");
+}
+#[test]
+fn only_the_singer_sings_and_only_once() {
+    let mut s = shared();
+    let ks = [key(1), key(2), key(3)];
+    let ks: Vec<_> = ks.iter().collect();
+    assert!(s.sign(&key(3), &Deed::Rest).is_none(), "a keeper without a singer");
+    let (a, b) = (s.sign(&key(1), &sing(5, "le lom mu leip pu")).unwrap(), s.sign(&key(2), &Deed::Rest).unwrap());
+    let before = s.state();
+    let refused = |s: &Space, deeds: &[Vec<u8>]| s.clone().live(&s.write_turn(deeds, &ks)).err();
+    assert_eq!(refused(&s, &[a.clone(), a.clone()]), Some(No::Repeated));
+    let mut forged = a.clone();
+    *forged.last_mut().unwrap() ^= 1;
+    assert!(matches!(refused(&s, &[forged]), Some(No::Bad(_))));
+    let t = s.write_turn(&[a.clone(), b], &ks);
+    s.live(&t).unwrap();
+    assert_ne!(s.state(), before);
+    assert_eq!(refused(&s, &[a]), Some(No::Repeated));
+    assert_eq!(s.live(&t).err(), Some(No::OutOfPlace));
+}
+#[test]
+fn one_space_does_not_take_songs_from_another() {
+    let (a, mut b) = (shared(), Solo::begin(&room(), key(1)).unwrap().space);
+    let t = b.write_turn(&[a.sign(&key(1), &Deed::Rest).unwrap()], &[&key(1)]);
+    assert_eq!(b.live(&t).err(), Some(No::OutOfPlace));
+}
+#[test]
+fn keepers_whose_state_differs_find_out_at_the_next_turn() {
+    let (a, mut b) = (shared(), shared());
+    b.world.things.get_mut(&2).unwrap().q[1] += 1;
+    assert_eq!(b.live(&a.write_turn(&[], &[&key(1), &key(2), &key(3)])).err(), Some(No::OtherState));
+}
+#[test]
+fn a_founding_that_makes_no_sense_is_refused() {
+    let bad = |change: fn(&mut Founding)| { let mut f = founding(&room(), &key(1)).unwrap(); change(&mut f); Space::found(&Space::plan(&f)).is_err() };
+    assert!(!bad(|_| {}));
+    assert!(bad(|f| f.things.clear()));
+    assert!(bad(|f| f.things[1].0 = 9));
+    assert!(bad(|f| f.joined.push((1, 3))));
+    assert!(bad(|f| f.singers[0].1 = 2));
+    assert!(bad(|f| f.keepers.clear()));
+    assert!(bad(|f| f.keepers.push(f.keepers[0])));
+    assert!(bad(|f| f.lines.push((1, 1, "lo lo lo".into()))));
+    assert!(bad(|f| f.things[1].1[1] = u64::MAX));
+}
+#[test]
+fn bytes_from_strangers_never_crash_it() {
+    let s = played();
+    let mut seed = 7u64;
+    let mut dice = |n: usize| { seed ^= seed << 13; seed ^= seed >> 7; seed ^= seed << 17; (seed % n as u64) as usize };
+    let (founding, turn) = { let r = records(&s.log).unwrap().0; (r[0].1.to_vec(), r[1].1.to_vec()) };
+    for _ in 0..3000 {
+        for good in [&founding, &turn] {
+            let mut x = good.clone();
+            for _ in 0..1 + dice(4) { let i = dice(x.len()); x[i] = dice(256) as u8 }
+            x.truncate(1 + dice(x.len()));
+            let _ = (sign::open_together("seven helms: a turn", &x), records(&x));
+            if good.len() == founding.len() { let _ = Space::found(&x); } else { let _ = s.space.clone().live(&x); }
+        }
+    }
+}
+
+#[test]
+fn the_throne_room_can_be_left() {
+    let mut s = Solo::begin(&room(), key(1)).unwrap();
+    let total = s.space.world.breath();
+    let kinds = ["lem", "peal", "leal", "leip", "mom"].map(String::from);
+    let see = |s: &mut Solo| facts(&mut s.space.world, 6, &kinds);
+    assert_eq!(s.act(sing(0, "lo mom pu")).unwrap().0.as_deref(), Some("nothing here answers"), "there is no way out yet");
+    assert_eq!(see(&mut s)["things"][0]["kind"], json!(1), "the torch burns");
+    assert_eq!(s.act(sing(2, "le lom mu leal pu")).unwrap().0, None);
+    let now = see(&mut s);
+    assert_eq!(now["things"][0]["kind"], json!(2), "the torch is water");
+    assert!(now["things"].as_array().unwrap().iter().any(|t| t["beside"] == true), "a way opened");
+    assert_eq!(s.act(sing(0, "lo mom pu")).unwrap().0, None);
+    assert_ne!(see(&mut s)["here"], json!(1), "out");
+    assert_eq!(s.space.world.breath(), total, "no breath is ever made or lost");
+}
+#[test]
+fn the_browser_s_door_does_the_same() {
+    let (mut at, k) = (None, hex(&[1; 32]));
+    let mut ask = |q: Value| serde_json::from_str::<Value>(&answer(&mut at, &q.to_string())).unwrap();
+    assert!(ask(json!({ "do": "rest" }))["error"].is_string());
+    let begun = ask(json!({ "do": "begin", "room": room(), "key": k }));
+    let mut log = begun["log"].as_str().unwrap().to_string();
+    let price = ask(json!({ "do": "price", "facing": 2, "song": "le lom mu leal pu" }))["breath"].as_u64().unwrap();
+    let sung = ask(json!({ "do": "sing", "facing": 2, "song": "le lom mu leal pu" }));
+    assert!(sung["why"].is_null() && price > 0);
+    log += sung["add"].as_str().unwrap();
+    assert_eq!(ask(json!({ "do": "check" }))["same"], json!(true));
+    let again = ask(json!({ "do": "resume", "log": log, "key": k }));
+    assert_eq!((&again["state"], &again["turns"]), (&sung["state"], &json!(1)));
+    assert!(ask(json!({ "do": "resume", "log": log, "key": hex(&[2; 32]) }))["error"].is_string());
+    for odd in ["", "{}", "[]", "{\"do\":\"sing\",\"facing\":-1}", "{\"do\":\"begin\"}", "{\"do\":\"resume\",\"log\":\"é0\"}"] { answer(&mut None, odd); }
+}

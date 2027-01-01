@@ -1,0 +1,297 @@
+"""Written before the core. Each test is a song or two and what has to be true afterwards. Nothing in host.py may name a material, a creature or a law."""
+import sys,random
+from host import *
+T=[]
+def test(f): T.append(f); return f
+BURN='pi le peal mu mu peal le le pa pa mu lu mu mi mu'                       # when fire touches a thing, fire breaks one form from it
+FADE='pi peal pi mu mu peal pe pa pa mu mo pe pa pa mu pu mu mi mu'           # when time passes over fire, one breath moves from it to the world
+DIE1='pi mep le la mu mu mep pe ma mu mu mo pe ma mu mu pu mu mi mu'          # when a soul is without form, all its breath moves to the world
+DIE2='pi me le la mu mu me me la pu mu mi mu'                                 # when a song is without form, it becomes something without a song
+DIE3='pi me me te la mu pu mu me me la pu mu mi mu'                            # and the same when a song becomes one with no breath at rest: all of its capacity was given up. Said as a becoming, so that someone new isn't dead at birth
+REST='pi me ti mu mu pi me pe ta mu mu la mu mo pe pa pa mu me pe pa pa mu pu mu mu mi mu'      # when a song is still, and hasn't enough breath, one breath moves from the world to it
+def room(*laws,air=4000):
+    w=World(); r=w.place(air); w.root=r
+    for l in laws: assert w.law(r,l),l
+    return w,r
+def person(w,p,le=3,pe=200,te=200): return w.add(p,le=le,pe=pe,te=te,song=True)
+@test
+def a_word_is_its_runes():
+    for w_,d in WORDS.items():
+        for tail in('leal mu','lo pu','la'): assert assemble(w_+' '+tail)==assemble(d+' '+tail),w_
+@test
+def fire_fades_by_a_law_in_runes():
+    w,r=room(FADE); f=w.add(r,pe=3); total=w.breath()
+    w.turn(); assert w.t[f].q['pe']==2
+    w.turn(); w.turn(); w.turn(); assert w.t[f].q['pe']==0 and w.breath()==total
+@test
+def one_law_covers_every_material():
+    for kw in(dict(le=5,pi=1),dict(le=5),dict(le=5,pe=5,pi=1)):               # stone, water, something alive
+        w,r=room(BURN); me=person(w,r); x=w.add(r,**kw); w.add(r,pe=9); assert w.sing(me,x,'le lom mu peal mu'),w.why; assert w.t[x].q['le']==4
+@test
+def change_and_make():
+    w,r=room(); me=person(w,r); x=w.add(r,le=2,pi=1); total=w.breath()
+    assert w.sing(me,x,'le lom mu leal pu'); assert w.t[x].q=={'le':2,'pe':0,'te':0,'pi':0}
+    assert w.sing(me,x,'le lom mu lep pu'); assert w.t[x].q['pe']==1
+    n=len(w.t); assert w.sing(me,x,'ma la peal pu'); assert len(w.t)==n+1 and w.breath()==total
+@test
+def amounts_compare():
+    w,r=room(); a=person(w,r,pe=100); b=person(w,r,pe=120)
+    assert w.sing(a,b,'pi pe mu lo pe pa ta mu lo te pa pa mu pu mu') or True
+    for pe,want in((1,0),(2,1),(9,1)):
+        x=w.add(r,le=1,pe=pe); assert w.ask(a,x,'le pe pa ta mu')==bool(want),pe     # with two breath: two or more
+    assert not w.ask(a,b,'le pe lo mu mu la') and w.ask(a,b,'le pe lo mu mu')         # has at least the singer's breath
+    x=w.add(r,le=1,pe=5); assert not w.ask(a,x,'le pe lo mu mu')
+@test
+def breath_moves_only_with_consent():
+    w,r=room(); a=person(w,r); b=person(w,r); total=w.breath(); n=w.t[b].q['pe']
+    assert w.sing(a,b,'lo pe pa mo mu le lom mu pe pa mo mu pu'),w.why; assert w.t[b].q['pe']==n+3
+    assert not w.sing(a,b,'le lom mu pe pa mo mu lo pe pa mo mu pu') and w.t[b].q['pe']==n+3 and w.breath()==total
+@test
+def sacrifice_turns_capacity_into_breath():
+    w,r=room(); a=person(w,r,pe=100); w.free=True
+    assert w.sing(a,a,'lo te pa pa mu lo pe pa pa mu pu'); assert (w.t[a].q['te'],w.t[a].q['pe'])==(199,101)
+@test
+def rest_gives_breath_back():
+    w,r=room(REST); a=person(w,r,pe=198); b=person(w,r,pe=5)
+    for _ in range(5): w.turn()
+    assert w.t[a].q['pe']==200 and w.t[b].q['pe']==9,(w.t[a].q,w.t[b].q)      # the first turn isn't still: they have only just arrived
+@test
+def a_place_has_its_own_law():
+    w,r=room(FADE); cave=w.place(100); me=person(w,r); f=w.add(cave,pe=9); g=w.add(r,pe=9)
+    assert w.law(cave,'pi peal pi mu mu peal pe pa ta mu mo pe pa ta mu pu mu mi mu')
+    w.turn(); assert (w.t[f].q['pe'],w.t[g].q['pe'])==(7,8)
+    w.t[cave].at=r; assert w.sing(me,cave,'lo mo mu lo le lom mu mu pu'),w.why; assert w.t[me].at==cave
+@test
+def a_creature_acts_and_pays_for_itself():
+    w,r=room(); p=person(w,r,le=9); me=person(w,r)
+    assert w.sing(me,p,'ma la lep to pu') is False                              # not a song
+    wolf=w.add(r,le=2,pe=60,te=60); assert w.sing(me,wolf,'le lom mu pi to pi mu mu to lem le pa pa mu lu mu mu'),w.why
+    before=w.t[me].q['pe']; total=w.breath(); w.turn(); assert w.t[p].q['le']+w.t[me].q['le']==11 and w.t[wolf].q['pe']<60 and w.t[me].q['pe']==before
+    for _ in range(40): w.turn()
+    left=w.t[p].q['le']+w.t[me].q['le']; w.turn(); assert w.t[p].q['le']+w.t[me].q['le']==left and w.breath()==total      # out of breath, it stops
+@test
+def a_ward_stops_the_touch_and_nothing_else():
+    w,r=room(BURN); a=person(w,r); b=person(w,r); w.add(r,pe=9)
+    assert w.sing(b,b,'lo peal tu'),w.why
+    w.sing(a,b,'le lom mu peal mu'); assert w.t[b].q['le']==3
+    w.sing(b,a,'le lom mu peal mu'); assert w.t[a].q['le']==2
+    assert w.sing(a,b,'le lom mu leal pu') and w.t[b].q['pe']==0               # a change still lands
+@test
+def a_ward_is_the_long_song():
+    w,r=room(); a=person(w,r); assert w.sing(a,a,'lo peal tu') and w.sing(a,a,'lo pi to peal mu mu me la mu mu'),w.why; s=w.t[a].rules; assert s[0]==s[1]
+@test
+def the_duel():
+    w,r=room(BURN,DIE1,DIE2); a=person(w,r); b=person(w,r,le=2); total=w.breath()
+    assert w.sing(a,b,'ma la peal pu'); assert w.sing(a,b,'le lom mu peal mu'); assert w.alive(b) and w.t[b].q['le']==1
+    assert w.sing(b,a,'le lom mu peal mu') and w.t[a].q['le']==2
+    assert w.sing(a,b,'lo peal tu'); w.sing(b,a,'le lom mu peal mu'); assert w.t[a].q['le']==2
+    assert w.sing(a,b,'le lom mu peal mu'); assert not w.alive(b) and w.t[b].q['pe']==0 and w.alive(a)
+    assert w.t[a].q['pe']<200 and w.breath()==total and not w.sing(b,a,'le lom mu peal mu')
+def duel(**kw):
+    w,r=room(BURN,DIE1,DIE2,DIE3,REST); w.free=False; a=person(w,r,**kw); b=person(w,r); w.add(r,pe=9); return w,r,a,b
+HIT='le lom mu peal mu'
+@test
+def game_tests_a_hit():
+    w,r,a,b=duel(); total=w.breath(); p=w.price(a,b,HIT); assert w.sing(a,b,HIT) and w.t[b].q['le']==2 and w.t[a].q['le']==3 and w.t[a].q['pe']==200-p and w.breath()==total
+    w=World(False); r=w.place(4000); w.law(r,BURN); a=person(w,r); b=person(w,r); assert not w.sing(a,b,HIT) and w.t[b].q['le']==3 and w.t[a].q['pe']<200
+@test
+def game_tests_wards():                                    # 4 to 7
+    w,r,a,b=duel(); w.sing(b,b,'lo peal tu'); p=w.price(a,b,HIT); w.sing(a,b,HIT); assert w.t[b].q['le']==3 and w.t[a].q['pe']==200-p
+    assert w.sing(a,b,'lo le lom mu lu') and w.t[b].q['le']==2
+    w,r,a,b=duel(); x=w.add(r,le=5); p=w.price(a,b,HIT)
+    for s in('le lom mu peal tu','le lom mu leal tu','le lom mu leip tu'): assert w.sing(b,x,s)
+    assert w.price(a,b,HIT)==p,(p,w.price(a,b,HIT))
+@test
+def game_tests_breath():                                   # 9 to 11, 15
+    w,r,a,b=duel(pe=1); before=w.t[b].q['le']; assert not w.sing(a,b,HIT) and w.t[b].q['le']==before and w.t[a].q['pe']==0 and w.alive(a)
+    assert not w.sing(a,b,HIT); air=w.t[r].q['pe']
+    for _ in range(210): w.turn()
+    assert w.t[a].q['pe']==200 and w.t[r].q['pe']<=air-200+1
+    w,r,a,b=duel(te=3); assert w.sing(a,a,'lo te pa mo mu lo pe pa mo mu pu') and not w.alive(a)
+@test
+def game_tests_mirrored():                                 # 18, 19
+    def go(swap):
+        w,r,a,b=duel(); 
+        if swap: a,b=b,a
+        for x,y,s in((a,b,HIT),(b,b,'lo peal tu'),(a,b,HIT),(b,a,HIT)): w.sing(x,y,s); w.turn()
+        return w.t[a].q,w.t[b].q,w.steps
+    assert go(0)==go(0) and go(0)[:2]==go(1)[:2],(go(0),go(1))
+@test
+def a_law_of_the_place_forbids_breaking_a_song():          # beat 13 of the First Song, as it is sung
+    w,r=room('pi lep me lu mu me la mu mi mu'); a=person(w,r); b=person(w,r); x=w.add(r,le=2,pi=1)
+    assert not w.sing(a,b,'lo le lom mu lu') and w.t[b].q['le']==3 and w.sing(a,x,'lo le lom mu lu') and w.t[x].q['le']==1
+@test
+def a_song_may_call_what_it_names():
+    w=World(True); r=w.place(4000); w.law(r,BURN); a=person(w,r); b=person(w,r); total=w.breath()
+    assert w.sing(a,b,HIT) and w.t[b].q['le']==2 and len(w.t)==4 and w.breath()==total          # no fire was here
+    assert w.sing(a,b,HIT) and w.t[b].q['le']==1 and len(w.t)==4                                # it is still here, so it isn't called again
+    n=len(w.t); assert not w.sing(a,b,'leal mom mu') and len(w.t)==n                             # half a line is no line
+@test
+def a_path_is_made_walked_and_closed():
+    w,r=room(); a=person(w,r); b=person(w,r); total=w.breath(); assert not w.sing(a,b,'lo mom pu')                # no path, no way out
+    assert w.sing(a,b,'ma la mom pu'),w.why; new=[i for i in w.t if i not in(r,a,b)]; assert len(new)==1 and w.t[new[0]].at is None
+    assert w.sing(a,b,'lo mom pu') and w.t[a].at==new[0] and w.t[b].at==r and not w.sing(a,b,HIT)                  # out of reach
+    assert w.sing(a,a,'lo mom pu') and w.t[a].at==r and w.breath()==total                                          # a path goes both ways
+    assert w.sing(a,b,'mo mom la mu') and not w.sing(a,b,'lo mom pu') and w.t[a].at==r
+@test
+def places_need_not_be_a_tree():                           # three rooms in a ring
+    w=World(False); p=[w.place(1000) for _ in range(3)]
+    for x,y in((0,1),(1,2),(2,0)): w.join(p[x],p[y])
+    a=person(w,p[0]); seen=[]
+    for y in(1,2,0): assert w.sing(a,p[y],'lo mo mu lo le lom mu mu pu'),w.why; seen.append(w.t[a].at)
+    assert seen==[p[1],p[2],p[0]]
+@test
+def a_law_guards_the_path():                               # beat 39, bound to the place
+    w,r=room('pi lep mom pu mu me la mu mi mu'); q=w.place(100); w.join(r,q); a=person(w,r); wat=w.add(r,le=2)
+    assert not w.sing(a,a,'lo mom pu') and w.t[a].at==r and w.sing(a,wat,'le lom mu mom pu') and w.t[wat].at==q   # water isn't alive
+    c=person(w,q); assert not w.sing(c,c,'lo mom pu') and w.t[c].at==q                                             # and it judges whoever would come in
+@test
+def breath_can_guard_a_singer():                           # the game thread's suggestion, a switch that is off unless a space turns it on
+    def go(song,on=True,pe=200,me=False,**kw):
+        w,r=room(DIE1,DIE2); w.guard=on; a=person(w,r); x=a if me else w.add(r,**kw) if kw else person(w,r,pe=pe); before=dict(w.t[x].q); ok=w.sing(a,x,song); return ok,before,w.t[x].q,w.t[x].song
+    for s in('le lom mu leip pu','le lom mu leal pu','le lom mu peal pu','le lom mu me la pu','le lom mu le la mu'):
+        ok,b,q,song=go(s); assert not ok and b==q and song,s
+        assert go(s,pe=0)[0],s
+        ok,b,q,song=go(s,on=False); assert ok and (b!=q or not song),s                                          # with the switch off each of these unmakes them
+    assert go('le lom mu leip pu',pe=0)[0] and go('lo leip pu',me=True)[0]
+    w,r=room(); w.guard=True; a=person(w,r); fire=w.add(r,pe=9); wood=w.add(r,le=3,pi=1,pe=3); stone=w.add(r,le=3,pi=1)
+    assert w.sing(a,fire,'le lom mu leal pu') and w.t[fire].q['le']==1 and w.sing(a,wood,'le lom mu leip pu') and w.t[wood].q['pe']==0 and w.sing(a,stone,'le lom mu lem pu') and w.t[stone].song
+@test
+def a_law_waits_for_one_thing_becoming_another():          # the throne: pi peal leal pu mu
+    w,r=room('pi peal leal pu mu ma la lem pu mu mi mu'); a=person(w,r); f=w.add(r,pe=3); g=w.add(r,pe=3); x=w.add(r,le=1,pi=1); n=len(w.t)
+    assert w.sing(a,f,'le lom mu leip pu') and len(w.t)==n and w.sing(a,x,'le lom mu leal pu') and len(w.t)==n      # fire to stone, stone to water: not this
+    assert w.sing(a,g,'le lom mu leal pu') and len(w.t)==n+1                                                        # once, not once for each amount that moved
+    assert w.sing(a,g,'le lom mu leal pu') and len(w.t)==n+1                                                        # it already was water
+    w,r=room('pi ma la peal pu mu ma la leip pu mu mi mu'); a=person(w,r); assert w.sing(a,a,'ma la peal pu') and len(w.t)==4
+@test
+def a_count_needs_a_number():
+    w,r=room(); a=person(w,r)
+    for s in('le pa','le pa mu','pa pa','pa','le pa la pa','le pa ma pa','le pa ma pa pa','le pa ma pa pa pa','le pa ma pa pa pa mu'): assert not w.sing(a,a,s),s
+KILLS=['le lom mu me la pu','le lom mu peal pu','le lom mu leip pu','le lom mu leal pu','le lom mu le la mu']
+@test
+def a_town_can_be_a_sanctuary():                           # when a person becomes something that isn't a person, refuse
+    for s in KILLS:
+        w,r=room('pi lem lem la pu mu me la mu mi mu',DIE1,DIE2); a=person(w,r); b=person(w,r); before=dict(w.t[b].q); total=w.breath()
+        p=w.price(a,b,s); assert not w.sing(a,b,s) and w.why=='refused' and w.t[b].q==before and w.t[b].song and w.breath()==total,s
+        assert 0<p==200-w.t[a].q['pe'],(s,p,w.t[a].q)                                                            # the one who tried pays for the judging
+        far=w.place(1000); c=person(w,far); d=person(w,far); before=dict(w.t[d].q); assert w.sing(c,d,s) and (not w.t[d].song or w.t[d].q!=before),s       # next door there is no such law
+    w,r=room('pi lem me la pu mu me la mu mi mu'); a=person(w,r); b=person(w,r); assert not w.sing(a,b,KILLS[0]) and w.t[b].song and w.sing(a,b,KILLS[2])      # a narrower law stops only what it names
+@test
+def a_person_can_refuse_to_be_changed():
+    w,r=room(); a=person(w,r); b=person(w,r); x=person(w,r); assert w.sing(b,b,'lo pi to leip pu mu me la mu mu'),w.why
+    assert not w.sing(a,b,'le lom mu leip pu') and w.sing(a,x,'le lom mu leip pu')
+@test
+def a_place_can_forbid_new_fire():                         # for a space where songs call: put the fire out and nobody can call another
+    w=World(True); r=w.place(4000); w.law(r,BURN); w.law(r,'pi ma la peal pu mu me la mu mi mu'); a=person(w,r); b=person(w,r)
+    assert not w.sing(a,b,HIT) and w.t[b].q['le']==3 and len(w.t)==3; w.add(r,pe=9); assert w.sing(a,b,HIT) and w.t[b].q['le']==2
+@test
+def no_law_is_taken_and_then_ignored():
+    w,r=room(); a=person(w,r); assert not w.law(r,'pi lem pi mu mu me la mu mi mu') and w.why=='nobody can refuse time'
+    w,r=room('pi lem lem la pu mu pi mo pe mu mu me la mu mu mi mu'); a=person(w,r); b=person(w,r); assert not w.sing(a,b,KILLS[0]) and w.t[b].song               # when, and when, refuse
+@test
+def a_place_s_law_still_kills():                           # death by wounds is the place's own law, so the sanctuary doesn't make anyone immortal
+    w,r=room('pi lem me la pu mu me la mu mi mu',BURN,DIE1,DIE2); a=person(w,r); b=person(w,r,le=1); w.add(r,pe=9); assert w.sing(a,b,HIT) and not w.t[b].song
+@test
+def no_song_breaks_the_engine():                           # a thousand random songs, sung and lived with. Most fizzle, none crash, and breath is never made or lost
+    random.seed(11); W=list(R)+list(WORDS)+['mu']*12+['pu']*4+['la']*3+['lom','le lom mu','me me la pu','mi mu','pa pa']; n=0
+    for k in range(40):
+        w,r=room(MARK,DIE1,DIE2); q=w.place(50); w.join(r,q); a=person(w,r,pe=60); b=person(w,r); w.add(r,pe=9); w.add(r,le=2,pi=1); total=w.breath()
+        for _ in range(25):
+            x,y=random.choice([a,b]),random.choice(list(w.t)); n+=bool(w.sing(x,y,' '.join(random.choice(W) for _ in range(random.randint(2,9))))); assert w.breath()==total
+    assert n>10,n
+@test
+def asking_is_never_free():                                # found by the engine port: a song that fails still pays for the laws it woke, and says why it failed
+    w,r=room(); a=person(w,r); b=person(w,r); assert not w.sing(a,b,'ma la') and w.why=='nothing here answers'
+    s='le lom mu peal mu. lo pe pa mo pa mo pa mo mu le lom mu pe pa mo pa mo pa mo mu pu'       # a touch, then more breath than anyone has
+    def cost(ward): w,r=room(); a=person(w,r); b=person(w,r); w.add(r,pe=9); ward and w.sing(b,b,'lo peal tu'); assert not w.sing(a,b,s) and w.t[b].q['le']==3; return 200-w.t[a].q['pe']
+    assert cost(True)>cost(False),(cost(True),cost(False))
+DEATH='me me la pu'                                         # a song becomes without a song
+MARK='pi me me la pu mu po po me me la pu mu pu mu mi mu'   # when a song becomes without a song, the one who did it becomes one who did that
+TOWN='pi lem me me la pu mu mom pu mu me la mu mi mu'       # when a person who did that takes the path, refuse
+def killer(*laws,**kw): w,r=room(MARK,BURN,DIE1,DIE2,*laws); a=person(w,r); b=person(w,r,**kw); return w,r,a,b
+def marked(w,i): return [assemble(DEATH)]==w.t[i].did
+@test
+def taking_a_life_marks_the_singer():                       # the game thread's seven tests. 1
+    for s in KILLS[:2]:
+        w,r,a,b=killer(); assert w.sing(a,b,s) and not w.t[b].song and marked(w,a) and not w.t[b].did and w.t[b].borne==[(assemble(DEATH),a)],s
+    w,r,a,b=killer(); assert w.sing(a,b,HIT) is not None and not w.t[a].did                                      # no death, no mark
+@test
+def a_death_by_wounds_marks_the_singer():                   # 2
+    w,r,a,b=killer(le=1); w.add(r,pe=9); assert w.sing(a,b,HIT) and not w.t[b].song and marked(w,a) and w.t[b].borne[0][1]==a
+@test
+def a_blade_marks_nobody():                                 # 3
+    w,r,a,b=killer(le=1); w.strike(a,b); assert not w.t[b].song and not w.t[a].did and not w.t[r].did and not w.t[b].borne
+@test
+def a_trap_marks_its_maker():                               # 4
+    for gone in(0,1):
+        w,r,a,b=killer(le=1); x=w.add(r,le=5,pi=1); far=w.place(50)
+        assert w.sing(a,x,'le lom mu pi to lem mu mu to lem le pa pa mu lu mu mu') is not None and len(w.t[x].rules)==1,w.why
+        if gone: w.t[a].at=far
+        w.sing(b,x,'le lom mu lo mu'); assert not w.t[b].song and marked(w,a) and not w.t[b].did and w.t[b].borne[0][1]==a,(gone,w.why,w.t[b].q)
+@test
+def a_town_can_close_its_doors_to_a_killer():               # 5
+    w,r,a,b=killer(); town=w.place(500); w.join(r,town); w.law(town,TOWN); c=person(w,r); assert w.sing(a,b,KILLS[0])
+    assert not w.sing(a,c,'lo mom pu') and w.t[a].at==r and w.sing(c,a,'lo mom pu') and w.t[c].at==town
+@test
+def a_mark_is_never_false_and_never_leaves():               # 6
+    w,r,a,b=killer(); c=person(w,r); assert w.sing(a,b,KILLS[0]) and marked(w,a)
+    for s in('lo me me la pu la mu','lo lo me me la pu la mu pu','lo lo me me la pu mu la pu','lo ma la pu','lo me me la pu la pu'): w.sing(a,a,s); assert marked(w,a),s
+    for s in('le lom mu le lom mu me me la pu mu pu','lo lo me me la pu mu pu'): assert not w.sing(c,c,s) and not w.t[c].did,s
+    for law in('pi lep pi mu mu po po me me la pu mu pu mu mi mu','pi lem peal mu mu lem lem me me la pu mu pu mu mi mu','pi lem peal mu mu po po me me la pu mu pu mu mi mu'):        # a law that lies
+        w,r,a,c=killer(); w.sing(c,c,law); w.add(r,pe=3); w.sing(c,c,'lo peal mu'); w.turn(); assert w.t[c].song and not w.t[c].did,law
+UNMAKE='me po la mu me la le la li leip li pu'                # a song that isn't the doer becomes without a song, or without form, or stone
+MARK2=f'pi {UNMAKE} mu po po {UNMAKE} mu pu mu mi mu'
+HAVEN=f'pi {UNMAKE} mu me la mu mi mu'
+def wild(*laws,**kw): w,r=room(MARK2,BURN,DIE1,DIE2,DIE3,*laws); a=person(w,r); b=person(w,r,**kw); return w,r,a,b
+@test
+def unmaking_someone_else_marks_and_nothing_less_does():
+    for s in('le lom mu me la pu','le lom mu peal pu','le lom mu leip pu','le lom mu le la mu'):
+        for pe in(200,0): w,r,a,b=wild(pe=pe); assert w.sing(a,b,s) and len(w.t[a].did)==1 and not w.t[b].did and w.t[b].borne[0][1]==a,(s,pe)
+    w,r,a,b=wild(le=1); w.add(r,pe=9); assert w.sing(a,b,HIT) and len(w.t[a].did)==1
+    w,r,a,b=wild(le=1); w.strike(a,b); assert not w.t[b].song and not w.t[a].did
+    for s in('lo leip pu','lo me la pu','lo te pa mo mu lo pe pa mo mu pu'): w,r,a,b=wild(); w.t[a].q['te']=3; assert w.sing(a,a,s) and not w.t[a].did,s         # yourself
+@test
+def born_marked_is_marked():                               # a character made by a marked player. Laws read it like any other mark
+    w,r,a,b=wild(); town=w.place(500); w.join(r,town); w.law(town,f'pi lem {UNMAKE} mu mom pu mu me la mu mi mu')
+    child=w.add(r,song=True,did=[assemble(UNMAKE)],le=3,pe=200,te=200); assert not w.sing(child,child,'lo mom pu') and w.t[child].at==r and w.sing(b,b,'lo mom pu')
+    w.sing(a,b,'ma la lem pu'); new=max(w.t); assert w.t[new].song and not w.t[new].did                          # a person made by a song is born with nothing
+@test
+def running_out_of_breath_is_not_a_death():
+    for laws in((MARK,),(MARK2,),(MARK2,HAVEN),(MARK,'pi lem lem la pu mu me la mu mi mu')):
+        w,r=room(BURN,DIE1,DIE2,DIE3,REST,*laws); a=person(w,r); b=person(w,r); w.add(r,pe=9); w.t[a].q['pe']=w.price(a,b,HIT)
+        assert w.sing(a,b,HIT) and w.t[a].q['pe']==0 and w.t[a].song and not w.t[a].did and w.t[b].q['le']==2,laws                                 # the last breath, spent exactly
+        assert not w.sing(a,b,HIT) and w.t[a].song and not w.t[a].did
+        w.turn(); w.turn(); w.turn(); assert w.t[a].q['pe']>0 and not w.t[a].did and not w.t[b].did and w.t[a].song,laws                            # and it comes back
+    def give(*laws):
+        w,r=room(DIE1,DIE2,DIE3,*laws); a=person(w,r,pe=100); b=person(w,r,pe=5); p=w.price(a,b,'lo pe pa pa mu le lom mu pe pa pa mu pu'); w.t[a].q['pe']=p; n=w.sing(a,b,'lo pe pa pa mu le lom mu pe pa pa mu pu'); return n,w.t[a].did,w.t[a].song
+    for laws in((MARK2,),(MARK2,HAVEN)): assert not give(*laws)[1] and give(*laws)[2],laws
+@test
+def a_haven_stops_every_unmaking_but_your_own():
+    for s in('le lom mu me la pu','le lom mu peal pu','le lom mu leip pu','le lom mu le la mu'):
+        for pe in(200,0): w,r,a,b=wild(HAVEN,pe=pe); q=dict(w.t[b].q); assert not w.sing(a,b,s) and w.t[b].q==q and w.t[b].song and not w.t[a].did,(s,pe)
+    w,r,a,b=wild(HAVEN); assert w.sing(a,a,'lo leip pu')
+@test
+def killing_what_cannot_sing_leaves_no_mark():              # 7
+    w,r,a,b=killer(); x=w.add(r,le=1,pe=40,te=40); w.add(r,pe=9); assert w.sing(a,x,HIT) and w.t[x].q['le']==0 and not w.t[a].did
+@test
+def words_are_named_by_song():
+    w,r=room(); a=person(w,r); assert w.sing(a,a,'le leal mu pi la mu, leit mep mu mu'),w.why
+    assert assemble('leit la',w.words)==assemble('le leal mu pi la mu la',w.words) and not w.sing(a,a,'le pe mu, leit mep mu mu')
+@test
+def the_same_everywhere():
+    def go(check):
+        random.seed(5); w,r=room(BURN,FADE,DIE1,DIE2,REST); w.check=check; a=person(w,r); b=person(w,r); w.add(r,pe=30); S=['le lom mu peal mu','lo peal tu','ma la leip pu','le lom mu leal pu','lo pe pa ta mu le lom mu pe pa ta mu pu','peal leal pu','lo te pa pa mu lo pe pa pa mu pu']
+        for _ in range(12): x,y=random.sample([a,b],2); w.sing(x,y,random.choice(S)); w.turn()
+        return w.state(),w.steps
+    assert go(False)==go(True)                                                  # the second time every run is also done by the pausable machine, step for step
+def one(k):
+    import time,traceback; t=time.time(); f=T[k]
+    try: f(); r='pass'
+    except Exception as e: r=f"FAIL {type(e).__name__} {str(e)[:160]} line {[x.lineno for x in traceback.extract_tb(e.__traceback__) if 'test_core' in x.filename][-1]}"
+    return f.__name__,r,round(time.time()-t,1)
+if __name__=='__main__':
+    from multiprocessing import Pool
+    want=[k for k,f in enumerate(T) if not [a for a in sys.argv[1:] if a!='calls'] or any(a in f.__name__ for a in sys.argv[1:])]
+    with Pool() as p: o=list(p.imap_unordered(one,want,chunksize=1))
+    for n,r,s in sorted(o): print(r[:4],n,s,r[4:])
+    print(sum(r=='pass' for _,r,_ in o),'of',len(want))

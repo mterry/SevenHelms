@@ -1,0 +1,22 @@
+{
+  "title": "The throne room",
+  "things": [
+    { "breath": 4000 },
+    { "in": 1, "breath": 60 },
+    { "in": 1, "form": 5, "time": 1 },
+    { "in": 1, "form": 3, "time": 1 },
+    { "in": 1, "form": 3, "breath": 200, "rest": 200, "sings": true },
+    { "in": 1, "form": 3, "breath": 200, "rest": 200, "sings": true }
+  ],
+  "you": 6,
+  "laws": [
+    { "says": "When fire touches a thing, fire breaks one form from it.", "song": "pi le peal mu mu peal le le pa pa mu lu mu mi mu" },
+    { "says": "When time passes over fire, one breath goes from the fire to the room.", "song": "pi peal pi mu mu peal pe pa pa mu mo pe pa pa mu pu mu mi mu" },
+    { "says": "When a soul is without form, all its breath goes to the room.", "song": "pi mep le la mu mu mep pe ma mu mu mo pe ma mu mu pu mu mi mu" },
+    { "says": "When a song is without form, it becomes something without a song.", "song": "pi me le la mu mu me me la pu mu mi mu" },
+    { "says": "When a song comes to have no room for breath, it becomes something without a song.", "song": "pi me me te la mu pu mu me me la pu mu mi mu" },
+    { "says": "When a song is still and short of breath, one breath goes from the room to it.", "song": "pi me ti mu mu pi me pe ta mu mu la mu mo pe pa pa mu me pe pa pa mu pu mu mu mi mu" },
+    { "says": "When a song ends another's song, or its form, or turns it to stone, the singer is remembered for it.", "song": "pi me po la mu me la le la li leip li pu mu po po me po la mu me la le la li leip li pu mu pu mu mi mu" },
+    { "says": "When fire becomes water, a way opens.", "song": "pi peal leal pu mu ma la mom pu mu mi mu", "carved": 3 }
+  ]
+}
