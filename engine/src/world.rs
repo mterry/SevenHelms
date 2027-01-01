@@ -346,7 +346,7 @@ impl World {
             let who = |w: Whom, made: Id, called: &[(Tree, Id)]| match w {
                 Whom::Made => made,
                 Whom::Thing(i) => i,
-                Whom::Called(d) => called.iter().find(|c| c.0 == d).map_or(0, |c| c.1),
+                Whom::Called(d) => called.iter().rev().find(|c| c.0 == d).map_or(0, |c| c.1),
             };
             match r.op {
                 MAKE => {

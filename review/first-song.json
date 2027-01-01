@@ -1219,13 +1219,12 @@
   {
    "n": 37,
    "state": "in part",
-   "says": "Three new people are there. They share one helm with three stones, and two empty things lie beside it.",
+   "says": "Three new people are there, and three helms, each with a stone. But the people are outside them, because the law of falling dropped them out.",
    "from": [
     15,
     30
    ],
    "needs": [
-    "repeat-calls",
     "law-of-falling"
    ],
    "lines": [
@@ -1723,17 +1722,6 @@
    "beats": [
     36,
     45
-   ]
-  },
-  "repeat-calls": {
-   "name": "Calling the same thing several times",
-   "missing": "When one line calls up several helms, the parts land in the first one and two empty things are left over. This is a fault in my model.",
-   "choice": "None. It should be mended.",
-   "kind": "engine",
-   "change": "Mend the fault in the model, then in the engine: each call should fill its own new thing.",
-   "checked": "Found, not mended yet.",
-   "beats": [
-    37
    ]
   }
  },
