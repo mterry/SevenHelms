@@ -1,0 +1,18 @@
+name: review
+on:
+  pull_request:
+    branches: [rebuild-claude-staging, rebuild-claude]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.event.pull_request.head.sha }}", fetch-depth: 0 }
+      - name: The change is explained
+        if: github.base_ref == 'rebuild-claude-staging'
+        run: python3 review/review.py check "origin/$GITHUB_BASE_REF" HEAD "${{ github.event.pull_request.number }}"
+      - name: Exactly this was approved
+        if: github.base_ref == 'rebuild-claude'
+        run: python3 review/review.py gate "origin/$GITHUB_BASE_REF" HEAD

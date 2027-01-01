@@ -1,0 +1,18 @@
+{
+ "pulls": [
+  5
+ ],
+ "title": "Both ends judge a new way",
+ "says": "When a song opens a way between two places, the laws at both ends now hear it. Before, only the new place did, so a room couldn't forbid a door in its own wall.",
+ "principles": {
+  "space": "A place has a say about its own doors.",
+  "clever": "Without this, no ward against shortcuts could work."
+ },
+ "scenes": [],
+ "tests": [
+  "both_ends_judge_a_new_way"
+ ],
+ "unsure": [
+  "You can't see this one in the room. It is the ground the ward below stands on."
+ ]
+}

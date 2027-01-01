@@ -1,0 +1,9 @@
+{
+ "pulls": [9],
+ "title": "You get the last word",
+ "says": "Changes now wait on a staging branch until you have seen them played before and after, held up against the principles, and approved them. This page is that review. An approval covers exactly the files you saw, so any later edit asks you again.",
+ "principles": {"simple": "One small script, one page, and one short file for each change. The results are made by running the game, not written by hand.", "songs": "A new test fails if the engine ever speaks of fire, stone or death by name."},
+ "scenes": [],
+ "tests": ["the_engine_names_no_thing_of_the_world"],
+ "unsure": ["There's nothing to play here. This page is the thing to judge.", "The check on GitHub warns, but it can't stop a merge unless branch protection is turned on for the repository."]
+}

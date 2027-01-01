@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Seven Helms review</title>
+<meta name="claude:search" content="A review page for changes to a text adventure called Seven Helms. Each change is played before and after, with pictures of the room, the principles it touches, the tests it passed, and buttons to approve it or say what is wrong. Like a pull request review made for a phone.">
+<meta name="viewport" content="width=device-width">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;600&family=Jacquard+24&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1b1320;--up:#2a1e33;--ink:#f0e6da;--dim:#b3a3b8;--song:#d0aee0;--fire:#ff8a3c;--yes:#8fd0a0;--no:#ff9d8a}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Alegreya,Georgia,serif;overflow-x:clip}
+main{max-width:760px;margin:auto;padding:28px 16px 80px}
+h1{font:400 46px/1 'Jacquard 24',Georgia,serif;margin:0 0 12px}h2{font-size:27px;line-height:1.15;margin:0 0 8px}h3{font-size:18px;margin:22px 0 6px}
+p{margin:0 0 10px}a{color:var(--fire)}ul{margin:0;padding-left:20px}li{margin:4px 0}
+nav{display:grid;gap:2px;margin:18px 0 8px}nav a{display:flex;justify-content:space-between;gap:12px;padding:11px 14px;background:var(--up);color:var(--ink);text-decoration:none;min-height:44px}
+nav span{color:var(--dim);flex:none}.yes{color:var(--yes)!important}.no{color:var(--no)!important}
+section{padding:8px 0}#rules section{border-top:1px solid #44324f;padding-top:24px;margin-top:24px}[hidden]{display:none!important}
+.go{display:flex;justify-content:space-between;gap:16px}.go a:first-child{flex:none}.go a{min-height:44px;padding:9px 0}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}.pics.one{grid-template-columns:1fr}figure{margin:0}img{width:100%;height:auto;display:block;background:#000}
+figcaption,.dim{color:var(--dim);font-size:15px}.step{margin:10px 0}.step i{color:var(--song)}.was{color:var(--dim)}.step b{font-weight:600;font-size:15px;color:var(--dim)}
+.step .now b{color:var(--fire)}
+details{margin:14px 0}summary{cursor:pointer;min-height:44px;padding:9px 0;color:var(--fire)}
+.say{background:var(--up);padding:14px;margin:20px 0}.say p{margin-bottom:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}button{font:600 17px Alegreya,serif;min-height:48px;border:1px solid #6b5578;background:transparent;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--yes);color:#10251a;border-color:var(--yes)}button.bad[aria-pressed=true]{background:var(--no);color:#33120b;border-color:var(--no)}
+textarea{width:100%;font:16px/1.4 Alegreya,serif;min-height:64px;margin-top:8px;padding:10px;background:#140d18;color:var(--ink);border:1px solid #6b5578}
+:focus-visible{outline:3px solid var(--fire);outline-offset:2px}blockquote{margin:8px 0;padding:0;color:var(--song);font-style:italic}
+</style></head><body><main>
+<div id="home"><h1>What's waiting for you</h1>
+<p id="lead"></p><p id="save" class="dim" role="status"></p></div>
+<nav id="list"></nav>
+<div id="changes"></div>
+<div id="principles"><div class="go"><a href="#start">All changes</a></div><section><h2>The principles, as I understand them</h2><p>Every change is held up against these. I drew them from what you've said, so please correct anything that isn't yours.</p></section><div id="rules"></div></div>
+</main><script type="application/json" id="data">"DATA"</script>
+<script>{
+const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const P=Object.fromEntries(D.principles.map(p=>[p.id,p])),plain=t=>{t=t.replace(/_s_/g,"'s ").replaceAll('_',' ');return t[0].toUpperCase()+t.slice(1)},got={};
+const tests=l=>`<ul>${l.map(t=>`<li class="${D.tests[t]?'':'no'}">${esc(plain(t))}${D.tests[t]?'':' (failed)'}</li>`).join('')}</ul>`;
+const pic=(c,w,i)=>`<figure><img src="${c.id}-${w}-${i}.jpg" alt="The room at the end, ${w==='now'?'now':'before the change'}" loading="lazy" width="780" height="346"><figcaption>${w==='now'?'Now':'Before'}</figcaption></figure>`;
+const line=l=>l.gone?'There is nothing to sing to.':l.said;
+const scene=(c,s,i)=>{const b=c.before?.[i],n=c.now[i];return`<h3>${esc(s.look)}</h3><div class="pics${b?'':' one'}">${b?pic(c,'before',i):''}${pic(c,'now',i)}</div>`+
+  n.lines.map((l,k)=>{const was=b&&line(b.lines[k]);return`<div class="step">${l.song?`<i>${esc(l.song)}</i>`:'<b>Wait a turn</b>'}${was&&was!==line(l)?`<div class="was"><b>Before:</b> ${esc(was)}</div><div class="now"><b>Now:</b> ${esc(line(l))}</div>`:`<div>${esc(line(l))}</div>`}</div>`}).join('')};
+const say=(kind,id,q,yes,no)=>`<div class="say" data-kind="${kind}" data-id="${id}"><p>${q}</p><div class="two"><button data-v="yes" aria-pressed="false">${yes}</button><button class="bad" data-v="no" aria-pressed="false">${no}</button></div><textarea id="note-${kind}-${id}" aria-label="What you'd change" placeholder="What you'd change, if anything"></textarea><p class="dim" role="status"></p></div>`;
+$('lead').textContent=`${D.changes.length} changes are waiting on staging. ${D.failed.length?`${D.failed.length} of ${D.passed+D.failed.length} tests FAILED, so don't approve this yet.`:`All ${D.passed} tests passed.`} The tests say each one works. Only you can say it belongs.`;
+$('list').innerHTML=D.changes.map(c=>`<a href="#${c.id}">${esc(c.title)}<span data-for="changes/${c.id}">Not looked at</span></a>`).join('')+`<a href="#principles">The principles<span id="pcount"></span></a>`;
+$('changes').innerHTML=D.changes.map((c,i)=>`<section id="${c.id}"><div class="go"><a href="#start">All changes</a><span class="dim">${i+1} of ${D.changes.length}</span></div><h2>${esc(c.title)}</h2><p>${esc(c.says)}</p>${c.now?c.scenes.map((s,i)=>scene(c,s,i)).join(''):''}
+<h3>Held up against the principles</h3><ul>${Object.entries(c.principles).map(([p,t])=>`<li><b>${esc(P[p].name)}.</b> ${esc(t)}</li>`).join('')}</ul>
+${c.unsure.length?`<h3>What I'm not sure of</h3><ul>${c.unsure.map(u=>`<li>${esc(u)}</li>`).join('')}</ul>`:''}
+<details><summary>What the tests proved</summary>${tests(c.tests)}</details>
+${say('changes',c.id,Object.keys(c.principles).map(p=>esc(P[p].ask)).join('<br>'),'It belongs','Not yet')}<div class="go"><a href="#start">All changes</a><a href="#${D.changes[i+1]?.id||'principles'}">Next: ${esc(D.changes[i+1]?.title||'the principles')}</a></div></section>`).join('');
+$('rules').innerHTML=D.principles.map(p=>`<section id="p-${p.id}"><h2>${esc(p.name)}</h2><p>${esc(p.means)}</p>${p.words.map(w=>`<blockquote>“${esc(w)}”</blockquote>`).join('')}
+${p.tests.length?`<details><summary>Tests that guard it</summary>${tests(p.tests)}</details>`:'<p class="dim">No test can judge this one. It needs you.</p>'}${say('principles',p.id,'Is this one of yours?','Yes','Change it')}</section>`).join('');
+const show=()=>{document.querySelectorAll('.say').forEach(s=>{const v=got[s.dataset.kind+'/'+s.dataset.id];s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',v?.v===b.dataset.v));const t=s.querySelector('textarea');if(document.activeElement!==t&&v)t.value=v.note||''});
+  document.querySelectorAll('[data-for]').forEach(s=>{const v=got[s.dataset.for]?.v;s.textContent=v==='yes'?'It belongs':v==='no'?'Not yet':'Not looked at';s.className=v||''});
+  $('pcount').textContent=D.principles.filter(p=>got['principles/'+p.id]?.v).length+' of '+D.principles.length};
+show();
+// one thing at a time, so that nothing is a long scroll on a phone
+const VIEWS=['principles',...D.changes.map(c=>c.id)],go=()=>{const at=location.hash.slice(1),v=VIEWS.includes(at)?at:'';for(const i of VIEWS)$(i).hidden=i!==v;$('home').hidden=$('list').hidden=!!v;scrollTo(0,0)};
+addEventListener('hashchange',go);go();
+(async()=>{const note=t=>$('save').textContent=t;let db=null;try{db=await window.claude?.use('db')}catch{}
+  if(!db)return note("This copy can't keep your answers. Open it in the Claude app, signed in, or answer in the thread.");
+  note('Your answers are kept as you give them. When you are done, answer the card in the thread.');
+  // an answer about a change is about those exact files: a later version of the change asks again
+  const at=Object.fromEntries(D.changes.map(c=>[c.id,c.at])),key=(k,id)=>k==='changes'?`${id}.${at[id]}`:id;
+  for(const k of['changes','principles'])db.collection(k).onSnapshot(s=>{for(const d of s.docs){const id=d.id.split('.')[0];if(key(k,id)===d.id)got[k+'/'+id]=d.data()}show()},()=>note("Your earlier answers didn't load. Try opening the page again."));
+  const save=async(s,v)=>{const{kind,id}=s.dataset,said=t=>s.querySelector('[role=status]').textContent=t,now={...got[kind+'/'+id],...v,when:new Date().toISOString()};got[kind+'/'+id]=now;show();
+    try{await db.doc(`${kind}/${key(kind,id)}`).set(now);said('Saved.')}catch{said("That didn't save. Check your connection and tap again.")}};
+  document.addEventListener('click',e=>{const b=e.target.closest('.say button');if(b)save(b.closest('.say'),{v:b.dataset.v,note:b.closest('.say').querySelector('textarea').value})});
+  document.addEventListener('change',e=>{if(e.target.matches('.say textarea'))save(e.target.closest('.say'),{note:e.target.value})});
+})()
+}</script></body></html>

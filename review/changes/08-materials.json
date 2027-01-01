@@ -1,0 +1,64 @@
+{
+ "pulls": [
+  8
+ ],
+ "title": "Mud, brick, plants, trees and steam are back",
+ "says": "A material is a thing that holds other things: water holding a stone is mud, and mud holding a life is a plant. There are 25 with names, and the page lists the ones you have made.",
+ "principles": {
+  "discovery": "Each thing you make can be made into the next one.",
+  "songs": "The engine learned nothing. Names, looks and lines are in the room's file.",
+  "show": "Each material has a line for when it is made and for when something turns into it."
+ },
+ "scenes": [
+  {
+   "look": "Grow a tree from the floor, one song at a time.",
+   "steps": [
+    [
+     null,
+     "ma la leal leip mu pu"
+    ],
+    [
+     7,
+     "le lom mu pe mu"
+    ],
+    [
+     7,
+     "le lom mu pi mu"
+    ]
+   ]
+  },
+  {
+   "look": "Make a glowing stone and let it cool.",
+   "steps": [
+    [
+     null,
+     "ma la leip peal mu pu"
+    ],
+    null
+   ]
+  },
+  {
+   "look": "Turn the throne to mud, then bake it.",
+   "steps": [
+    [
+     4,
+     "le lom mu leal leip mu pu"
+    ],
+    [
+     4,
+     "le lom mu leal leip mu pi mu peal mu pu"
+    ],
+    null
+   ]
+  }
+ ],
+ "tests": [
+  "every_material_can_be_sung_from_nothing",
+  "one_material_becomes_another_step_by_step",
+  "a_new_fire_is_seen_before_it_fades_and_the_torch_burns_down"
+ ],
+ "unsure": [
+  "Sand, wood, glass, iron and ice can't be made yet. The language can't describe a thing by what was done to it.",
+  "The list of what you've made shows each song, which may give away too much."
+ ]
+}

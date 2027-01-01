@@ -1,0 +1,49 @@
+{
+ "pulls": [
+  7
+ ],
+ "title": "The path song no longer skips the puzzle",
+ "says": "Anyone who knew three runes could open a way out for almost no breath. The room now has a law: no song opens a new way here. The carved law still opens one when fire becomes water.",
+ "principles": {
+  "clever": "The short way is shut and the clever way still works. Of 3,000 random songs, 10 opened a way, all by turning fire to water.",
+  "songs": "The ward is one more law in runes, not engine code.",
+  "nocap": "It limits one room, by that room's own law. Anywhere else the path song works as before."
+ },
+ "scenes": [
+  {
+   "look": "Sing the path song, then walk.",
+   "steps": [
+    [
+     null,
+     "ma la mom pu"
+    ],
+    [
+     null,
+     "lo mom pu"
+    ]
+   ]
+  },
+  {
+   "look": "Solve it the way the carving hints.",
+   "steps": [
+    [
+     2,
+     "le lom mu leal pu"
+    ],
+    [
+     2,
+     "lo mom pu"
+    ]
+   ]
+  }
+ ],
+ "tests": [
+  "knowing_the_song_for_a_path_is_not_enough",
+  "the_throne_room_can_be_left",
+  "the_prisoner_can_follow",
+  "a_place_can_forbid_new_ways"
+ ],
+ "unsure": [
+  "This room has one layer of ward. You asked for old places to have many, and that is still to be built."
+ ]
+}
