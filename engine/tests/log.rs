@@ -201,6 +201,26 @@ fn the_throne_room_can_be_left() {
     assert_eq!(s.space.world.breath(), total, "no breath is ever made or lost");
 }
 #[test]
+fn stone_does_not_wake_by_itself_but_can_be_woken() {
+    let mut s = Solo::begin(&room(), key(1)).unwrap();
+    let rest = |s: &mut Solo| for _ in 0..5 { s.act(9, Deed::Rest).unwrap(); };
+    let prisoner = |s: &Solo| { let t = &s.space.world.things[&5]; (t.q, t.song) };
+    s.act(9, sing(5, "le lom mu leip pu")).unwrap();
+    rest(&mut s);
+    assert_eq!(prisoner(&s), ([3, 0, 200, 1], true), "still stone, with the song still in it");
+    assert_eq!(s.act(9, sing(5, "le lom mu pi la pu")).unwrap().0, None, "taking the time off it");
+    rest(&mut s);
+    let (q, song) = prisoner(&s);
+    assert!(song && q[3] == 0 && q[1] > 0, "a person who rests again: {q:?}");
+}
+#[test]
+fn someone_with_no_breath_left_still_rests() {
+    let mut s = Solo::begin(&room(), key(1)).unwrap();
+    s.space.world.things.get_mut(&6).unwrap().q[1] = 1;
+    for _ in 0..5 { s.act(9, Deed::Rest).unwrap(); }
+    assert_eq!(s.space.world.things[&6].q[1], 5);
+}
+#[test]
 fn the_browser_s_door_does_the_same() {
     let (mut at, k) = (None, hex(&[1; 32]));
     let mut ask = |q: Value| serde_json::from_str::<Value>(&answer(&mut at, &q.to_string())).unwrap();
