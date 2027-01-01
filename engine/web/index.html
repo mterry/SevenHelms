@@ -48,7 +48,7 @@ svg [data-id]{cursor:pointer}
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),SAVE='seven-helms-throne-1';
 const RUNES=['l','p','m','t'].flatMap(c=>[...'aoeui'].map(v=>c+v)),WORDS=['le lom mu','peal','leal','leip','lial','lem','lep','mom'];
 const store={get(){try{return JSON.parse(localStorage.getItem(SAVE))}catch{return null}},set(v){try{localStorage.setItem(SAVE,JSON.stringify(v));return true}catch{return false}}};
-let wasm,room,save,now,face=0,lines=[];
+let wasm,file,room,save,now,face=0,lines=[];
 // one question to the engine, one answer
 const ask=q=>{
   const b=new TextEncoder().encode(JSON.stringify(q)),p=wasm.room(b.length); new Uint8Array(wasm.memory.buffer,p,b.length).set(b);
@@ -124,22 +124,24 @@ function act(q,song){
   if(!o.length)o.push(q.do==='rest'?T.rest[r.turns%T.rest.length]:T.quiet);
   lines.push({song,text:o.join(' ')});if(q.do==='sing'&&!r.why)$('song').value='';
   show();keep()}
+// a room that was begun keeps the laws and the words it was founded with, whatever the file says now
+function furnish(r){
+  room=r;
+  $('carved').textContent=room.laws.find(l=>l.carved)?.song||'';
+  $('laws').innerHTML=room.laws.map(l=>`<li>${esc(l.says)}<br><code>${esc(l.song)}</code></li>`).join('');
+  // what each named thing was when the room was founded, so that a changed one can be called by both names
+  ask({do:'begin',room,key:'01'.repeat(32)});first=Object.fromEntries(look().things.map(t=>[t.id,t.kind]));}
 function begin(fresh){
-  const old=fresh?null:store.get();
-  if(old?.log)try{const r=ask({do:'resume',log:old.log,key:old.key});save={...old,...r};lines=old.lines||[];face=old.face||0;$('song').value=old.song||'';now=look();show();return}catch(e){store.set({...old,broken:true});try{localStorage.setItem(SAVE+'-broken',JSON.stringify(old))}catch{}lines=[{text:'The old log could not be read, so this is a new room.'}]}
+  const old=fresh?null:store.get();furnish(old?.room||file);
+  if(old?.log)try{const r=ask({do:'resume',log:old.log,key:old.key});save={...old,...r};lines=old.lines||[];face=old.face||0;$('song').value=old.song||'';now=look();show();return}catch(e){furnish(file);store.set({...old,broken:true});try{localStorage.setItem(SAVE+'-broken',JSON.stringify(old))}catch{}lines=[{text:'The old log could not be read, so this is a new room.'}]}
   else lines=[];
   const key=[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,'0')).join('');
-  save={key,...ask({do:'begin',room,key})};face=2;$('song').value='';lines.push({text:room.enter});now=look();show();keep()}
+  save={key,room,...ask({do:'begin',room,key})};face=2;$('song').value='';lines.push({text:room.enter});now=look();show();keep()}
 const put=w=>{const s=$('song');s.value=(s.value.trim()+' '+w).trim()+' ';cost();keep()};
 async function start(){
   const get=async f=>{const r=await fetch(f);if(!r.ok)throw Error(f+' did not load');return r};
   const[w,r]=await Promise.all([get('engine.wasm').then(r=>r.arrayBuffer()),get('throne.json').then(r=>r.json())]);
-  wasm=(await WebAssembly.instantiate(w,{})).instance.exports;room=r;
-  const kinds=room.kinds.map(k=>k.rune);
-  $('carved').textContent=room.laws.find(l=>l.carved)?.song||'';
-  $('laws').innerHTML=room.laws.map(l=>`<li>${esc(l.says)}<br><code>${esc(l.song)}</code></li>`).join('');
-  // what each named thing was when the room was founded, so that a changed one can be called by both names
-  const probe=ask({do:'begin',room,key:'01'.repeat(32)});first=Object.fromEntries(look().things.map(t=>[t.id,t.kind]));
+  wasm=(await WebAssembly.instantiate(w,{})).instance.exports;file=r;
   $('keys').innerHTML=RUNES.map(r=>`<button data-w="${r}">${r}</button>`).join('');$('words').innerHTML=WORDS.map(r=>`<button data-w="${r}">${r}</button>`).join('');
   for(const i of['keys','words'])$(i).onclick=e=>e.target.dataset.w&&put(e.target.dataset.w);
   for(const i of['faces','scene'])$(i).onclick=e=>{const g=e.target.closest('[data-id]');if(g){face=+g.dataset.id;show();keep()}};

@@ -32,6 +32,12 @@ const PLAY = [[3, 'le lom mu peal mu'], [5, 'le lom mu leip pu'], null, [2, 'lo 
   await page.reload();
   await page.waitForSelector('#faces button');
   assert.strictEqual(await state(), here, 'reloading lost something');
+  // a room that was begun keeps the laws it was founded with, even when the file changes
+  await page.route('**/throne.json', async r => { const j = await (await r.fetch()).json(); j.laws = j.laws.slice(0, 1); await r.fulfill({ json: j }) });
+  await page.reload();
+  await page.waitForSelector('#faces button');
+  assert.strictEqual(await state(), here);
+  assert.ok(await page.evaluate(() => document.querySelectorAll('#laws li').length) > 1, 'the page shows laws this room was not founded with');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the page is wider than a phone');
   assert.deepStrictEqual(wrong, []);
   console.log('the page plays, reloads, and agrees with the native engine:', here.slice(0, 16));

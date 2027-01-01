@@ -4,5 +4,5 @@ set -e
 cd "$(dirname "$0")/.."
 cargo build --release --target wasm32-unknown-unknown
 mkdir -p web/dist
-cp target/wasm32-unknown-unknown/release/sevenhelms_engine.wasm web/dist/engine.wasm
+cp "${CARGO_TARGET_DIR:-target}"/wasm32-unknown-unknown/release/sevenhelms_engine.wasm web/dist/engine.wasm
 cp rooms/throne.json web/index.html web/dist/
