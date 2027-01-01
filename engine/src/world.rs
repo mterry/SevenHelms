@@ -147,11 +147,11 @@ const TOUCH: u64 = 7; const NAME: u64 = 8; const REFUSE: u64 = 9; const DONE: u6
 /// Who pays for a run, who did what it does, whether a place's law does it, and what woke it, with who did that.
 /// `known` is the deeds already found true, when what woke it can no longer be seen.
 #[derive(Clone, Copy)]
-struct By<'a> { pays: Id, doer: Id, law: bool, cause: Option<(&'a Event, Id)>, known: Option<&'a [Tree]> }
+struct By<'a> { pays: Id, doer: Id, law: bool, rule: Option<(Id, &'a Rule)>, cause: Option<(&'a Event, Id)>, known: Option<&'a [Tree]> }
 
 /// What a rule asked for when it heard that something was refused. It waits until what was tried is undone.
 #[derive(Clone)]
-struct Answer { from: Id, asked: Option<Vec<Request>>, steps: u64, pays: Id, law: bool, did: Id, tried: Event, doer: Id, known: Vec<Tree> }
+struct Answer { from: Id, rule: Rule, asked: Option<Vec<Request>>, steps: u64, pays: Id, law: bool, did: Id, tried: Event, doer: Id, known: Vec<Tree> }
 
 /// Whoever is singing now: what they have paid in steps, and the most they can.
 #[derive(Clone, Copy)]
@@ -179,7 +179,7 @@ pub struct Ways {
 }
 
 #[derive(Clone)]
-pub struct World { pub trees: Trees, pub core: Core, pub ways: Ways, pub things: BTreeMap<Id, Thing>, pub next: Id, pub words: Words, pub steps: u64, late: u64, answers: Vec<Answer>, answering: bool, singer: Option<Singer>, aim: Id, 
+pub struct World { pub trees: Trees, pub core: Core, pub ways: Ways, pub things: BTreeMap<Id, Thing>, pub next: Id, pub words: Words, pub steps: u64, late: u64, heard: u64, answers: Vec<Answer>, answering: bool, singer: Option<Singer>, aim: Id, 
     /// What the last song was felt to take, if it was one that is felt and not sung. Nothing inside that if it is more than the singer could ever hold.
     pub felt: Option<Option<Felt>>,
     laws: BTreeMap<Tree, (Option<Tree>, u64)> }
@@ -203,7 +203,7 @@ impl World {
         let mut trees = Trees::default();
         let core = Core::load(&mut trees);
         let words = core.signs.words(&mut trees);
-        World { trees, core, ways, things: BTreeMap::new(), next: 1, words, steps: 0, late: 0, answers: vec![], answering: false, singer: None, aim: 0, felt: None, laws: BTreeMap::new() }
+        World { trees, core, ways, things: BTreeMap::new(), next: 1, words, steps: 0, late: 0, heard: 0, answers: vec![], answering: false, singer: None, aim: 0, felt: None, laws: BTreeMap::new() }
     }
     pub fn add(&mut self, at: Id, song: bool, q: [u64; 4]) -> Id {
         let i = self.next;
@@ -397,11 +397,11 @@ impl World {
                 out.push(Event::Changed { x, was, seen_from });
             } else { out.push(e) }
         }
-        if !b.law {
+        if b.rule.is_some() || !b.law {
             let (no, n) = self.judged(&out, b);
-            self.late += n;
+            if b.rule.is_some() { self.heard += n } else { self.late += n }
             if no { return Err(self.undo(&before, by, owe, late, Why::Refused)) }
-            self.pay(Some(by), n);
+            if b.rule.is_none() { self.pay(Some(by), n); }
         }
         Ok(out)
     }
@@ -413,7 +413,7 @@ impl World {
         why
     }
     fn each(&mut self, requests: &[Request], b: By, held: &mut bool, before: &Saved) -> Result<Vec<Event>, Why> {
-        let By { pays: by, doer, law, cause, known } = b;
+        let By { pays: by, doer, law, rule, cause, known } = b;
         let (mut ev, mut made, mut stack, mut called, mut said) = (vec![], 0, vec![], vec![], vec![]);
         let here = if law { by } else { self.scope(by)[0] };
         let signs = self.core.signs.clone();
@@ -465,7 +465,7 @@ impl World {
                 if !self.near(here).contains(&i) { return Err(Why::TooFar) }
                 if !self.things[&i].song || i == doer { return Err(Why::NobodyToTell) }
                 let e = Event::Told { x: i, what };
-                if !law && i != by && self.barred(e.clone(), i, b) { *held = true; continue }
+                if (rule.is_some() || !law && i != by) && self.barred(e.clone(), i, b) { *held = true; continue }
                 ev.push(e);
                 let not = signs.against(&mut self.trees, what);
                 // whether the teller knew otherwise is settled when they say it. Nobody has to look first to know what is in front of them, unless they were told so too
@@ -491,7 +491,7 @@ impl World {
                 for j in to {
                     if !near.contains(&j) { return Err(Why::TooFar) }
                     let e = Event::Shown { x: j, what };
-                    if !law && j != by && self.barred(e.clone(), j, b) { *held = true; continue }
+                    if (rule.is_some() || !law && j != by) && self.barred(e.clone(), j, b) { *held = true; continue }
                     if !self.things[&j].did.contains(&r.q) { self.thing(j).did.push(r.q) }
                     ev.push(e);
                     ev.extend(self.learnt(j, what));
@@ -526,9 +526,9 @@ impl World {
                     if waits_for == 5 && self.refuses(r.q) { return Err(Why::NoRefusingTime) }
                     // or two lines that guard each other could never be broken
                     if waits_for == 8 && self.refuses(r.q) && !self.things[&i].place { return Err(Why::OnlyPlacesGuard) }
-                    // what a place's own law adds isn't judged
+                    // what a place's founder adds isn't judged
                     let e = Event::Took { x: i, words: r.q };
-                    if !law && self.barred(e.clone(), i, b) { *held = true; continue }
+                    if (rule.is_some() || !law) && self.barred(e.clone(), i, b) { *held = true; continue }
                     let by = if self.things.contains_key(&doer) { doer } else { by };
                     let at = if self.things[&i].place && !law && self.singer.is_some_and(|s| s.id == b.pays) { self.aim } else { 0 };
                     let exact = signs.exact(&self.trees, r.q);
@@ -785,15 +785,19 @@ impl World {
     }
     /// What carries a rule hears what happens to itself, and a place hears everything in it.
     /// A way is heard only by the places at the end it is seen from.
-    fn listeners(&self, i: Id, e: &Event) -> Vec<(Id, Rule)> {
+    fn who(&self, i: Id, e: &Event) -> Vec<Id> {
         let (around, mut who) = (self.around(e), vec![]);
         let own = if matches!(e.itself(), Event::Changed { seen_from: Some(_), .. }) { [None, None] }
             else { [Some(i).filter(|i| !self.scope(*i).contains(i)), e.second().filter(|j| self.things.contains_key(j))] };
         // whoever does the breaking hears it too, and words on them can hold their hand
         let hand = if let Event::Broke { by, .. } = e.itself() { Some(*by).filter(|g| self.things.contains_key(g)) } else { None };
         for g in own.into_iter().flatten().chain(hand).chain(around) { if !who.contains(&g) { who.push(g) } }
+        who
+    }
+    /// The laws that hear it, in the order they go.
+    fn listeners(&self, i: Id, e: &Event) -> Vec<(Id, Rule)> {
         let hears = |k: u64| k == 4 || k == (if e.kind() == 0 { 5 } else { e.kind() }) || k == 6 && e.kind() == 2;
-        let mut o: Vec<(Id, Rule)> = who.into_iter().flat_map(|g| self.things[&g].rules.iter().filter(|r| hears(r.waits_for)).map(move |r| (g, r.clone()))).collect();
+        let mut o: Vec<(Id, Rule)> = self.who(i, e).into_iter().flat_map(|g| self.things[&g].rules.iter().filter(|r| hears(r.waits_for)).map(move |r| (g, r.clone()))).collect();
         // the one that says most about what happened goes first, then the nearest, then the oldest
         o.sort_by_key(|(_, r)| std::cmp::Reverse(r.exact));
         o
@@ -841,13 +845,13 @@ impl World {
         self.pay(by, n);
         asked.is_some()
     }
-    /// What a singer or a creature does is judged before it stands. What a place's own law does is not.
+    /// What a singer or a creature does is judged before it stands. What a place's law does is judged only by what goes before that law.
     /// Whether any rule refuses what something has become, and the steps it took to find out.
     fn judged(&mut self, events: &[Event], b: By) -> (bool, u64) {
         let mut steps = 0;
         for e in events.iter().filter(|e| matches!(e, Event::Changed { .. })) {
             for (g, r) in self.listeners(e.first(), e) {
-                if !self.refuses(r.song) { continue }
+                if !self.refuses(r.song) || b.rule.is_some_and(|l| !self.before((g, &r), l, e)) { continue }
                 let (asked, n) = self.wake(g, &r, b.doer, e);
                 steps += n;
                 if refused(asked) { self.tried(e, b); return (true, steps) }
@@ -858,13 +862,19 @@ impl World {
     /// Asks every rule whose answer is a refusal whether this may happen to `i`. Whoever's run it is pays for the asking.
     fn barred(&mut self, e: Event, i: Id, b: By) -> bool {
         for (g, r) in self.listeners(i, &e) {
-            if !self.refuses(r.song) || e.kind() == 8 && !self.things[&g].place { continue }
+            if !self.refuses(r.song) || e.kind() == 8 && !self.things[&g].place || b.rule.is_some_and(|l| !self.before((g, &r), l, &e)) { continue }
             let (asked, n) = self.wake(g, &r, b.doer, &e);
-            self.pay(Some(b.pays), n);
-            self.late += n;
+            if b.rule.is_some() { self.heard += n } else { self.pay(Some(b.pays), n); self.late += n }
             if refused(asked) { self.tried(&e, b); return true }
         }
         false
+    }
+    /// Whether one law goes before another for this. The one that says more does, then the nearest, then the oldest.
+    /// So a later, broader law can't get past a refusal that says more, and a broad refusal can't hold back a law that says more.
+    fn before(&self, a: (Id, &Rule), b: (Id, &Rule), e: &Event) -> bool {
+        let who = self.who(e.first(), e);
+        let key = |(g, r): (Id, &Rule)| (std::cmp::Reverse(r.exact), who.iter().position(|w| *w == g).unwrap_or(who.len()), self.things.get(&g).and_then(|t| t.rules.iter().position(|o| o.song == r.song && o.by == r.by)).unwrap_or(0));
+        key(a) < key(b)
     }
     /// Something was refused. Whoever listens for that is asked now, while what was tried can still be seen, and answers once it is undone.
     /// An answer is never itself a try, so answers can't chase each other.
@@ -879,7 +889,7 @@ impl World {
             let mut known = vec![];
             for q in asked.iter().flatten().filter(|q| q.op == MARK) { if self.truly(q.q, &e, b.doer, None) { known.push(q.q) } }
             let did = if law { b.doer } else if self.things[&g].song { g } else { r.by };
-            self.answers.push(Answer { from: g, asked, steps, pays: b.pays, law, did, tried: e.clone(), doer: b.doer, known });
+            self.answers.push(Answer { from: g, rule: r.clone(), asked, steps, pays: b.pays, law, did, tried: e.clone(), doer: b.doer, known });
         }
     }
     /// What was tried is undone. Now the answers to it happen.
@@ -890,8 +900,11 @@ impl World {
             if !self.things.contains_key(&a.from) || !self.things.contains_key(&a.pays) { continue }
             self.pay(Some(a.pays), a.steps);
             let pays = if a.law { a.from } else { a.pays };
-            let b = By { pays, doer: if a.did == 0 { pays } else { a.did }, law: a.law, cause: Some((&a.tried, a.doer)), known: Some(&a.known) };
-            if let Ok(more) = self.apply(a.asked, b, &mut false) { self.settle(more, Some(a.pays), a.did); }
+            let b = By { pays, doer: if a.did == 0 { pays } else { a.did }, law: a.law, rule: a.law.then_some((a.from, &a.rule)), cause: Some((&a.tried, a.doer)), known: Some(&a.known) };
+            self.heard = 0;
+            let more = self.apply(a.asked, b, &mut false);
+            self.pay(Some(a.pays), self.heard);
+            if let Ok(more) = more { self.settle(more, Some(a.pays), a.did); }
         }
         self.answering = false;
     }
@@ -935,8 +948,12 @@ impl World {
                 if sets.iter().any(|(k, v)| made.get(k).is_some_and(|m| m != v)) { continue }
                 let did = if law { doer } else if self.things[&g].song { g } else { r.by };
                 let pays = payer.filter(|_| !law).unwrap_or(g);
-                let b = By { pays, doer: if did == 0 { pays } else { did }, law, cause: Some((&e, doer)), known: None };
-                if let Ok(more) = self.apply(asked, b, &mut false) {
+                let b = By { pays, doer: if did == 0 { pays } else { did }, law, rule: law.then_some((g, &r)), cause: Some((&e, doer)), known: None };
+                self.heard = 0;
+                let more = self.apply(asked, b, &mut false);
+                self.pay(payer, self.heard);
+                if self.singer.is_some_and(|s| s.over()) { return false }
+                if let Ok(more) = more {
                     made.extend(sets);
                     ev.extend(more.into_iter().map(|e| (e, did)));
                 }
@@ -1005,7 +1022,7 @@ impl World {
                 if a == LEAF { return Err(Why::NoAnswer) }
                 let asked = self.requests(a, &v);
                 let named: Vec<Tree> = asked.iter().flatten().filter(|q| q.op == NAME && signs.a_thing(&self.trees, q.q)).map(|q| q.q).collect();
-                let b = By { pays: me, doer: me, law: false, cause: None, known: None };
+                let b = By { pays: me, doer: me, law: false, rule: None, cause: None, known: None };
                 events.extend(self.apply(asked, b, &mut held)?);
                 if self.singer.is_some_and(|s| s.over()) { return Err(Why::OutOfBreath) }
                 // whoever sings it is the watcher
@@ -1070,7 +1087,7 @@ impl World {
             let a = a.ok_or(Why::OutOfBreath)?;
             if a == LEAF { return Err(Why::NoAnswer) }
             let asked = self.requests(a, &v);
-            self.apply(asked, By { pays: place, doer: place, law: true, cause: None, known: None }, &mut false)?;
+            self.apply(asked, By { pays: place, doer: place, law: true, rule: None, cause: None, known: None }, &mut false)?;
         }
         Ok(())
     }
