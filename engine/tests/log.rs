@@ -348,3 +348,36 @@ fn the_engine_names_no_thing_of_the_world() {
         }
     }
 }
+#[test]
+fn words_on_a_thing_come_off_and_the_thing_stays() {
+    let mut s = Solo::begin(&room(), key(1)).unwrap();
+    let form = |s: &Solo| s.space.world.things[&5].q[0];
+    let whole = form(&s);
+    let fire = |s: &mut Solo| { let now = form(s); s.act(9, sing(5, "le lom mu peal mu")).unwrap(); now - form(s) };
+    s.act(9, sing(5, "le lom mu peal tu")).unwrap();
+    assert_eq!((fire(&mut s), s.space.world.things[&5].rules.len()), (0, 1));
+    s.act(9, sing(5, "lo le lom mu leal tu lu")).unwrap();
+    assert_eq!(s.space.world.things[&5].rules.len(), 1, "only the same words break them");
+    s.act(9, sing(5, "lo le lom mu peal tu lu")).unwrap();
+    assert_eq!((form(&s), s.space.world.things[&5].rules.len()), (whole, 0));
+    assert_eq!(fire(&mut s), 1);
+}
+#[test]
+fn the_throne_room_takes_no_new_laws() {
+    let mut s = Solo::begin(&room(), key(1)).unwrap();
+    let laws = s.space.world.things[&1].rules.len();
+    for song in ["pi peal leal mu mu ma la leip pu mu mi mu", "mo peal tu", "pi mo mi pu mu me la mu mi mu"] {
+        s.act(9, sing(0, song)).unwrap();
+        assert_eq!(s.space.world.things[&1].rules.len(), laws, "{song}");
+    }
+    s.act(9, sing(0, "lo peal tu")).unwrap();
+    assert_eq!(s.space.world.things[&6].rules.len(), 1, "a ward on yourself is another matter");
+}
+#[test]
+fn nobody_can_sing_the_breath_out_of_a_room() {
+    let mut s = Solo::begin(&room(), key(1)).unwrap();
+    let all = |s: &Solo| s.space.world.things.values().map(|t| t.q[1]).sum::<u64>();
+    let before = all(&s);
+    for song in ["mo leal pu", "te mo leal pu mu", "mo pe la pu"] { s.act(9, sing(0, song)).unwrap(); assert_eq!(all(&s), before, "{song}"); }
+    assert!(s.space.world.things[&1].q[1] >= 4000);
+}

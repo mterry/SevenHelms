@@ -387,6 +387,102 @@ def what_was_tried_on_can_answer_too():                        # the place refus
     for carrier,hurt in((1,True),(2,False)):
         w,r=room(HAVEN,heard(UNMAKE,'to po le pa pa mu lu')); a=person(w,r); b=person(w,r); c=person(w,r); w.t[(0,b,c)[carrier]].rules.append(w.t[r].rules.pop())
         assert not w.sing(a,b,'le lom mu me la pu') and w.t[b].song and (w.t[a].q['le']==2)==hurt,(carrier,w.t[a].q)
+CURSE='pi to pi mu mu to pe pa pa mu mo pe pa pa mu pu mu'        # etched on a thing: when time passes over this, one breath goes from it to the world
+def ETCH(q): return f'le lom mu {q} mu'
+def RUB(q): return f'lo le lom mu {q} mu lu'                       # the singer breaks those words on what they face: the same words, sung again
+UNRUB='pi ma ma mi mu lu mu me la mu mi mu'                      # when anything breaks the words on anything, refuse
+def bones(*laws,words=(CURSE,),**kw):
+    w,r=room(BURN,DIE1,DIE2,DIE3,MARK2,*laws); a=person(w,r); x=w.add(r,le=9,pe=60,te=60,song=True)
+    for q in words: assert w.sing(a,x,ETCH(q)),w.why
+    w.t[a].q.update(pe=200,**kw); return w,r,a,x
+@test
+def words_can_be_broken_and_the_bone_stays_whole():
+    w,r,a,x=bones(); w.turn(); w.turn(); assert w.t[x].q['pe']<60; q=dict(w.t[x].q); t=w.breath()
+    assert w.sing(a,x,RUB(CURSE)),w.why
+    assert not w.t[x].rules and w.t[x].q==q and w.t[x].song and not w.t[a].did and w.breath()==t          # the words are gone, he isn't, and what they took stays taken
+    w.turn(); w.turn(); assert w.t[x].q['pe']==q['pe']
+    assert not w.sing(a,x,RUB(CURSE)) and w.why=='no such words there'
+@test
+def only_the_words_that_are_sung_break():
+    O='pi to peal mu mu to pi pa pa mu lu mu'; w,r,a,x=bones(words=(CURSE,CURSE,'pi to peal mu mu me la mu'))
+    assert w.sing(a,x,RUB(CURSE)) and len(w.t[x].rules)==2                                          # etched twice, broken once
+    assert w.sing(a,x,'lo le lom mu peal tu lu') and [m[0] for m in w.t[x].rules]==[assemble(CURSE)]     # a ward breaks as it was sung: what I face holds against fire
+    assert not w.sing(a,x,'lo le lom mu mi mu lu') and len(w.t[x].rules)==1                        # without the words, nothing breaks
+@test
+def a_place_can_guard_words_and_keep_its_own():
+    w,r,a,x=bones(UNRUB); q=dict(w.t[x].q); assert not w.sing(a,x,RUB(CURSE)) and len(w.t[x].rules)==1 and w.t[x].q==q
+    w,r,a,x=bones('pi ma ma '+CURSE+' mu lu mu me la mu mi mu',words=(CURSE,'pi to peal mu mu me la mu')); assert not w.sing(a,x,RUB(CURSE)) and w.sing(a,x,'lo le lom mu peal tu lu'),w.why       # or only certain words
+    w,r,a,x=bones(); n=len(w.t[r].rules); assert not w.sing(a,x,'lo mo '+BURN[:-6]+' mu lu') and len(w.t[r].rules)==n and w.why=="a place's laws hold",w.why
+@test
+def words_cannot_guard_words():                                    # or two lines that guard each other could never be broken by anyone
+    w,r,a,x=bones(); assert not w.sing(a,x,ETCH('pi ma to mi mu lu mu me la mu')) and w.why=='only a place can guard words',w.why
+    w,r,a,x=bones(words=(CURSE,'pi ma to mi mu lu mu to po le pa pa mu lu mu')); assert w.sing(a,x,RUB(CURSE)) and len(w.t[x].rules)==1 and w.t[a].q['le']==2       # they can hit back
+@test
+def breaking_words_costs_by_their_size():
+    def cost(q): w,r,a,x=bones(words=(q,)); e=w.price(a,x,RUB(q)); w2,r2,a2,x2=bones(words=()); return e,w2.price(a2,x2,ETCH(q))
+    small=cost('pi to peal mu mu me la mu'); big=cost(CURSE); great=cost(f'pi to pi mu mu {CURSE} mu')
+    assert small[0]>small[1] and small[0]<big[0]<great[0] and great[0]-big[0]>=5,(small,big,great)           # it costs more to break than to etch, and more for more words
+    q=CURSE; w,r,a,x=bones(); p=w.price(a,x,RUB(q))
+    for pe in(1,p//2,p-1,p):
+        w,r,a,x=bones(); w.t[a].q['pe']=pe; t=w.breath(); ok=w.sing(a,x,RUB(q)); assert bool(ok)==(pe>=p)==(not w.t[x].rules) and w.breath()==t,(pe,p,w.why)
+@test
+def breaking_words_is_a_deed():                                    # it can be heard, remembered, and tried
+    D='ma ma mi mu lu'
+    w,r,a,x=bones(f'pi {D} mu po po {D} mu pu mu mi mu'); assert w.sing(a,x,RUB(CURSE)) and w.t[a].did==[assemble(D)],w.t[a].did
+    w,r,a,x=bones('pi peal ma lu mu po po peal ma lu mu pu mu mi mu',f'pi me peal ma lu mu mom pu mu me la mu mi mu'); q=w.place(9); w.join(r,q); w.add(r,pe=9); b=person(w,r); assert w.sing(a,x,HIT) and w.t[a].did==[assemble('peal ma lu')] and not w.sing(a,a,'lo mom pu') and w.sing(b,b,'lo mom pu'),(w.why,w.t[a].did)      # so can any breaking
+    w,r,a,x=bones(UNRUB,heard(D,f'po po {D}{TRY} mu pu')); assert not w.sing(a,x,RUB(CURSE)) and len(w.t[x].rules)==1 and w.t[a].did==[assemble(D+TRY)],(w.why,w.t[a].did)
+    w,r,a,x=bones('pi ma ma le mu lu mu me la mu mi mu','pi lem lep lu mu me la mu mi mu'); assert w.sing(a,x,RUB(CURSE)),w.why          # a law about breaking bodies says nothing of words
+    w,r,a,x=bones(UNRUB); w.add(r,pe=9); assert w.sing(a,x,HIT) and w.t[x].q['le']==8                         # and one about words says nothing of bodies
+NEWLAW='pi peal leal mu mu ma la leip pu mu mi mu'                 # a law someone might sing into a place
+FROZEN='pi mo mi pu mu me la mu mi mu'                            # when the world takes a law, refuse
+DEED='peal ma lu'                                                 # some deed a place can ask for
+def holds(w,i,q): return assemble(q[:-6]) in [x[0] for x in w.t[i].rules]
+@test
+def a_place_can_refuse_new_laws():
+    w,r=room(); a=person(w,r); assert w.sing(a,a,NEWLAW) and holds(w,r,NEWLAW)                                   # an open place takes them from anyone
+    w,r=room(FROZEN); a=person(w,r); b=person(w,r); n=len(w.t[r].rules); assert not w.sing(a,a,NEWLAW) and len(w.t[r].rules)==n and not w.sing(a,a,FROZEN) and len(w.t[r].rules)==n
+    assert w.sing(a,a,'lo peal tu') and w.sing(a,b,ETCH(CURSE)),w.why                                          # words on people and things are another matter
+    assert w.law(r,NEWLAW) and holds(w,r,NEWLAW)                                                               # whoever founds it still can
+@test
+def a_place_can_take_laws_only_from_some():
+    ONLY=f'pi mo mi pu mu pi po {DEED} la mu mu me la mu mu mi mu'                                              # when the world takes a law, when the doer hasn't done that, refuse
+    w,r=room(ONLY,BURN); a=person(w,r); b=person(w,r); w.t[a].did.append(assemble(DEED)); assert w.sing(a,a,NEWLAW) and holds(w,r,NEWLAW),w.why
+    assert not w.sing(b,b,'pi leal peal mu mu ma la leip pu mu mi mu') and w.sing(a,a,'pi leal peal mu mu ma la leip pu mu mi mu')
+    w,r=room(f'pi mo mi pu mu pi po {DEED} mu mu me la mu mu mi mu'); a=person(w,r); b=person(w,r); w.t[a].did.append(assemble(DEED)); assert not w.sing(a,a,NEWLAW) and w.sing(b,b,NEWLAW)     # or from anyone but them
+@test
+def a_place_can_refuse_all_words_or_certain_ones():
+    w,r=room('pi ma mi pu mu me la mu mi mu'); a=person(w,r); b=person(w,r)
+    for s in(NEWLAW,'lo peal tu',ETCH(CURSE)): assert not w.sing(a,b,s) and len(w.t[r].rules)==1 and not w.t[a].rules and not w.t[b].rules,s
+    w,r=room(f'pi ma {CURSE} pu mu me la mu mi mu'); a=person(w,r); b=person(w,r); assert not w.sing(a,b,ETCH(CURSE)) and w.sing(a,a,'lo peal tu') and w.sing(a,a,NEWLAW)
+@test
+def a_place_inside_answers_for_itself():
+    w,r=room(FROZEN); hut=w.place(300,at=r); a=person(w,hut); assert w.sing(a,a,NEWLAW) and holds(w,hut,NEWLAW)   # mo is the place whose law it is
+    w,r=room('pi ma mi pu mu me la mu mi mu'); hut=w.place(300,at=r); a=person(w,hut); assert not w.sing(a,a,NEWLAW) and not w.t[hut].rules        # ma is anything inside it too
+@test
+def a_place_s_own_law_may_add_a_law():                       # how a town can change its laws by something its people do
+    w,r=room(FROZEN,'pi peal leip mu mu '+NEWLAW+' mu mi mu'); a=person(w,r); w.add(r,pe=9); s=w.add(r,le=2,pi=1); assert not w.sing(a,a,NEWLAW); w.sing(a,s,'peal leip mu'); assert holds(w,r,NEWLAW),w.why
+@test
+def someone_can_refuse_to_be_etched():
+    w,r=room(); a=person(w,r); b=person(w,r); assert w.sing(b,b,'lo pi to mi pu mu me la mu mu'),w.why
+    assert not w.sing(a,b,ETCH(CURSE)) and len(w.t[b].rules)==1
+    w.t[a].q['pe']=200; assert w.sing(a,b,RUB('pi to mi pu mu me la mu')) and w.sing(a,b,ETCH(CURSE)),w.why      # but that is words too, and breaks like any others
+@test
+def adding_a_law_is_a_deed():
+    D='mo mi pu'; w,r=room(f'pi {D} mu po po {D} mu pu mu mi mu'); a=person(w,r); assert w.sing(a,a,NEWLAW) and w.t[a].did==[assemble(D)],w.t[a].did
+    w,r=room(FROZEN,heard(D,f'po po {D}{TRY} mu pu')); a=person(w,r); assert not w.sing(a,a,NEWLAW) and w.t[a].did==[assemble(D+TRY)],w.t[a].did
+@test
+def breath_is_never_made_or_lost():                            # whatever is sung, and a place can't pour out its own breath, for it has nobody to pour it into
+    w,r=room(); a=person(w,r); q=w.t[r].q['pe']; t=w.breath()
+    for s in('te mo leal pu mu','mo leal pu','mo pe la pu'): w.t[a].q['pe']=200; t=w.breath(); ok=w.sing(a,a,s); assert w.breath()==t and w.t[r].q['pe']>=q,(s,w.why)
+    assert not w.sing(a,a,'mo leal pu') and w.why=='a place has nobody to give it to',w.why
+    random.seed(7); W='ma la mo lo me le pe te pi lom mom leal leip peal lem mep mu mu mu lu pu pu tu pa'.split()
+    w,r=room(BURN,FADE,DIE1,DIE2,DIE3); hut=w.place(300,at=r); far=w.place(90); w.join(r,far); a=person(w,r); b=person(w,r); w.add(r,pe=30); w.add(r,le=3,pi=1); snap=w.snapshot(); hits=0
+    for _ in range(4000):
+        w.restore(snap); snap=w.snapshot(); t=w.breath(); s=' '.join(random.choice(W) for _ in range(random.randint(2,7)))
+        try: hits+=bool(w.sing(a,random.choice([b,r,hut,far]),s))
+        except Exception as e: raise AssertionError((s,repr(e)))
+        assert w.breath()==t,(s,t,w.breath())
+    assert hits>50,hits
 def one(k):
     import time,traceback; t=time.time(); f=T[k]
     try: f(); r='pass'

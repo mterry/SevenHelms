@@ -69,6 +69,10 @@
       "song": "pi ma la mom pu mu me la mu mi mu"
     },
     {
+      "says": "This room takes no new laws.",
+      "song": "pi mo mi pu mu me la mu mi mu"
+    },
+    {
       "says": "When fire becomes water, a way opens.",
       "song": "pi peal leal pu mu ma la mom pu mu mi mu",
       "carved": 3
@@ -254,6 +258,7 @@
     "back": "You step back through, and the old cold is waiting.",
     "marked": "Something settles on you, light as ash. It won't brush off.",
     "taught": "The song goes into {t} and doesn't come out. It's listening now.",
+    "rubbed": "The song on {t} comes loose like old paint. It isn't listening any more.",
     "gift": "Warmth goes from you to {t}.",
     "moved": "{T} isn't where it was.",
     "quiet": "The last note hangs there, and whatever it touched isn't something you can see.",

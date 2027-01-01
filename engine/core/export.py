@@ -46,14 +46,14 @@ def songs(R):
     if k<.6: return act()
     if k<.8: return f"pi {act()} mu {act()} mu"+R.choice([' mi mu','',''])
     if k<.9: return f"{R.choice(['leal','le lom mu','lo'])} pi {act()} mu {act()} mu mu"
-    return R.choice(['mo mom mu','mo mom la mu','ma la mom pu','lo mom pu','peal leal pu. leal peal pu','ma la mom pu','ma la mom pu','le lom mu me la pu','le leal mu pi la mu leit mep mu mu','leit lo mu','lo pu','me la','x',''])
+    return R.choice(['mo mom mu','mo mom la mu','ma la mom pu','lo mom pu','peal leal pu. leal peal pu','ma la mom pu','ma la mom pu','le lom mu me la pu',test_core.RUB(test_core.CURSE),test_core.ETCH(test_core.CURSE),'le lom mu peal tu','lo le lom mu peal tu lu','le leal mu pi la mu leit mep mu mu','leit lo mu','lo pu','me la','x',''])
 def wild(n,seed):
     """Random songs in random rooms: most of them nonsense, because that is what an engine has to survive."""
     R=random.Random(seed); odd={}
     while n>0:
         w=World(R.random()<.3); r=w.place(R.choice([0,50,4000])); w.guard=R.random()<.3
         if R.random()<.5: w.join(r,w.place(100))
-        for l in R.sample([test_core.BURN,test_core.FADE,test_core.DIE1,test_core.DIE2,test_core.DIE3,test_core.REST,'pi lep mom pu mu me la mu mi mu','pi lep me lu mu me la mu mi mu',test_core.NOWAY,test_core.NOTE,test_core.MARK2],R.randrange(6)): w.law(r,l)
+        for l in R.sample([test_core.BURN,test_core.FADE,test_core.DIE1,test_core.DIE2,test_core.DIE3,test_core.REST,'pi lep mom pu mu me la mu mi mu','pi lep me lu mu me la mu mi mu',test_core.NOWAY,test_core.NOTE,test_core.MARK2,test_core.UNRUB,'pi ma ma mi mu lu mu po po ma ma mi mu lu mu pu mu mi mu',test_core.FROZEN,'pi ma mi pu mu me la mu mi mu','pi mo mi pu me la mu mu po po mo mi pu me la mu mu pu mu mi mu'],R.randrange(6)): w.law(r,l)
         who=[test_core.person(w,r,le=R.choice([1,3]),pe=R.choice([5,60,200])) for _ in range(2)]
         for _ in range(R.randrange(5)): w.add(r,le=R.choice([0,1,5]),pe=R.choice([0,0,9]),pi=R.choice([0,1]))
         for _ in range(8):
@@ -69,6 +69,14 @@ def corners():
         w=World(); r=w.place(4000); q=w.place(100); w.join(r,q); a=test_core.person(w,r)
         for p in(r,q): w.law(p,'pi lep me lu mu me la mu mi mu'); w.law(p,test_core.BURN)
         w.sing(a,q,song)
+    WORDS='pi to mi pu mu me la mu'                                # the thing takes no more words
+    for laws in((),(test_core.UNRUB,),('pi ma ma mi mu lu mu po po ma ma mi mu lu mu pu mu mi mu',),('pi ma mi pu mu me la mu mi mu',)):   # words go on and come off, for singers with little breath and much still to pay
+        for pe in(3,12,20,30,200):
+            for owe in(0,512,1000):
+                w=World(); r=w.place(4000); a=test_core.person(w,r,pe=pe); b=test_core.person(w,r); x=w.add(r,le=3)
+                for l in laws: w.law(r,l)
+                w.sing(b,x,test_core.ETCH(WORDS)); w.t[a].owe=owe
+                w.sing(a,x,'le lom mu peal tu'); w.sing(a,x,test_core.RUB(WORDS)); w.sing(a,x,'le lom mu peal tu'); w.sing(a,a,'mo peal tu')
 def machine(n):
     R=random.Random(3); o=[]
     def t(d): k=R.random(); return L if d==0 or k<.25 else (t(d-1),) if k<.5 else (t(d-1),t(d-1))
@@ -80,5 +88,6 @@ def save(name,**k): open(f'{HERE}/../tests/golden/{name}.json','w').write(json.d
 if __name__=='__main__':
     os.makedirs(HERE+'/../tests/golden',exist_ok=True); core(); M=machine(1500); save('machine',runs=M); B.__init__()
     for n in('sing','law','turn','ask','price'): watch(n)
-    for f in test_core.T: f()
+    for f in test_core.T: LIMIT[0]=len(B.ops)+300; f()          # a test that sings thousands of random songs is heard for the first 300, and the wild ones below do the rest
+    LIMIT[0]=10**9
     k=len(B.ops); save('scenarios',ops=B.ops); B.__init__(); odd=wild(int(sys.argv[1]) if len(sys.argv)>1 else 600,1); corners(); save('wild',ops=B.ops); print(k,'operations from the tests,',len(B.ops),'wild ones; the model stumbled on',odd)

@@ -1,0 +1,65 @@
+{
+ "pulls": [
+  13
+ ],
+ "title": "Words come off a thing, and a room can refuse new ones",
+ "says": "Sing the words on a thing a second time, with “lo” in front, and they come off while the thing stays whole. A place can also refuse any new law, and the throne room now does. Before this, anyone could add a law to it that nobody could take away.",
+ "principles": {
+  "unsung": "This is the one to judge. The first song isn't cancelled: whatever its words already did stays done. They only stop from now on. A place's own laws still can't be taken away.",
+  "cost": "Taking words off costs a breath for every rune in them, on top of the singing.",
+  "space": "Refusing new laws is itself a law in runes. Another place can leave it out, or let only some people add laws.",
+  "clever": "You have to know the exact words to take them off. Close isn't enough.",
+  "show": "One new line, for when the words come off."
+ },
+ "scenes": [
+  {
+   "look": "Etch a ward against fire on the prisoner, and try fire on them. Then sing the same words again to take the ward off, and try fire once more.",
+   "steps": [
+    [
+     5,
+     "le lom mu peal tu"
+    ],
+    [
+     5,
+     "le lom mu peal mu"
+    ],
+    [
+     5,
+     "lo le lom mu peal tu lu"
+    ],
+    [
+     5,
+     "le lom mu peal mu"
+    ]
+   ]
+  },
+  {
+   "look": "Sing a new law into the room: when water touches fire, a stone appears. Then make water, and put it to the torch.",
+   "steps": [
+    [
+     null,
+     "pi peal leal mu mu ma la leip pu mu mi mu"
+    ],
+    [
+     null,
+     "ma la leal pu"
+    ],
+    [
+     2,
+     "le lom mu leal mu"
+    ]
+   ]
+  }
+ ],
+ "tests": [
+  "words_on_a_thing_come_off_and_the_thing_stays",
+  "the_throne_room_takes_no_new_laws",
+  "nobody_can_sing_the_breath_out_of_a_room",
+  "a_song_is_as_long_as_its_runes"
+ ],
+ "unsure": [
+  "You haven't adopted this yet. It comes from your line about breaking the runewords on Xanathus's bones without breaking the bone.",
+  "A breath for every rune is my choice. It makes long wards harder to take off than short ones.",
+  "Only a place can guard words from being taken off. A thing can't guard its own."
+ ]
+}

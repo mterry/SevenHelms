@@ -83,6 +83,7 @@ function tell(a,b){
     else if(t.form<was.form)o.push(say(self?T.hurt:T.broken,was));
     else if(!self&&t.sings&&t.breath>was.breath+1)o.push(say(T.gift,was));
     if(t.songs>was.songs)o.push(say(T.taught,was));
+    if(t.songs<was.songs)o.push(say(T.rubbed,was));
     if(self&&t.deeds>was.deeds)o.push(T.marked)}
   if(a.here===b.here)for(const t of a.things)if(!thing(b,t.id))o.push(t.beside?T.shut:say(T.moved,t));
   return o}
