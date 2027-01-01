@@ -1,0 +1,47 @@
+{
+ "pulls": [
+  12
+ ],
+ "title": "Running out of breath reads like it",
+ "says": "Someone with no breath left was told as if they had turned to water: “You shines, leans, and falls.” Now the room tilts, and a turn later air finds its way back. Turning yourself into something else has its own line too.",
+ "principles": {
+  "show": "Two new lines for you, one for anyone else, and one for waking up as something else."
+ },
+ "scenes": [
+  {
+   "look": "Give up all your breath at once, then wait.",
+   "steps": [
+    [
+     null,
+     "lo pe la pu"
+    ],
+    null
+   ]
+  },
+  {
+   "look": "Take all of the prisoner's breath, then wait.",
+   "steps": [
+    [
+     5,
+     "le lom mu pe la pu"
+    ],
+    null
+   ]
+  },
+  {
+   "look": "Turn yourself to stone.",
+   "steps": [
+    [
+     null,
+     "lo leip pu"
+    ]
+   ]
+  }
+ ],
+ "tests": [
+  "someone_with_no_breath_left_still_rests"
+ ],
+ "unsure": [
+  "The lines are my draft. Yours would be better."
+ ]
+}

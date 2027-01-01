@@ -40,6 +40,10 @@ const PLAY = [[3, 'le lom mu peal mu'], [5, 'le lom mu leip pu'], null, [2, 'lo 
   assert.strictEqual(await state(), here);
   assert.ok(await page.evaluate(() => document.querySelectorAll('#laws li').length) > 1, 'the page shows laws this room was not founded with');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the page is wider than a phone');
+  // running out of breath is told as that, and not as turning into water
+  await page.fill('#song', 'lo pe la pu');
+  await page.click('#sing');
+  assert.match(await last(), /The last of your breath/);
   // a room from another engine is set aside, and the page says so
   await page.evaluate(() => { const k = Object.keys(localStorage)[0], s = JSON.parse(localStorage.getItem(k)); s.log = '00000006' + 'x'; localStorage.setItem(k, JSON.stringify(s)) });
   await page.reload();
