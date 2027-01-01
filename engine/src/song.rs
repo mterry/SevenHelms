@@ -155,6 +155,35 @@ impl Signs {
         }
         known[&song]
     }
+    /// How much a law says about what has to happen. Every rune of its whens counts one, and the same when counts once.
+    /// "ma" and "not" count nothing. "Or" says no more than its shorter side, and so does denying two things at once: both let more through.
+    pub fn exact(&self, t: &Trees, mut song: Tree) -> u64 {
+        let mut whens: Vec<Tree> = vec![];
+        while let Some((when, then)) = self.both(t, song, 0) {
+            let Some((pi, w)) = self.both(t, when, 0) else { break };
+            if Some(pi) != self.rune("pi") { break }
+            if !whens.contains(&w) { whens.push(w) }
+            song = then;
+        }
+        let (mut known, mut left): (BTreeMap<(Tree, bool), u64>, Vec<_>) = (BTreeMap::new(), whens.iter().map(|w| (*w, false)).collect());
+        while let Some(&(x, no)) = left.last() {
+            // what has to be counted first, and how those make this
+            let (rest, sum): (Vec<(Tree, bool)>, fn(&[u64]) -> u64) = match t.pair(x).filter(|_| !self.runes.contains(&x)).and_then(|(g, ab)| Some((g, t.pair(ab)?))) {
+                None => (vec![], if self.rune("ma") == Some(x) { |_| 0 } else { |_| 1 }),
+                Some((g, (a, _))) if g == self.small[5] => (vec![(a, !no)], |n| n[0]),
+                Some((g, _)) if g == self.name => (vec![], |_| 1),
+                Some((g, (a, _))) if g == self.pa || g == self.share => (vec![(a, no)], if no { |n| n[0] } else { |n| n[0].saturating_add(1) }),
+                Some((g, (a, b))) => (vec![(a, no), (b, no)], if no != (g == self.small[4]) { |n| n[0].min(n[1]) } else { |n| n[0].saturating_add(n[1]).saturating_add(1) }),
+            };
+            let todo: Vec<_> = rest.iter().filter(|r| !known.contains_key(*r)).copied().collect();
+            if todo.is_empty() {
+                known.insert((x, no), sum(&rest.iter().map(|r| known[r]).collect::<Vec<_>>()));
+                left.pop();
+            } else { left.extend(todo) }
+        }
+        whens.iter().fold(0, |n, w| n.saturating_add(known[&(*w, false)]))
+    }
+    fn both(&self, t: &Trees, d: Tree, tag: usize) -> Option<(Tree, Tree)> { t.pair(d).filter(|p| p.0 == self.small[tag]).and_then(|p| t.pair(p.1)) }
     /// The words of a space nobody has added to.
     pub fn words(&self, t: &mut Trees) -> Words {
         let mut w = Words::default();
@@ -276,6 +305,18 @@ mod tests {
         assert_eq!(s.length(&t, w.get("lom").unwrap()), u64::MAX);
     }
 
+    #[test]
+    fn a_law_that_says_more_is_more_exact() {
+        let mut t = Trees::default();
+        let s = Signs::new(&mut t);
+        let w = s.words(&mut t);
+        let mut exact = |when: &str| { let law = s.assemble(&mut t, &w, &format!("{when} me la mu")).unwrap(); s.exact(&t, law) };
+        let (anything, one, both) = (exact("pi ma mu"), exact("pi peal mu"), exact("pi peal leip mu mu"));
+        assert!(anything == 0 && anything < one && one < both);
+        assert_eq!(exact("pi peal leal li mu"), one, "either lets more through");
+        assert!(exact("pi le pe li la mu") > exact("pi le pe mu la mu"), "neither says more than not both");
+        assert_eq!(exact("pi le la mu"), exact("pi le mu"));
+    }
     #[test]
     fn nonsense_fizzles_and_never_hangs() {
         let mut t = Trees::default();

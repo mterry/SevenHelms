@@ -102,45 +102,49 @@ ABOUT=fix(lam('d',case('d',dict(rune=lambda a,b:'d',pa=lambda a,b:ME(a),la=lambd
 HAS=fix(fun('d s',iff(isleaf('s'),K,iff(eq(fst('s'),'d'),L,ME('d',snd('s'))))))
 MEMBER=fix(fun('q s',iff(isleaf('s'),K,iff(eq(fst('s'),'q'),L,ME('q',snd('s'))))))
 # is the thing t what d says? What is said last wins: mud with breath has breath, though mud has none. s holds the qualities already spoken for
-# what a phrase asks is worked out once, and then asked of each thing: so looking through a full space costs little more for each thing in it
+# Words are read once. Reading gives a tree that takes the view, and then any one thing: so a law is read when it is taught and never again, and looking through a full space costs little for each thing in it
 def ask_(f): return lam('t',f('t'))
-ALWAYS=ev(ask_(lambda t:L)); NEVER_=ev(ask_(lambda t:K))
+def seeing(f): v,=new(); return lam(v,f(V_(v)))
+def always(e): return let(e,lambda q:lam('_v',q))
+ALWAYS=ev(always(ask_(lambda t:L))); NEVER_=ev(always(ask_(lambda t:K)))
 def path_amt(k): return ask_(lambda t:split(t,lambda i,r:split(r,lambda am,_s:split(am,lambda f,r:f if k==0 else split(r,lambda p,s:p if k==1 else split(s,lambda e,m:e if k==2 else m))))))
 AMT_OF=ev(lam('q',iff(eq('q',R['le']),ev(path_amt(0)),iff(eq('q',R['pe']),ev(path_amt(1)),iff(eq('q',R['te']),ev(path_amt(2)),iff(eq('q',R['pi']),ev(path_amt(3)),ev(ask_(lambda t:iff(eq(fst(snd(snd(snd(t)))),K),nat(1),L)))))))))
-def _is(V,ME3):
-    """d and s are known here, and t, the thing, is not yet."""
-    d,s='d','s'; on=lambda f:ask_(f); marked=lambda e:let(e,lambda e:on(lambda t:A(HAS,e,marks(t))))
-    someone=lambda d:iff(eq(d,R['lo']),V['lo'],iff(eq(d,R['po']),V['po'],iff(eq(d,R['to']),V['to'],iff(eq(d,R['mo']),V['here'],K))))
-    def rune(a,b): return iff(oneof(d,['le','pe','te','pi','me']),iff(A(MEMBER,d,s),ALWAYS,let(A(AMT_OF,d),lambda g:on(lambda t:A(GE,A(g,t),nat(1))))),iff(eq(d,R['ma']),ALWAYS,let(someone(d),lambda i:on(lambda t:eq(ident(t),i)))))
-    def pa(q,n): return iff(A(MEMBER,q,s),ALWAYS,let(A(AMT_OF,q),lambda g:let(n,lambda m:on(lambda t:A(GE,A(g,t),m)))))
-    def la(a,b): return iff(both(A(QUAL,d),A(MEMBER,A(ABOUT,a),s)),ALWAYS,let(ME3(a,L),lambda p:on(lambda t:no(A(p,t)))))
-    def li(a,b): return let(ME3(a,s),lambda p:let(ME3(b,s),lambda q:on(lambda t:either(A(p,t),A(q,t)))))
-    def came(a,b,t):                                    # a piece of b that a broke, as both were then
-        return got(A(ORIGIN,marks(t)),lambda p:split(fst(p),lambda x,r:split(r,lambda y,c:let(fork(fst('v'),fork(fst(snd('v')),fork(x,c))),lambda v2:both(A(A('w','w',v2,b,L),x),A(A('w','w',v2,iff(eq(a,R['lo']),R['me'],a),L),y))))),K)
-    def lu(a,b): return let(d,lambda e:let(a,lambda a:let(b,lambda b:on(lambda t:either(A(HAS,e,marks(t)),came(a,b,t))))))
+NOBODY=ev(lam('_v',K))
+def someone(d): return iff(eq(d,R['lo']),GET['lo'],iff(eq(d,R['po']),GET['po'],iff(eq(d,R['to']),GET['to'],iff(eq(d,R['mo']),GET['here'],NOBODY))))
+def _is(ME2):
+    """Only d, the phrase, and s, the qualities already spoken for, are known here."""
+    d,s='d','s'; on=ask_; marked=lambda e:let(e,lambda e:always(on(lambda t:A(HAS,e,marks(t)))))
+    def rune(a,b): return iff(oneof(d,['le','pe','te','pi','me']),iff(A(MEMBER,d,s),ALWAYS,let(A(AMT_OF,d),lambda g:always(on(lambda t:A(GE,A(g,t),nat(1)))))),iff(eq(d,R['ma']),ALWAYS,let(someone(d),lambda w:seeing(lambda V:let(A(w,V.v),lambda i:on(lambda t:eq(ident(t),i)))))))
+    def pa(q,n): return iff(A(MEMBER,q,s),ALWAYS,let(A(AMT_OF,q),lambda g:let(n,lambda m:always(on(lambda t:A(GE,A(g,t),m))))))
+    def la(a,b): return iff(both(A(QUAL,d),A(MEMBER,A(ABOUT,a),s)),ALWAYS,let(ME2(a,L),lambda p:seeing(lambda V:let(A(p,V.v),lambda p:on(lambda t:no(A(p,t)))))))
+    def li(a,b): return let(ME2(a,s),lambda p:let(ME2(b,s),lambda q:seeing(lambda V:let(A(p,V.v),lambda p:let(A(q,V.v),lambda q:on(lambda t:either(A(p,t),A(q,t))))))))
+    def lu(a,b):                                        # one that a broke, or a piece of b that a broke, as both were then
+        return let(d,lambda e:let(ME2(iff(eq(a,R['lo']),R['me'],a),L),lambda p:let(ME2(b,L),lambda q:seeing(lambda V:let(V.v,lambda v:on(lambda t:either(A(HAS,e,marks(t)),
+            got(A(ORIGIN,marks(t)),lambda o:split(fst(o),lambda x,r:split(r,lambda y,c:let(fork(fst(v),fork(fst(snd(v)),fork(x,c))),lambda v2:both(A(q,v2,x),A(p,v2,y))))),K))))))))
     def amount_(a,b):
-        whole=iff(eq(a,R['le']),on(lambda t:both(no(A(HAS,BROKEN,marks(t))),isleaf(A(ORIGIN,marks(t))))),ALWAYS)
-        other=let(A(AMT_OF,a),lambda g:iff(eq(b,R['ta']),on(lambda t:A(GE,A(g,t),A(AMT,R['te'],t))),let(A(g,A(BYID,someone(b),V['ts'])),lambda n:on(lambda t:A(GE,A(g,t),n)))))
+        whole=iff(eq(a,R['le']),always(on(lambda t:both(no(A(HAS,BROKEN,marks(t))),isleaf(A(ORIGIN,marks(t)))))),ALWAYS)
+        other=let(A(AMT_OF,a),lambda g:iff(eq(b,R['ta']),always(on(lambda t:A(GE,A(g,t),A(AMT,R['te'],t)))),let(someone(b),lambda w:seeing(lambda V:let(A(g,A(BYID,A(w,V.v),V['ts'])),lambda n:on(lambda t:A(GE,A(g,t),n)))))))
         return iff(eq(b,R['ma']),whole,other)
-    def quality_(a,b): return let(ME3(b,s),lambda q:let(ME3(a,fork(A(ABOUT,b),s)),lambda p:on(lambda t:both(A(q,t),A(p,t)))))
-    def holds(a,b,p):
-        def inside(w_,q,ts): return on(lambda t:both(A(p,t),let(ident(t),lambda i:iff(isleaf(A(FIRST,lam('o',both(th('o',lambda _i,am,at,so:eq(at,i)),A(q,'o'))),ts)),w_,no(w_)))))
-        return let(without(b),lambda w_:let(ME3(iff(w_,fst(snd(b)),b),L),lambda q:let(V['ts'],lambda ts:inside(w_,q,ts))))
-    def with_(a,b): return let(ME3(a,s),lambda p:iff(is_when(b,lambda _c,_t:L,K),let(b,lambda b:on(lambda t:both(A(p,t),A(HAS,b,marks(t))))),iff(eq(b,LOM),let(V['faced'],lambda f:on(lambda t:both(eq(ident(t),f),A(p,t)))),iff(eq(b,R['mo']),p,holds(a,b,p)))))
-    def mu(a,b): return iff(either(told(a,b),either(tried(a,b),seen(a,b))),marked(d),iff(eq(d,MOM),on(lambda t:th(t,lambda _i,am,at,so:eq(at,BESIDE))),iff(A(AMOUNT,d),amount_(a,b),iff(A(QUAL,b),quality_(a,b),with_(a,b)))))
-    named=lambda p:iff(oneof_tag(d),let(fork(NOTAS,d),lambda e:on(lambda t:iff(A(HAS,e,marks(t)),K,A(p,t)))),p)
+    def quality_(a,b): return let(ME2(b,s),lambda q:let(ME2(a,fork(A(ABOUT,b),s)),lambda p:seeing(lambda V:let(A(q,V.v),lambda q:let(A(p,V.v),lambda p:on(lambda t:both(A(q,t),A(p,t))))))))
+    def holds(a,b,p): return let(without(b),lambda w_:let(ME2(iff(w_,fst(snd(b)),b),L),lambda q:seeing(lambda V:let(A(p,V.v),lambda p:let(A(q,V.v),lambda q:let(V['ts'],lambda ts:
+        on(lambda t:both(A(p,t),let(ident(t),lambda i:iff(isleaf(A(FIRST,lam('o',both(th('o',lambda _i,am,at,so:eq(at,i)),A(q,'o'))),ts)),w_,no(w_)))))))))))
+    def with_(a,b): return let(ME2(a,s),lambda p:iff(is_when(b,lambda _c,_t:L,K),let(b,lambda b:seeing(lambda V:let(A(p,V.v),lambda p:on(lambda t:both(A(p,t),A(HAS,b,marks(t))))))),iff(eq(b,LOM),seeing(lambda V:let(V['faced'],lambda f:let(A(p,V.v),lambda p:on(lambda t:both(eq(ident(t),f),A(p,t)))))),iff(eq(b,R['mo']),p,holds(a,b,p)))))
+    def mu(a,b): return iff(either(told(a,b),either(tried(a,b),seen(a,b))),marked(d),iff(eq(d,MOM),always(on(lambda t:th(t,lambda _i,am,at,so:eq(at,BESIDE)))),iff(A(AMOUNT,d),amount_(a,b),iff(A(QUAL,b),quality_(a,b),with_(a,b)))))
+    named=lambda p:iff(oneof_tag(d),let(fork(NOTAS,d),lambda e:seeing(lambda V:let(A(p,V.v),lambda p:on(lambda t:iff(A(HAS,e,marks(t)),K,A(p,t)))))),p)
     return let(case(d,dict(rune=rune,pa=pa,la=la,pu=lambda a,b:marked(d),lu=lu,li=li,mu=mu),NEVER_),named)
-IS_=fix(fun('v d s',who('v',lambda V:_is(V,lambda a,s:ME('v',a,s)))))
-IS=ev(fun('v t d s',A(A(IS_,'v','d','s'),'t')))
+IS_=fix(fun('d s',_is(lambda a,s:ME(a,s))))
+IS=ev(fun('v t d s',A(IS_,'d','s','v','t')))
 NAMED=fix(fun('d b',iff(isleaf('b'),L,un('h','t',split('h',lambda n,i:iff(eq(n,'d'),fork(i,L),ME('d','t'))),'b'))))
 HEAD=fix(lam('d',case('d',dict(rune=lambda a,b:'d',pa=lambda a,b:ME(a),la=lambda a,b:ME(a),mu=lambda a,b:ME(a),li=lambda a,b:ME(a)),L)))
 # a place is where things are, and never one of them: it holds breath and has no form, but it isn't a fire
-FITTING=ev(fun('v d',let(A(IS_,'v','d',L),lambda p:iff(oneof(A(HEAD,'d'),['mo','ma','lo','po','to']),p,ask_(lambda t:iff(eq(fst(snd(snd(snd(t)))),PLACE),K,A(p,t)))))))
-FITS=ev(fun('v t d',A(A(FITTING,'v','d'),'t')))
+FITTING=ev(fun('d',let(A(IS_,'d',L),lambda p:iff(oneof(A(HEAD,'d'),['mo','ma','lo','po','to']),p,seeing(lambda V:let(A(p,V.v),lambda p:ask_(lambda t:iff(eq(fst(snd(snd(snd(t)))),PLACE),K,A(p,t)))))))))
 # which thing does this piece speak of? Someone in the song, a thing already spoken of, what I face, or the first other thing here that fits
-WHICH=ev(fun('v d',who('v',lambda V:
-    iff(eq('d',R['lo']),A(BYID,V['lo'],V['ts']),iff(eq('d',R['po']),A(BYID,V['po'],V['ts']),iff(eq('d',R['to']),A(BYID,V['to'],V['ts']),iff(eq('d',R['mo']),A(BYID,V['here'],V['ts']),iff(eq('d',LELOM),A(BYID,V['faced'],V['ts']),
-    let(A(NAMED,'d',V['b']),lambda n:iff(isleaf(n),let(A(FITTING,'v','d'),lambda p:let(oneof(A(HEAD,'d'),WHOSE),lambda any_:let(V['lo'],lambda l:let(V['to'],lambda o_:let(V['here'],lambda h:A(FIRST,lam('o',both(both(no(eq(fst(snd(snd('o'))),AWAY)),either(any_,let(ident('o'),lambda i:no(either(eq(i,l),either(eq(i,o_),eq(i,h))))))),A(p,'o'))),V['ts'])))))),split(n,lambda i,_n:A(BYID,i,V['ts'])))))))))))) 
+FIND=ev(fun('d',
+    iff(oneof('d',['lo','po','to','mo']),let(someone('d'),lambda w:seeing(lambda V:A(BYID,A(w,V.v),V['ts']))),
+    iff(eq('d',LELOM),seeing(lambda V:A(BYID,V['faced'],V['ts'])),
+    let(A(FITTING,'d'),lambda p:let(oneof(A(HEAD,'d'),WHOSE),lambda any_:let('d',lambda d:seeing(lambda V:
+        let(A(NAMED,d,V['b']),lambda n:iff(isleaf(n),let(A(p,V.v),lambda p:let(V['lo'],lambda l:let(V['to'],lambda o_:let(V['here'],lambda h:A(FIRST,lam('o',both(both(no(eq(fst(snd(snd('o'))),AWAY)),either(any_,let(ident('o'),lambda i:no(either(eq(i,l),either(eq(i,o_),eq(i,h))))))),A(p,'o'))),V['ts']))))),split(n,lambda i,_n:A(BYID,i,V['ts']))))))))))))
+WHICH=ev(fun('v d',A(FIND,'d','v')))
 CALLS=[False]     # does a song that speaks of a thing that isn't here call it?
 KEYED=fork(K,K)
 def find(v,d,f):
@@ -185,45 +189,44 @@ def DO_(self):
     def hold(a,b): return find('v',a,lambda t:one(req('teach',ident(t),warded(b))))
     return case('d',dict(mu=link,lu=cut,pu=change,tu=hold,li=lambda a,b:got(self('v',a),lambda r:r,self('v',b)),la=lambda a,b:iff(eq('d',REFUSE),one(req('refuse')),L),pa=lambda a,n:A(TIMES,n,self('v',a))))
 TIMES=fix(fun('n r',iff(isleaf('n'),L,let(ME(snd('n'),'r'),lambda h:A(APPEND,h,iff(eq(fst('n'),K),A(APPEND,h,'r'),h))))))
-HOLDS=fix(fun('v d',case('d',dict(la=lambda a,b:no(ME('v',a)),li=lambda a,b:either(ME('v',a),ME('v',b)),mu=lambda a,b:got(A(WHICH,'v',a),lambda t:A(IS,'v',t,fork(TAG['mu'],fork(R['ma'],b)),L),K)),K)))
+HOLDS=fix(lam('d',case('d',dict(la=lambda a,b:let(ME(a),lambda p:seeing(lambda V:no(A(p,V.v)))),li=lambda a,b:let(ME(a),lambda p:let(ME(b),lambda q:seeing(lambda V:either(A(p,V.v),A(q,V.v))))),
+    mu=lambda a,b:let(A(FIND,a),lambda f:let(A(IS_,fork(TAG['mu'],fork(R['ma'],b)),L),lambda p:seeing(lambda V:got(A(f,V.v),lambda t:A(p,V.v,t),K))))),NOBODY)))
 def build(calls):
     CALLS[0]=calls; DO=fix(fun('v d',DO_(lambda v,d:ME(v,d))))
-    THEN=fix(fun('v d',is_when('d',lambda c,then:iff(A(HOLDS,'v',c),ME('v',then),L),A(DO,'v','d'))))
+    THEN=fix(lam('d',is_when('d',lambda c,then:let(A(HOLDS,c),lambda p:let(ME(then),lambda q:seeing(lambda V:iff(A(p,V.v),A(q,V.v),L)))),let('d',lambda d:seeing(lambda V:A(DO,V.v,d))))))
     return ev(fun('s v',A(DO,'v','s'))),THEN
 # what happened = (kind,(x,y)): 0 time passed over x, y says if it was still; 1 x was touched by y; 2 x is not as it was, y is how it was, or nothing if it is new; 3 y was broken by x; 6 x goes to y; 8 x broke words on a thing, y is (the thing, the words); 9 x took words, y is the words; 10 x was shown y, a deed or words
 def matches(self):
-    def link(a,b):
-        return who('v',lambda V:split(V['e'],lambda kind,r:split(r,lambda x,y:got(A(BYID,x,V['ts']),lambda X:iff(A(FITS,'v',X,a),
-            let(fork(fork(a,x),L),lambda bound:
-              iff(eq(b,R['pi']),iff(eq(kind,nat(0)),bound,L),iff(eq(b,R['ti']),iff(both(eq(kind,nat(0)),eq(y,L)),bound,L),
-              iff(A(QUAL,b),iff(both(both(eq(kind,nat(2)),A(IS,'v',X,b,L)),no(both(no(isleaf(y)),both(A(IS,'v',y,a,L),A(IS,'v',y,b,L))))),bound,L),
-              iff(eq(kind,nat(1)),got(A(BYID,y,V['ts']),lambda Y:iff(A(FITS,'v',Y,b),fork(fork(b,y),bound),L)),L))))),L)))))
-    def cut(a,b,k=3):
-        return who('v',lambda V:split(V['e'],lambda kind,r:split(r,lambda x,y:iff(eq(kind,nat(k)),got(A(BYID,x,V['ts']),lambda X:got(A(BYID,y,V['ts']),lambda Y:iff(both(A(FITS,'v',X,a),A(FITS,'v',Y,b)),fork(fork(a,x),fork(fork(b,y),L)),L))),L))))
-    def rubbed(a,p,q):                                  # a broke those words, or any words, on p
-        return who('v',lambda V:split(V['e'],lambda kind,r:split(r,lambda x,y:iff(eq(kind,nat(8)),split(y,lambda o,w:iff(either(eq(q,R['mi']),eq(q,w)),got(A(BYID,x,V['ts']),lambda X:got(A(BYID,o,V['ts']),lambda Y:iff(both(A(FITS,'v',X,a),A(FITS,'v',Y,p)),fork(fork(a,x),fork(fork(p,o),L)),L))),L)),L))))
-    def etched(a,q):                                    # a took those words, or any words
-        return who('v',lambda V:split(V['e'],lambda kind,r:split(r,lambda x,w:iff(eq(kind,nat(9)),iff(either(eq(q,R['mi']),eq(q,w)),got(A(BYID,x,V['ts']),lambda X:iff(A(FITS,'v',X,a),fork(fork(a,x),L),L)),L),L))))
-    def moved(a,b): return got(cut(a,b,6),lambda r:r,become(a,b))
-    def shown(a,p):                                     # a was shown that, or anything
-        return who('v',lambda V:split(V['e'],lambda kind,r:split(r,lambda x,d:iff(eq(kind,nat(10)),iff(either(eq(p,R['ma']),eq(p,d)),got(A(BYID,x,V['ts']),lambda X:iff(A(FITS,'v',X,a),fork(fork(a,x),L),L)),L),L))))
+    def heard(kind,f): return seeing(lambda V:split(V['e'],lambda k,r:iff(eq(k,nat(kind)),split(r,lambda x,y:f(V,x,y)),L)))
+    def fits(p,V,i,f): return got(A(BYID,i,V['ts']),lambda X:iff(A(p,V.v,X),f(X),L))
+    def bound(*l):
+        e=L
+        for d,i in reversed(l): e=fork(fork(d,i),e)
+        return e
+    def one_(a,kind,ok=lambda y:L): return let(a,lambda a:let(A(FITTING,a),lambda p:heard(kind,lambda V,x,y:iff(ok(y),fits(p,V,x,lambda X:bound((a,x))),L))))      # one thing it happened to, and what else must be true of it
+    def two(a,b,kind,other=lambda y:y,ok=lambda y:L): return let(a,lambda a:let(b,lambda b:let(A(FITTING,a),lambda p:let(A(FITTING,b),lambda q:heard(kind,lambda V,x,y:iff(ok(y),fits(p,V,x,lambda X:let(other(y),lambda o:fits(q,V,o,lambda Y:bound((a,x),(b,o))))),L))))))
+    def same(q,wild): return lambda y:either(eq(q,wild),eq(q,y))
+    def first(f,g): return let(f,lambda f:let(g,lambda g:seeing(lambda V:got(A(f,V.v),lambda r:r,A(g,V.v)))))
+    def link(a,b): return iff(eq(b,R['pi']),one_(a,0),iff(eq(b,R['ti']),one_(a,0,lambda y:eq(y,L)),iff(A(QUAL,b),state(a,b),two(a,b,1))))
+    def state(a,b):                                     # a came to be b
+        return let(a,lambda a:let(A(FITTING,a),lambda f:let(A(IS_,a,L),lambda p:let(A(IS_,b,L),lambda q:heard(2,lambda V,x,y:fits(f,V,x,lambda X:iff(both(A(q,V.v,X),no(both(no(isleaf(y)),both(A(q,V.v,y),A(p,V.v,y))))),bound((a,x)),L)))))))
     def become(a,b):                                    # it was a and not b, and now it is b
-        return who('v',lambda V:split(V['e'],lambda kind,r:split(r,lambda x,y:iff(eq(kind,nat(2)),got(A(BYID,x,V['ts']),lambda X:
-            iff(both(either(A(IS,'v',X,b,L),both(eq(b,R['mo']),th(X,lambda _i,am,at,so:both(eq(so,PLACE),no(eq(at,BESIDE)))))),iff(isleaf(y),eq(a,NOTHING),both(A(IS,'v',y,a,L),no(A(IS,'v',y,b,L))))),fork(fork(a,x),fork(fork(b,x),L)),L)),L))))
-    def gave(x,p,y,q):                                  # x gave y that much, or more
-        return who('v',lambda V:split(V['e'],lambda kind,r:split(r,lambda i,g:split(g,lambda j,n:iff(both(eq(kind,nat(12)),case(p,dict(pa=lambda k,m:A(GE,n,m)),L)),got(A(BYID,i,V['ts']),lambda X:got(A(BYID,j,V['ts']),lambda Y:iff(both(A(FITS,'v',X,x),A(FITS,'v',Y,y)),fork(fork(x,i),fork(fork(y,j),L)),L))),L)))))
+        return let(a,lambda a:let(b,lambda b:let(A(IS_,a,L),lambda p:let(A(IS_,b,L),lambda q:heard(2,lambda V,x,y:got(A(BYID,x,V['ts']),lambda X:
+            iff(both(either(A(q,V.v,X),both(eq(b,R['mo']),th(X,lambda _i,am,at,so:both(eq(so,PLACE),no(eq(at,BESIDE)))))),iff(isleaf(y),eq(a,NOTHING),both(A(p,V.v,y),no(A(q,V.v,y))))),bound((a,x),(b,x)),L)))))))
+    def moved(a,b): return first(two(a,b,6),become(a,b))
+    def rubbed(a,p,q): return let(q,lambda q:two(a,p,8,fst,lambda y:same(q,R['mi'])(snd(y))))      # a broke those words, or any words, on p
+    def etched(a,q): return let(q,lambda q:one_(a,9,same(q,R['mi'])))      # a took those words, or any words
+    def shown(a,p): return let(p,lambda p:one_(a,10,same(p,R['ma'])))      # a was shown that, or anything
+    def told_(a,p,k,knew=L): return let(p,lambda p:let(knew,lambda knew:one_(a,k,lambda y:split(y,lambda d,f:both(same(p,R['ma'])(d),either(eq(knew,L),eq(f,K)))))))      # a was told that, or (14) learnt that what it was told isn't so, and the teller had known
+    def gave(x,p,y,q): return let(case(p,dict(pa=lambda k,m:m),L),lambda m:two(x,y,12,fst,lambda g:A(GE,snd(g),m)))      # x gave y that much, or more
     def moves(a,b,yes,other): return case(a,dict(mu=lambda x,p:case(b,dict(mu=lambda y,q:iff(both(A(AMOUNT,p),A(AMOUNT,q)),yes(x,p,y,q),other)),other)),other)
-    def heard(a,p,k,knew=L):                            # a was told that, or (14) learnt that what it was told isn't so, and the teller had known
-        return who('v',lambda V:split(V['e'],lambda kind,r:split(r,lambda x,y:iff(eq(kind,nat(k)),split(y,lambda d,f:iff(both(either(eq(p,R['ma']),eq(p,d)),either(eq(knew,L),eq(f,K))),got(A(BYID,x,V['ts']),lambda X:iff(A(FITS,'v',X,a),fork(fork(a,x),L),L)),L)),L))))
-    def refused(a):                                       # the same question, asked of what was refused
-        return who('v',lambda V:split(V['e'],lambda kind,r:iff(eq(kind,nat(7)),self(fork(V['b'],fork(fork(V['lo'],fork(V['po'],fork(V['to'],fork(V['faced'],fork(V['here'],snd(r)))))),V['ts'])),a),L)))
-    def missing(a):                                       # something was called for, and there is none
-        return who('v',lambda V:split(V['e'],lambda kind,r:iff(eq(kind,nat(11)),got(A(BYID,fst(r),V['ts']),lambda X:iff(A(FITS,'v',X,a),fork(fork(a,fst(r)),L),L)),L)))
-    return case('d',dict(la=lambda a,b:missing(a),mu=lambda a,b:iff(tried(a,b),refused(a),link(a,b)),lu=lambda a,b:case(b,dict(mu=lambda p,q:iff(said(q),rubbed(a,p,q),cut(a,b))),cut(a,b)),pu=lambda a,b:words_of(b,lambda p:heard(a,p,13),lambda p,f:heard(a,p,14,f),iff(said(b),etched(a,b),moves(a,b,gave,case(b,dict(mu=lambda p,q:iff(seen(p,q),shown(a,p),moved(a,b))),moved(a,b))))),li=lambda a,b:got(self('v',a),lambda r:r,self('v',b))))
-MATCH=fix(fun('v d',matches(lambda v,d:ME(v,d))))
+    def refused(a): return let(self(a),lambda m:seeing(lambda V:split(V['e'],lambda kind,r:iff(eq(kind,nat(7)),A(m,fork(V['b'],fork(fork(V['lo'],fork(V['po'],fork(V['to'],fork(V['faced'],fork(V['here'],snd(r)))))),V['ts']))),L))))      # the same question, asked of what was refused
+    return case('d',dict(la=lambda a,b:one_(a,11),mu=lambda a,b:iff(tried(a,b),refused(a),link(a,b)),lu=lambda a,b:case(b,dict(mu=lambda p,q:iff(said(q),rubbed(a,p,q),two(a,b,3))),two(a,b,3)),pu=lambda a,b:words_of(b,lambda p:told_(a,p,13),lambda p,f:told_(a,p,14,f),iff(said(b),etched(a,b),moves(a,b,gave,case(b,dict(mu=lambda p,q:iff(seen(p,q),shown(a,p),moved(a,b))),moved(a,b))))),li=lambda a,b:first(self(a),self(b))),DEAF)
+DEAF=ev(lam('_v',L))
+MATCH=fix(lam('d',matches(lambda d:ME(d))))
 KEY=fix(lam('d',case('d',dict(la=lambda a,b:nat(11),lu=lambda a,b:case(b,dict(mu=lambda p,q:iff(said(q),nat(8),nat(3))),nat(3)),pu=lambda a,b:words_of(b,lambda p:nat(13),lambda p,f:nat(14),iff(said(b),nat(9),case(b,dict(mu=lambda p,q:iff(seen(p,q),nat(10),case(a,dict(mu=lambda x,y:iff(both(A(AMOUNT,y),A(AMOUNT,q)),nat(12),nat(6))),nat(6)))),nat(6)))),li=lambda a,b:nat(4),mu=lambda a,b:iff(tried(a,b),nat(7),iff(oneof(b,['pi','ti']),nat(5),iff(A(QUAL,b),nat(2),nat(1))))),nat(4))))   # what kind of happening a rule waits for, worked out once when it is taught. 5 is time, 4 is anything
 KEYOF=ev(lam('d',is_when('d',lambda c,then:A(KEY,c),nat(4))))
-def rule(THEN): return ev(fun('s v',is_when('s',lambda c,then:got(A(MATCH,'v',c),lambda b:split('v',lambda _b,r:A(THEN,fork(b,r),then))),L)))
+def rule(THEN): return ev(lam('s',is_when('s',lambda c,then:let(A(MATCH,c),lambda m:let(A(THEN,then),lambda d:seeing(lambda V:got(A(m,V.v),lambda b:split(V.v,lambda _b,r:A(d,fork(b,r))))))),DEAF)))
 (SING,THEN),(SING_CALLS,THEN_CALLS)=build(False),build(True); RULE,RULE_CALLS=rule(THEN),rule(THEN_CALLS)
 ASK=ev(fun('d v',A(IS,'v',A(BYID,A(GET['faced'],'v'),A(GET['ts'],'v')),'d',L)))
 def lines(t):
