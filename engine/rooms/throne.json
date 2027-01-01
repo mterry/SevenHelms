@@ -257,6 +257,8 @@
     "left": "You step through. Behind you the room lets its breath out.",
     "back": "You step back through, and the old cold is waiting.",
     "marked": "Something settles on you, light as ash. It won't brush off.",
+    "seen": "You shut your eyes, and it's still there, every line of it.",
+    "shown": "{T} looks at you for a long time, and then past you.",
     "taught": "The song goes into {t} and doesn't come out. It's listening now.",
     "rubbed": "The song on {t} comes loose like old paint. It isn't listening any more.",
     "gift": "Warmth goes from you to {t}.",

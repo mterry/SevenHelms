@@ -1,0 +1,45 @@
+{
+ "pulls": [
+  14
+ ],
+ "title": "You can show someone something true",
+ "says": "You can show someone a thing you did, saw or read, and they remember it. Nobody can show what isn't so. This is what an argument will be made of: a person's reasons are words on them, and the right fact takes a reason off. Nobody in the throne room has reasons yet, so here it is only the showing.",
+ "principles": {
+  "songs": "Showing is a song like any other. People who can be convinced are made of laws in runes, not of rules in the engine.",
+  "clever": "Shouting everything at someone can be made to fail, because a person can run out of patience and stop listening.",
+  "space": "Witnesses remember a deed only where a place has a law that says so.",
+  "show": "Two new lines: one for you, and one for whoever you show."
+ },
+ "scenes": [
+  {
+   "look": "Show the prisoner something that never happened: that fire broke something. Then show them one of the room's own laws.",
+   "steps": [
+    [
+     5,
+     "le lom mu peal ma lu to mu pu"
+    ],
+    [
+     5,
+     "le lom mu pi ma la mom pu mu me la mu to mu pu"
+    ]
+   ]
+  },
+  {
+   "look": "Read the same law yourself.",
+   "steps": [
+    [
+     null,
+     "lo pi ma la mom pu mu me la mu to mu pu"
+    ]
+   ]
+  }
+ ],
+ "tests": [
+  "only_what_is_true_can_be_shown"
+ ],
+ "unsure": [
+  "You haven't adopted this yet. It comes from your answer that Xanathus or Necrotalia could be convinced by strong arguments with evidence.",
+  "Nobody can lie this way. Lying would be left to speech outside of songs.",
+  "The two lines are my draft. Yours would be better."
+ ]
+}

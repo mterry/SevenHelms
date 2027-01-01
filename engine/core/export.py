@@ -46,14 +46,14 @@ def songs(R):
     if k<.6: return act()
     if k<.8: return f"pi {act()} mu {act()} mu"+R.choice([' mi mu','',''])
     if k<.9: return f"{R.choice(['leal','le lom mu','lo'])} pi {act()} mu {act()} mu mu"
-    return R.choice(['mo mom mu','mo mom la mu','ma la mom pu','lo mom pu','peal leal pu. leal peal pu','ma la mom pu','ma la mom pu','le lom mu me la pu',test_core.RUB(test_core.CURSE),test_core.ETCH(test_core.CURSE),'le lom mu peal tu','lo le lom mu peal tu lu','le leal mu pi la mu leit mep mu mu','leit lo mu','lo pu','me la','x',''])
+    return R.choice(['mo mom mu','mo mom la mu','ma la mom pu','lo mom pu','peal leal pu. leal peal pu','ma la mom pu','ma la mom pu','le lom mu me la pu',test_core.RUB(test_core.CURSE),test_core.ETCH(test_core.CURSE),'le lom mu peal tu','lo le lom mu peal tu lu',test_core.SHOW(test_core.FIRED),f'ma {test_core.SEEN(test_core.FIRED)} pu',f'lo {test_core.SEEN(test_core.CURSE)} pu',test_core.SHOW(test_core.CURSE),'lo pi to ma to mu pu mu me la mu mu',f'lo pi to {test_core.SEEN(test_core.FIRED)} pu mu to po le pa pa mu lu mu mu','le leal mu pi la mu leit mep mu mu','leit lo mu','lo pu','me la','x',''])
 def wild(n,seed):
     """Random songs in random rooms: most of them nonsense, because that is what an engine has to survive."""
     R=random.Random(seed); odd={}
     while n>0:
         w=World(R.random()<.3); r=w.place(R.choice([0,50,4000])); w.guard=R.random()<.3
         if R.random()<.5: w.join(r,w.place(100))
-        for l in R.sample([test_core.BURN,test_core.FADE,test_core.DIE1,test_core.DIE2,test_core.DIE3,test_core.REST,'pi lep mom pu mu me la mu mi mu','pi lep me lu mu me la mu mi mu',test_core.NOWAY,test_core.NOTE,test_core.MARK2,test_core.UNRUB,'pi ma ma mi mu lu mu po po ma ma mi mu lu mu pu mu mi mu',test_core.FROZEN,'pi ma mi pu mu me la mu mi mu','pi mo mi pu me la mu mu po po mo mi pu me la mu mu pu mu mi mu'],R.randrange(6)): w.law(r,l)
+        for l in R.sample([test_core.BURN,test_core.FADE,test_core.DIE1,test_core.DIE2,test_core.DIE3,test_core.REST,'pi lep mom pu mu me la mu mi mu','pi lep me lu mu me la mu mi mu',test_core.NOWAY,test_core.NOTE,test_core.MARK2,test_core.UNRUB,'pi ma ma mi mu lu mu po po ma ma mi mu lu mu pu mu mi mu',test_core.FROZEN,test_core.WITNESS,'pi lep ma to mu pu mu me la mu mi mu','pi ma mi pu mu me la mu mi mu','pi mo mi pu me la mu mu po po mo mi pu me la mu mu pu mu mi mu'],R.randrange(6)): w.law(r,l)
         who=[test_core.person(w,r,le=R.choice([1,3]),pe=R.choice([5,60,200])) for _ in range(2)]
         for _ in range(R.randrange(5)): w.add(r,le=R.choice([0,1,5]),pe=R.choice([0,0,9]),pi=R.choice([0,1]))
         for _ in range(8):
@@ -77,6 +77,13 @@ def corners():
                 for l in laws: w.law(r,l)
                 w.sing(b,x,test_core.ETCH(WORDS)); w.t[a].owe=owe
                 w.sing(a,x,'le lom mu peal tu'); w.sing(a,x,test_core.RUB(WORDS)); w.sing(a,x,'le lom mu peal tu'); w.sing(a,a,'mo peal tu')
+    for laws in((),(test_core.WITNESS,),('pi lep ma to mu pu mu me la mu mi mu',)):          # facts shown by singers with little breath and much still to pay
+        for pe in(3,12,20,30,60,200):
+            for owe in(0,512,1000):
+                w=World(); r=w.place(4000); a=test_core.person(w,r,pe=pe); b=test_core.person(w,r); c=test_core.person(w,r); w.law(r,test_core.BURN); w.add(r,pe=9)
+                for l in laws: w.law(r,l)
+                w.t[a].did.append(assemble(test_core.FIRED)); w.sing(b,b,f'lo pi to {test_core.SEEN(test_core.FIRED)} pu mu to po le pa pa mu lu mu mu'); w.t[a].owe=owe
+                w.sing(a,b,test_core.SHOW(test_core.FIRED)); w.sing(a,a,f'ma {test_core.SEEN(test_core.FIRED)} pu'); w.sing(a,c,test_core.HIT)
 def machine(n):
     R=random.Random(3); o=[]
     def t(d): k=R.random(); return L if d==0 or k<.25 else (t(d-1),) if k<.5 else (t(d-1),t(d-1))

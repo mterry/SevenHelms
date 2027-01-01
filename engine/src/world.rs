@@ -52,17 +52,17 @@ type Was = (Id, [u64; 4], bool, Vec<Tree>, Vec<Id>);
 #[derive(Clone, Debug)]
 /// Something that happened. A way between two places changes both, so each end hears of the other, and `seen_from` says which end that is.
 /// What a law refused never happened, but that someone tried did.
-pub enum Event { Time { x: Id, still: bool }, Touch(Id, Id), Changed { x: Id, was: Option<Was>, seen_from: Option<Id> }, Broke { by: Id, x: Id }, Went(Id, Id), Rubbed { by: Id, x: Id, words: Tree }, Took { x: Id, words: Tree }, Refused(Box<Event>) }
+pub enum Event { Time { x: Id, still: bool }, Touch(Id, Id), Changed { x: Id, was: Option<Was>, seen_from: Option<Id> }, Broke { by: Id, x: Id }, Went(Id, Id), Rubbed { by: Id, x: Id, words: Tree }, Took { x: Id, words: Tree }, Shown { x: Id, what: Tree }, Refused(Box<Event>) }
 
 impl Event {
     /// The thing isn't as it was. How it was is filled in when the whole line is done.
     fn changed(x: Id) -> Event { Event::Changed { x, was: None, seen_from: None } }
     fn at_both_ends(a: Id, b: Id) -> [Event; 2] { [(b, a), (a, b)].map(|(x, from)| Event::Changed { x, was: None, seen_from: Some(from) }) }
-    fn kind(&self) -> u64 { match self { Event::Time { .. } => 0, Event::Touch(..) => 1, Event::Changed { .. } => 2, Event::Broke { .. } => 3, Event::Went(..) => 6, Event::Refused(_) => 7, Event::Rubbed { .. } => 8, Event::Took { .. } => 9 } }
+    fn kind(&self) -> u64 { match self { Event::Time { .. } => 0, Event::Touch(..) => 1, Event::Changed { .. } => 2, Event::Broke { .. } => 3, Event::Went(..) => 6, Event::Refused(_) => 7, Event::Rubbed { .. } => 8, Event::Took { .. } => 9, Event::Shown { .. } => 10 } }
     /// What happened, or what would have.
     fn itself(&self) -> &Event { if let Event::Refused(e) = self { e } else { self } }
     /// Whom it happened to or through.
-    fn first(&self) -> Id { match *self.itself() { Event::Time { x, .. } | Event::Changed { x, .. } | Event::Touch(x, _) | Event::Went(x, _) | Event::Took { x, .. } => x, Event::Broke { by, .. } | Event::Rubbed { by, .. } => by, Event::Refused(_) => 0 } }
+    fn first(&self) -> Id { match *self.itself() { Event::Time { x, .. } | Event::Changed { x, .. } | Event::Touch(x, _) | Event::Went(x, _) | Event::Took { x, .. } | Event::Shown { x, .. } => x, Event::Broke { by, .. } | Event::Rubbed { by, .. } => by, Event::Refused(_) => 0 } }
     fn second(&self) -> Option<Id> { match *self.itself() { Event::Touch(_, y) | Event::Went(_, y) => Some(y), Event::Broke { x, .. } | Event::Rubbed { x, .. } => Some(x), _ => None } }
 }
 
@@ -249,7 +249,7 @@ impl World {
                         self.trees.fork(no(x), rest)
                     }
                     Event::Rubbed { x, words, .. } => self.trees.fork(no(x), words),
-                    Event::Took { words, .. } => words,
+                    Event::Took { words: said, .. } | Event::Shown { what: said, .. } => said,
                     _ => no(e.second().unwrap_or(0)),
                 };
                 let mut all = second;
@@ -373,6 +373,22 @@ impl World {
             }
             let i = who(r.x, made, &called);
             if !self.things.contains_key(&i) { return Err(Why::NothingThere) }
+            if let (MARK, Some(what)) = (r.op, signs.seen(&self.trees, r.q)) {
+                // seen, read or shown: true if whoever tells it did it or knows it, if the words are here, or if it is what just happened
+                let near = self.near(here);
+                let knows = self.things.get(&doer).is_some_and(|t| t.did.contains(&what) || t.did.contains(&r.q));
+                let written = || near.iter().chain([&here]).any(|j| self.things[j].rules.iter().any(|m| m.song == what));
+                if !knows && !written() && !cause.is_some_and(|(e, who)| self.truly(what, e, who, Some(by))) { return Err(Why::NeverHappened) }
+                let to: Vec<Id> = if r.n == LEAF { vec![i] } else { near.iter().copied().filter(|j| self.things[j].song && (law || *j != doer)).collect() };
+                for j in to {
+                    if !near.contains(&j) { return Err(Why::TooFar) }
+                    let e = Event::Shown { x: j, what };
+                    if !law && j != by && self.barred(e.clone(), j, b) { *held = true; continue }
+                    if !self.things[&j].did.contains(&r.q) { self.thing(j).did.push(r.q) }
+                    ev.push(e);
+                }
+                continue;
+            }
             if r.op == MARK {
                 // a memory is only of what was really done, by the one who did it
                 let (e, _) = cause.filter(|c| c.1 == i).ok_or(Why::NeverHappened)?;

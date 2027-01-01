@@ -483,6 +483,63 @@ def breath_is_never_made_or_lost():                            # whatever is sun
         except Exception as e: raise AssertionError((s,repr(e)))
         assert w.breath()==t,(s,t,w.breath())
     assert hits>50,hits
+FIRED='peal ma lu'                                                # a deed: fire broke something
+def SEEN(d): return f'{d} to mu'                                  # that deed, or those words, with a watcher
+WITNESS=f'pi {FIRED} mu ma {SEEN(FIRED)} pu mu mi mu'             # when that happens, everyone here has watched it
+def SHOW(d): return f'le lom mu {SEEN(d)} pu'                     # what I face becomes one who has watched it
+def knows(w,i,d): return assemble(SEEN(d)) in w.t[i].did
+def crowd(*laws):
+    w,r=room(BURN,*laws); w.add(r,pe=9); far=w.place(90); w.join(r,far); return w,r,person(w,r),person(w,r),person(w,r),person(w,far)
+@test
+def a_witness_remembers_what_they_saw():
+    w,r,a,b,c,d=crowd(WITNESS); assert w.sing(a,b,HIT)
+    assert knows(w,b,FIRED) and knows(w,c,FIRED) and not knows(w,d,FIRED)                          # everyone who was there, and nobody else
+    assert all(assemble(FIRED) not in w.t[i].did for i in(a,b,c,d)) and w.t[c].did==[assemble(SEEN(FIRED))]     # watching is not doing
+    w,r,a,b,c,d=crowd(); w.sing(a,b,HIT); assert not w.t[c].did                                      # only where a place keeps such memories
+@test
+def a_fact_can_be_shown_and_passed_on():
+    w,r,a,b,c,d=crowd(); w.t[a].did.append(assemble(FIRED)); assert w.sing(a,b,SHOW(FIRED)),w.why
+    assert knows(w,b,FIRED) and not knows(w,c,FIRED) and assemble(FIRED) not in w.t[b].did
+    assert w.sing(b,c,SHOW(FIRED)) and knows(w,c,FIRED)                                              # who was shown can show
+    assert w.sing(a,c,f'ma {SEEN(FIRED)} pu') and not knows(w,d,FIRED) and not w.sing(a,d,SHOW(FIRED))
+@test
+def nobody_can_show_what_is_not_so():
+    w,r,a,b,c,d=crowd(); assert not w.sing(a,b,SHOW(FIRED)) and not w.t[b].did and w.why=='that never happened',w.why
+    for s in(f'lo {SEEN(FIRED)} pu',f'ma {SEEN(FIRED)} pu',f'le lom mu {FIRED} pu',f'lo ma to mu pu'): assert not w.sing(a,b,s) and not any(w.t[i].did for i in(a,b,c,d)),s
+    w.t[b].did.append(assemble(FIRED)); assert not w.sing(a,b,SHOW(FIRED)) and not w.sing(a,a,f'lo {SEEN(FIRED)} pu')        # that someone else knows it doesn't help
+    w,r,a,b,c,d=crowd('pi lial leal mu mu ma '+SEEN(FIRED)+' pu mu mi mu'); x=w.add(r); y=w.add(r,le=1); w.sing(a,x,'lial leal mu'); assert not w.t[b].did       # nor can a place's law lie
+@test
+def watching_a_killing_marks_nobody():
+    w,r=room(MARK2,f'pi {UNMAKE} mu ma {SEEN(UNMAKE)} pu mu mi mu'); a=person(w,r); b=person(w,r); c=person(w,r); q=w.place(50); w.join(r,q); w.law(q,f'pi lem {UNMAKE} mu mom pu mu me la mu mi mu')
+    assert w.sing(a,b,'le lom mu me la pu') and assemble(UNMAKE) in w.t[a].did and w.t[c].did==[assemble(SEEN(UNMAKE))] and w.sing(c,c,'lo mom pu') and not w.sing(a,a,'lo mom pu'),w.why
+@test
+def words_can_be_read_and_shown():
+    w,r,a,b,c,d=crowd(); s=w.add(r,le=5,pi=1); w.sing(c,s,ETCH(CURSE)); assert w.sing(a,s,f'lo {SEEN(CURSE)} pu') and knows(w,a,CURSE),w.why
+    assert not w.sing(a,s,f'lo {SEEN("pi to leal mu mu me la mu")} pu')                              # those words are nowhere here
+    w.t[a].at=d and w.t[d].at; w.t[a].at=w.t[d].at; assert w.sing(a,d,SHOW(CURSE)) and knows(w,d,CURSE),w.why        # carried to someone who was never there
+@test
+def being_shown_something_can_be_answered():
+    A=f'pi to {SEEN(FIRED)} pu mu to po le pa pa mu lu mu'
+    w,r,a,b,c,d=crowd(); w.sing(b,b,f'lo {A} mu'); w.t[a].did+=[assemble(FIRED),assemble(WAY)]; assert w.sing(a,b,SHOW(WAY)) and w.t[a].q['le']==3 and w.sing(a,b,SHOW(FIRED)) and w.t[a].q['le']==2,w.why
+    w.sing(a,b,SHOW(FIRED)); assert w.t[a].q['le']==1                                               # showing it again happens again
+    w,r,a,b,c,d=crowd(); w.sing(b,b,'lo pi to ma to mu pu mu me la mu mu'); w.t[a].did.append(assemble(FIRED)); assert not w.sing(a,b,SHOW(FIRED)) and not w.t[b].did       # someone who won't listen to anything
+@test
+def a_believer_can_be_convinced_in_order():                      # two reasons, each etched words; the second rests on the first
+    B1='pi to leal mu mu me la mu'; B2='pi to leip mu mu me la mu'; F1,F2=FIRED,WAY
+    def go(*facts,knows=(F1,F2)):
+        w,r,a,b,c,d=crowd(); w.t[b].at=None; w.t[b].at=r
+        A2=f'pi to {SEEN(F2)} pu mu to to {B2} mu lu mu'
+        for q in(B1,B2,f'pi to {SEEN(F1)} pu mu to to {B1} mu lu mu',f'pi ma to {B1} mu lu mu to {A2} mu mu'): w.t[b].q['pe']=200; assert w.sing(b,b,f'lo {q} mu'),w.why
+        w.t[a].did+=[assemble(k) for k in knows]
+        for f in facts: w.t[a].q['pe']=200; w.sing(a,b,SHOW(f))
+        return [q for q in(B1,B2) if assemble(q) in [m[0] for m in w.t[b].rules]]
+    assert go(F1)==[B2] and go(F1,F2)==[] and go(F2)==[B1,B2] and go(F2,F1)==[B2] and go(F2,F1,F2)==[] and go(F1,F2,knows=(F1,))==[B2]
+@test
+def patience_can_run_out():                                    # each thing they are shown moves them to the next line, and the last line stops listening
+    DEAF='pi to ma to mu pu mu me la mu'; L1=f'pi to ma to mu pu mu to {DEAF} mu mu'; L2=f'pi to ma to mu pu mu to {L1} mu mu'
+    w,r,a,b,c,d=crowd(); w.t[a].did.append(assemble(FIRED)); assert w.sing(b,b,f'lo {L2} mu'); o=[]
+    for _ in range(4): w.t[a].q['pe']=200; o.append(bool(w.sing(a,b,SHOW(FIRED))))
+    assert o==[True,True,False,False],o
 def one(k):
     import time,traceback; t=time.time(); f=T[k]
     try: f(); r='pass'

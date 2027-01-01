@@ -60,6 +60,11 @@ impl Signs {
         let ab = t.fork(a, b);
         t.fork(tag, ab)
     }
+    /// A memory with a watcher, "D to mu": what was seen, read or shown. Never the same as having done it.
+    pub fn seen(&self, t: &Trees, memory: Tree) -> Option<Tree> {
+        let (what, who) = t.pair(memory).filter(|m| m.0 == self.small[0]).and_then(|m| t.pair(m.1))?;
+        (Some(who) == self.rune("to")).then_some(what)
+    }
     /// How many runes it takes to sing this. A song may say the same word many times over, so each part is counted once and remembered.
     pub fn length(&self, t: &Trees, song: Tree) -> u64 {
         let (mut known, mut left) = (BTreeMap::new(), vec![song]);
