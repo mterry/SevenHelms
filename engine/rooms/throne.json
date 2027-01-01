@@ -204,6 +204,11 @@
       "become": "{T} shudders, and begins to breathe."
     },
     {
+      "rune": "leal me mu",
+      "noun": "breathless person",
+      "one": "someone with no breath left"
+    },
+    {
       "rune": "lep",
       "noun": "living thing",
       "one": "a small warm body"
@@ -262,6 +267,12 @@
       "Dust turns over in the light.",
       "You rest your head on your knees, and some of the breath comes back."
     ],
-    "new": "Where there was only floor, there is {one}."
+    "new": "Where there was only floor, there is {one}.",
+    "winded": "{T} sways, and looks at nothing.",
+    "my breath": [
+      "The last of your breath goes out with the song, and the room tilts.",
+      "Air finds its way back into you, cold at first."
+    ],
+    "me": "Your hands come up in front of you, and they aren't the hands you know."
   }
 }

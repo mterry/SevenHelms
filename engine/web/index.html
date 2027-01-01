@@ -67,7 +67,7 @@ const name=t=>{
   const holder=held(t)&&thing(now,t.in);if(holder)return`the ${kind(t)} in ${name(holder)}`;
   if(t.beside)return room.names[t.id]||(now.here===1?'the way out':'the dark');
   const n=room.names[t.id];
-  return !n?'the '+kind(t):first[t.id]===undefined||first[t.id]===t.kind?n:`the ${kind(t)} that was ${n}`};
+  return !n?'the '+kind(t):first[t.id]===undefined||first[t.id]===t.kind||kind(t)==='breathless person'&&kind({kind:first[t.id]})==='person'?n:`the ${kind(t)} that was ${n}`};
 const say=(s,t)=>{const n=t?name(t):'';return s.replaceAll('{t}',n).replaceAll('{T}',n[0]?.toUpperCase()+n.slice(1))};
 function tell(a,b){
   const T=room.telling,o=[];now=a;
@@ -76,6 +76,9 @@ function tell(a,b){
     const was=thing(a,t.id),self=t.id===b.me;if(t.id===b.here||t.id===a.here||!t.beside&&t.in!==b.here)continue;
     if(!was){if(a.here===b.here)o.push(t.beside?T.way:room.kinds[t.kind]?.new||T.new.replace('{one}',room.kinds[t.kind]?.one||'something'));continue}
     if(was.sings&&!t.sings)o.push(self?T.dead:say(t.form&&t.breath?T.living:t.kind===was.kind||t.form===0?T.gone:room.kinds[t.kind]?.become||T.gone,was));
+    else if(self&&was.kind!==t.kind&&kind(was)==='person'&&kind(t)==='breathless person')o.push(T['my breath'][0]);
+    else if(self&&was.kind!==t.kind)o.push(kind(was)==='breathless person'&&kind(t)==='person'?T['my breath'][1]:T.me);
+    else if(was.kind!==t.kind&&kind(t)==='breathless person')o.push(say(T.winded,was));
     else if(was.kind!==t.kind&&!t.beside)o.push(say(kind(t)==='person'?T.person:kind(t)==='living thing'?T.living:room.kinds[t.kind]?.become||T.quiet,was));
     else if(t.form<was.form)o.push(say(self?T.hurt:T.broken,was));
     else if(!self&&t.sings&&t.breath>was.breath+1)o.push(say(T.gift,was));
@@ -108,6 +111,7 @@ const glow='<path d="M-20-34q-8-10 0-20M0-40q-8-10 0-20M20-34q-8-10 0-20" fill="
 Object.assign(SHAPE,{'glowing stone':SHAPE.stone.replaceAll('#7c6a72','#c2452b').replaceAll('#a08f98','#e8703c')+glow,'wet stone':SHAPE.stone+'<path d="M-12-14q-5 8 0 10 5-2 0-10zM12-18q-5 8 0 10 5-2 0-10z" fill="#6cc0dc"/>',pumice:SHAPE.stone+'<g fill="#4d4048"><circle cx="-10" cy="-12" r="4"/><circle cx="8" cy="-20" r="5"/><circle cx="18" cy="-8" r="3"/></g>',
   'living stone':SHAPE.stone+'<path d="M-10-16h6M10-16h6" stroke="#fff" stroke-width="4"/>','glowing clay':SHAPE.clay.replace('#a57a58','#c2552b')+glow,'steaming mud':SHAPE.mud+vapour,'steaming water':SHAPE.water+vapour,steam:SHAPE.mist+vapour,
   'burning tree':SHAPE.tree+`<g transform="translate(0 -70) scale(1.2)">${SHAPE.fire}</g>`,'burning plant':SHAPE.plant+`<g transform="translate(0 -20)">${SHAPE.fire}</g>`});
+SHAPE['breathless person']=SHAPE.person.replaceAll('#d9a98a','#b7a7a4');
 const THRONE=`<path d="M-46 0v-104l16-30 14 22 16-34 16 34 14-22 16 30V0z" fill="#8a6f3a"/><path d="M-30 0v-84h60V0z" fill="#5d2536"/><path d="M-50 0v-40h22V0zM28 0v-40h22V0z" fill="#a98a4b"/>`;
 function draw(){
   const lit=now.things.filter(t=>t.breath&&!t.form&&t.id!==now.here&&!t.beside).reduce((n,t)=>n+t.breath,0),glow=Math.min(.5,lit/120),inside=now.here===1;let k=0;
