@@ -103,6 +103,70 @@ fn every_test_of_the_language_comes_out_the_same() { replay("scenarios") }
 fn so_do_random_songs_in_random_rooms() { replay("wild") }
 
 #[test]
+fn the_first_song_comes_out_the_same() { replay("first_song") }
+
+/// The First Song in runes is the proof of the world: each proved step claims something the world denies before it and confirms after it.
+#[test]
+fn the_first_song_proves_what_it_says() {
+    let song: Value = serde_json::from_slice(&std::fs::read("../review/first-song.json").unwrap()).unwrap();
+    let mut w = World::new(Ways { calling: true, ..Ways::default() });
+    w.words.clear();                // every word has to be named by the song itself
+    let (place, first, mut teller) = (1, 2, 2);
+    let mut told = all(&song["recording"]).iter();
+    let mut proved = vec![];
+    for beat in all(&song["beats"]) {
+        let b = n(&beat["n"]);
+        let lights = |w: &World| w.things.iter().filter(|(i, t)| t.q[1] > 0 && t.q[0] == 0 && !t.song && !t.place && w.things.values().any(|u| u.at == **i)).count();
+        let lit = lights(&w);
+        // a trial is sung in a copy of the world, so asking changes nothing
+        let claim = |w: &World, teller: u64| -> Option<bool> {
+            let mut w = w.clone();
+            let people = |w: &World| w.things.values().filter(|t| t.song).count();
+            Some(match b {
+                9 => w.things.clone().keys().any(|i| *i != place && w.ask(teller, *i, "le pi mu pe la mu") == Ok(true)),
+                13 => {
+                    let p = w.add(place, true, [3, 9, 9, 0]);
+                    let _ = w.sing(teller, p, "lo le lom mu lu");
+                    w.things[&p].q[0] == 3
+                }
+                16 => people(&w) == 7 + 1,
+                22 => w.things.contains_key(&5) && w.ask(teller, 5, "pe le la mu") == Ok(true),
+                24 => {
+                    let before = w.next;
+                    let _ = w.sing(teller, place, "ma la le pi mu pe la mu le me pe mu mu mu pu");
+                    !(w.things.len() >= 2 && w.things.get(&(before + 1)).is_some_and(|t| t.at == before))
+                }
+                28 => !w.things[&first].song,
+                43 => lights(&w) > lit,
+                _ => return None,
+            })
+        };
+        let before = claim(&w, teller);
+        for _ in all(&beat["lines"]) {
+            let mut c = told.next().unwrap();
+            while c[0] != "sing" {
+                let q = &c[1];
+                if c[0] == "place" { assert_eq!(w.place(0, n(q)), n(&c[2])) }
+                else {
+                    teller = w.add(n(&q["at"]), true, [n(&q["le"]), n(&q["pe"]), n(&q["te"]), 0]);
+                    w.things.get_mut(&teller).unwrap().busy = false;
+                    assert_eq!(teller, n(&c[2]));
+                }
+                c = told.next().unwrap();
+            }
+            assert_eq!(w.sing(n(&c[1]), n(&c[2]), c[3].as_str().unwrap()).is_ok(), c[4] == true, "step {b}: {}", c[3]);
+        }
+        let after = claim(&w, teller);
+        if !beat["claim"].is_null() {
+            assert_eq!((before.unwrap_or(false), after), (false, Some(true)), "step {b} claims {}", beat["claim"]["on"]);
+            if beat["state"] == "proved" { proved.push(b) }
+        }
+    }
+    assert!(told.next().is_none());
+    assert_eq!(proved, [9, 13, 22, 24, 28, 43], "42 was already true before it was sung");
+}
+
+#[test]
 fn a_world_reads_back_as_it_was_written() {
     let mut w = World::new(Ways::default());
     let r = w.place(0, 4000);

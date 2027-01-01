@@ -1,0 +1,20 @@
+{
+ "pulls": [
+  15
+ ],
+ "title": "The review reads from the top down",
+ "says": "The review starts with the architecture, then the language, then the First Song in runes as the proof of both. Single changes come last. The engine now checks the proof itself: if a later change breaks a step that was proved, a test fails.",
+ "principles": {
+  "simple": "You can judge the whole without reading about a single fix.",
+  "songs": "The proof starts from an empty place and one singer, and uses only the song's own words."
+ },
+ "scenes": [],
+ "tests": [
+  "the_first_song_proves_what_it_says",
+  "the_first_song_comes_out_the_same"
+ ],
+ "unsure": [
+  "Nothing to play here. It's about this page.",
+  "Seven architecture choices may still be too many for a first look."
+ ]
+}

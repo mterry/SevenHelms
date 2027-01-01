@@ -2,8 +2,8 @@
 """Puts each change in front of the person who decides. See review/README.md.
 
 review.py check BASE HEAD [PULL]      every pull request between BASE and HEAD is explained, and every test it names exists
-review.py make  BASE HEAD OUT MORE    play the changes before and after, run the tests, and write the page into OUT. MORE is a folder with
-                            first-song.json and language.json, and words.json, which stays out of the repository
+review.py make  BASE HEAD OUT [WORDS] play the changes before and after, run the tests, and write the page into OUT.
+                            WORDS is a file of what the person has said about each principle; it stays out of the repository
 review.py approve BASE HEAD           write down that the person approved exactly this
 review.py gate  BASE HEAD             refuse unless exactly this was approved
 """
@@ -52,7 +52,7 @@ def results():
     with ThreadPoolExecutor() as x: a,b=x.submit(a),x.submit(b); a,b=a.result(),b.result()
     o={n.split('::')[-1]:r=='ok' for n,r in re.findall(r'^test (\S+) \.\.\. (\w+)',a,re.M)}
     o.update({n:r=='pass' for r,n in re.findall(r'^(pass|FAIL) (\w+)',b,re.M)}); return o
-def make(base,head,out,more):
+def make(base,head,out,words=None):
     M=merged(base,head); C=[c for c in changes() if any(n in M for n in c['pulls'])]; os.makedirs(out,exist_ok=True)
     ends={c['id']:(M[min(n for n in c['pulls'] if n in M)][0],M[max(n for n in c['pulls'] if n in M)][1]) for c in C}
     shas=sorted({s for e in ends.values() for s in e})
@@ -67,7 +67,7 @@ def make(base,head,out,more):
         return json.loads(run('node',HERE+'/scenes.cjs',dist[sha],f.name,f'{out}/{c["id"]}-{which}'))
     jobs=[(c,w,ends[c['id']][i]) for c in C for i,w in enumerate(('before','now'))]
     with ThreadPoolExecutor(3) as x: played=list(x.map(play,jobs))
-    ran=results(); pr=load('principles.json'); also=lambda n,d:json.load(open(f'{more}/{n}.json')) if os.path.exists(f'{more}/{n}.json') else d; said=also('words',{}); song=also('first-song',None); first=load('architecture.json'); lang=also('language',None)['choices']
+    ran=results(); pr=load('principles.json'); said=json.load(open(words)) if words else {}; song=load('first-song.json'); first=load('architecture.json'); lang=load('language.json')['choices']; del song['recording']
     for p in pr: p['words']=said.get(p['id'],[])
     for i,c in enumerate(C): c.update(before=played[2*i],now=played[2*i+1],at=ends[c['id']][1][:12])
     for c in first: c['changes']=[x for x in c['changes'] if x in {y['id'] for y in C}]

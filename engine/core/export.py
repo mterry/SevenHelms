@@ -84,6 +84,13 @@ def corners():
                 for l in laws: w.law(r,l)
                 w.t[a].did.append(assemble(test_core.FIRED)); w.sing(b,b,f'lo pi to {test_core.SEEN(test_core.FIRED)} pu mu to po le pa pa mu lu mu mu'); w.t[a].owe=owe
                 w.sing(a,b,test_core.SHOW(test_core.FIRED)); w.sing(a,a,f'ma {test_core.SEEN(test_core.FIRED)} pu'); w.sing(a,c,test_core.HIT)
+def proof():
+    """The First Song in runes, every line from an empty place, as review/first-song.json writes it down."""
+    w=World(True); w.words={}
+    for c in json.load(open(HERE+'/../../review/first-song.json'))['recording']:
+        if c[0]=='place': assert w.place(c[1])==c[2]
+        elif c[0]=='singer': i=w.add(c[1]['at'],le=c[1]['le'],pe=c[1]['pe'],te=c[1]['te'],song=True); w.t[i].busy=False; assert i==c[2]
+        else: assert bool(w.sing(*c[1:4]))==c[4],c
 def machine(n):
     R=random.Random(3); o=[]
     def t(d): k=R.random(); return L if d==0 or k<.25 else (t(d-1),) if k<.5 else (t(d-1),t(d-1))
@@ -97,4 +104,4 @@ if __name__=='__main__':
     for n in('sing','law','turn','ask','price'): watch(n)
     for f in test_core.T: LIMIT[0]=len(B.ops)+300; f()          # a test that sings thousands of random songs is heard for the first 300, and the wild ones below do the rest
     LIMIT[0]=10**9
-    k=len(B.ops); save('scenarios',ops=B.ops); B.__init__(); odd=wild(int(sys.argv[1]) if len(sys.argv)>1 else 600,1); corners(); save('wild',ops=B.ops); print(k,'operations from the tests,',len(B.ops),'wild ones; the model stumbled on',odd)
+    k=len(B.ops); save('scenarios',ops=B.ops); B.__init__(); odd=wild(int(sys.argv[1]) if len(sys.argv)>1 else 600,1); corners(); save('wild',ops=B.ops); w=len(B.ops); B.__init__(); proof(); save('first_song',ops=B.ops); print(k,'operations from the tests,',w,'wild ones,',len(B.ops),'lines of the First Song; the model stumbled on',odd)
