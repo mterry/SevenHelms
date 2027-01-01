@@ -2,7 +2,7 @@
 
 A shared world made of songs. This step is one space, one person and no network: the log, the state, the place where songs run, and tests for all of it. The throne room runs on it.
 
-Nothing in the engine knows what fire, a wall or a death is. Those are songs, kept in `rooms/` as data, and read by programs that are data too (`core/core.cbor`).
+Nothing in the engine knows what fire, a wall or a death is. Those are songs, kept in `rooms/` and `cases/` as data, and read by programs that are data too (`core/core.cbor`).
 
 Materials are the same. Mud is water that holds a stone (`leal leip mu`), a plant is mud that holds a life, steam is fire that holds water. A room's `kinds` only give such things a name, a look and a line of prose; the first one that fits is used.
 
@@ -25,6 +25,10 @@ Materials are the same. Mud is water that holds a stone (`leal leip mu`), a plan
 | `src/solo.rs`, `src/web.rs` | One person playing alone, and the door a browser uses |
 | `core/` | The model of the language in Python, and the script that records what it does |
 
+## Use cases
+
+Each file in `cases/` is one thing a person should be able to do: the space it happens in, and the spells that do it, with what each costs and leaves behind. `tests/cases.rs` plays it, and the page shows the same file as a list of things to try. A song that works is written in the player's spell book. A new use case is a new file, and the old ones keep being played, so the world grows without starting again.
+
 ## Standards
 
 CBOR in its deterministic form (RFC 8949), COSE signatures (RFC 9052) with Ed25519 (RFC 8032, RFC 9864), BLAKE3 fingerprints, WebAssembly.
@@ -43,6 +47,7 @@ The browser build needs `rustup target add wasm32-unknown-unknown`.
 
 - `tests/matches_the_model.rs` replays programs, songs and turns recorded from the language's own model, including random ones. Answers, step counts and the whole state have to match.
 - `tests/log.rs` cuts the log short, changes bytes, drops and moves turns, forges and repeats songs, and plays the throne room to its way out.
+- `tests/cases.rs` plays every use case as it is written, and then lives its log again.
 - `tests/browser.cjs` plays the page in a real browser and compares its world with the one the native engine makes from the same songs.
 - After a change to the model, run `python3 core/export.py` and commit what it writes. The automatic checks fail if that was forgotten.
 

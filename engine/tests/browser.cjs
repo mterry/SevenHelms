@@ -13,7 +13,7 @@ const PLAY = [[3, 'le lom mu peal mu'], [5, 'le lom mu leip pu'], null, [2, 'lo 
   page.on('pageerror', e => wrong.push(e.message));
   // a known key, so that the native engine can make the same world
   await page.addInitScript(() => { crypto.getRandomValues = a => a.fill(7); Date.now = () => 0 });
-  await page.goto(`http://localhost:${server.address().port}/`);
+  await page.goto(`http://localhost:${server.address().port}/#throne`);
   await page.waitForSelector('#faces button');
   const state = () => page.evaluate(() => document.getElementById('state').textContent);
   const last = () => page.evaluate(() => document.querySelector('#told p:last-child').textContent);
@@ -46,10 +46,27 @@ const PLAY = [[3, 'le lom mu peal mu'], [5, 'le lom mu leip pu'], null, [2, 'lo 
   await page.click('#sing');
   assert.ok((await last()).endsWith(told['my breath'][0]));
   // a room from another engine is set aside, and the page says so
-  await page.evaluate(() => { const k = Object.keys(localStorage)[0], s = JSON.parse(localStorage.getItem(k)); s.log = '00000006' + 'x'; localStorage.setItem(k, JSON.stringify(s)) });
+  await page.evaluate(() => { const k = 'seven-helms-throne-1', s = JSON.parse(localStorage.getItem(k)); s.log = '00000006' + 'x'; localStorage.setItem(k, JSON.stringify(s)) });
   await page.reload();
   await page.waitForSelector('#faces button');
   assert.match(await page.evaluate(() => document.getElementById('told').textContent), /set aside/);
+  // the use cases, played only by pressing what the page shows
+  const cases = JSON.parse(fs.readFileSync(path.join(dist, 'cases.json')));
+  for (const [i, c] of cases.entries()) {
+    await page.click(`[data-go="case-${i + 1}"]`);
+    for (const [k, spell] of c.spells.entries()) {
+      await page.click(`[data-try="${k}"]`);
+      await page.click('#sing');
+      assert.strictEqual(await page.locator('#try li.done').count(), k + 1, `${spell.name} did not go in the book: ${await last()}`);
+    }
+    const end = await state();
+    await page.reload();
+    await page.waitForSelector(`[data-go="case-${i + 1}"][aria-pressed=true]`);
+    assert.strictEqual(await state(), end, 'reloading lost something');
+    assert.strictEqual(await page.locator('#book [data-page]').count(), c.spells.length);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the page is wider than a phone');
+    if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-${i + 1}.png`, fullPage: true });
+  }
   assert.deepStrictEqual(wrong, []);
   console.log('the page plays, reloads, and agrees with the native engine:', here.slice(0, 16));
   await browser.close(); server.close();
