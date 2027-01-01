@@ -133,7 +133,7 @@ function furnish(r){
   ask({do:'begin',room,key:'01'.repeat(32)});first=Object.fromEntries(look().things.map(t=>[t.id,t.kind]));}
 function begin(fresh){
   const old=fresh?null:store.get();furnish(old?.room||file);
-  if(old?.log)try{const r=ask({do:'resume',log:old.log,key:old.key});save={...old,...r};lines=old.lines||[];face=old.face||0;$('song').value=old.song||'';now=look();show();return}catch(e){furnish(file);store.set({...old,broken:true});try{localStorage.setItem(SAVE+'-broken',JSON.stringify(old))}catch{}lines=[{text:'The old log could not be read, so this is a new room.'}]}
+  if(old?.log)try{const r=ask({do:'resume',log:old.log,key:old.key});save={...old,...r};lines=old.lines||[];face=old.face||0;$('song').value=old.song||'';now=look();show();return}catch(e){furnish(file);store.set({...old,broken:true});try{localStorage.setItem(SAVE+'-broken',JSON.stringify(old))}catch{}lines=[{text:/OtherEngine/.test(e.message)?'Your old room was founded on an older engine, which this page no longer has. It is set aside, and this is a new one.':'The old log could not be read. It is set aside, and this is a new room.'}]}
   else lines=[];
   const key=[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,'0')).join('');
   save={key,room,...ask({do:'begin',room,key})};face=2;$('song').value='';lines.push({text:room.enter});now=look();show();keep()}

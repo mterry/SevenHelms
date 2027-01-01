@@ -39,6 +39,11 @@ const PLAY = [[3, 'le lom mu peal mu'], [5, 'le lom mu leip pu'], null, [2, 'lo 
   assert.strictEqual(await state(), here);
   assert.ok(await page.evaluate(() => document.querySelectorAll('#laws li').length) > 1, 'the page shows laws this room was not founded with');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the page is wider than a phone');
+  // a room from another engine is set aside, and the page says so
+  await page.evaluate(() => { const k = Object.keys(localStorage)[0], s = JSON.parse(localStorage.getItem(k)); s.log = '00000006' + 'x'; localStorage.setItem(k, JSON.stringify(s)) });
+  await page.reload();
+  await page.waitForSelector('#faces button');
+  assert.match(await page.evaluate(() => document.getElementById('told').textContent), /set aside/);
   assert.deepStrictEqual(wrong, []);
   console.log('the page plays, reloads, and agrees with the native engine:', here.slice(0, 16));
   await browser.close(); server.close();

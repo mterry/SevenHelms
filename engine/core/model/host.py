@@ -63,9 +63,9 @@ class World:
         o=[i for i,t in s.t.items() if t.at==here]; o+=[i for i,t in s.t.items() if t.at in o]; return o+[j for j in s.t[here].joined if j not in o]+[here]
     def view(s,lo,po,to,faced,here,event=None):
         """Things get short numbers that mean nothing outside this run, the ones in the song first, so nobody's price depends on when they arrived."""
-        near=s.near(here); s.nums=list(dict.fromkeys([i for i in (po,faced,event and event[2] if event and event[0] in(1,3,6) else None,lo,to) if i in near or i==po and i in s.t]+near)); away=[i for i in s.nums if i not in near]; no={x:nat(k+1) for k,x in enumerate(s.nums)}; no_=lambda i:no.get(i,L)
+        near=s.near(here); s.nums=list(dict.fromkeys([i for i in (po,faced,event and event[1],event and event[2] if event and event[0] in(1,3,6) else None,lo,to) if i in near or i in s.t and i in(po,event and event[1])]+near)); away=[i for i in s.nums if i not in near]; no={x:nat(k+1) for k,x in enumerate(s.nums)}; no_=lambda i:no.get(i,L)
         th=lambda i:(no[i],(tuple2([nat(s.t[i].q[k]) for k in Q]),((K,(K,)) if i in away else (K,K) if i in s.t[here].joined else no_(s.t[i].at),(K if s.t[i].song else L,lst([d for d in s.t[i].did])))))
-        was=lambda e:L if e[2] is None else (no_(e[1]),(tuple2([nat(x) for x in e[2][1]]),(no_(e[2][0]),(K if e[2][2] else L,lst(e[2][3])))))
+        was=lambda e:L if e[2] is None else (no_(e[1]),(tuple2([nat(x) for x in e[2][1]]),((K,K) if here in e[2][4] else no_(e[2][0]),(K if e[2][2] else L,lst(e[2][3])))))
         ev=L if event is None else (nat(event[0]),(no_(event[1]),no_(event[2]) if event[0] in(1,3,6) else was(event) if event[0]==2 else nat(event[2])))
         return (L,((no_(lo),(no_(po),(no_(to),(no_(faced),(no[here],ev))))),lst([th(i) for i in s.nums])))
     def go(s,prog,song,view,fuel):
@@ -158,9 +158,9 @@ class World:
             elif op=='join':
                 if i==here: return undo('a place is already itself')
                 if i not in snap[0]: t.at=s.t[here].at      # a new place lies beside this one, not in it
-                s.join(here,i); ev.append((2,i,0))
+                s.join(here,i); ev+=[(2,i,0,here),(2,here,0,i)]
             elif op=='part':
-                if i in s.t[here].joined: s.t[here].joined.remove(i); s.t[i].joined.remove(here); ev.append((2,i,0))
+                if i in s.t[here].joined: s.t[here].joined.remove(i); s.t[i].joined.remove(here); ev+=[(2,i,0,here),(2,here,0,i)]
             elif op=='tie':
                 j=who(y)
                 if j not in s.t or j==i: return undo('nowhere')
@@ -175,8 +175,8 @@ class World:
         out=[]; seen=set()                              # one 'is not as it was' for each thing, with how it was before this line
         for e in ev:
             if e[0]!=2: out.append(e)
-            elif e[1] not in seen:
-                seen.add(e[1]); o=snap[0].get(e[1]); out.append((2,e[1],o and (o[1],[o[2][k] for k in Q],o[3],list(o[7]))))
+            elif (e[1],e[3:]) not in seen:
+                seen.add((e[1],e[3:])); o=snap[0].get(e[1]); out.append((2,e[1],o and (o[1],[o[2][k] for k in Q],o[3],list(o[7]),list(o[6])),*e[3:]))
         if not law:                                     # what a singer or a creature does is judged before it stands. What a place's law does is not
             no,n=s.judged([e for e in out if e[0]==2],by,doer); s.late+=n
             if no: return undo('refused')
@@ -199,13 +199,16 @@ class World:
             if r and any(q[0]=='refuse' for q in s.requests(r)): return True
         return False
     # ---- who listens: what carries a rule hears what happens to itself; a place hears everything in it
+    def round(s,e):
+        """The places whose laws hear it. A way between two places is heard at both ends: the event says from which end (e[3]) it is seen."""
+        return list(dict.fromkeys([e[3]]+s.scope(e[3]))) if len(e)>3 else s.scope(e[1])
     def listeners(s,i,e):
-        o=[]
-        for g in dict.fromkeys(([i] if i not in s.scope(i) else [])+([e[2]] if e[0] in(1,3,6) and e[2] in s.t else [])+s.scope(i)):
+        o=[]; own=([i] if i not in s.scope(i) else [])+([e[2]] if e[0] in(1,3,6) and e[2] in s.t else []) if len(e)==3 else []
+        for g in dict.fromkeys(own+s.round(e)):
             o+=[(g,r,m) for r,m,k in s.t[g].rules if k==4 or k==(e[0] or 5) or k==6 and e[0]==2]
         return o
     def wake(s,g,rule,maker,by,e):
-        k,x,y=e; r,n=s.go(s.core[1],rule,s.view(maker if maker in s.t else g,by,g,x,s.scope(x)[0],e),1<<20); return r,n
+        r,n=s.go(s.core[1],rule,s.view(maker if maker in s.t else g,by,g,e[1],s.round(e)[0],e),1<<20); return r,n
     def pay(s,by,steps):
         """Steps are breath: it goes from the one whose run it is to the place."""
         if s.free or by is None: return True
@@ -218,7 +221,7 @@ class World:
             if e[1] not in s.t: continue
             for g,rule,maker in s.listeners(e[1],e):
                 if refuses(rule): continue
-                law=g in s.scope(e[1]); payer=by if by is not None else (None if law else g)
+                law=g in s.round(e); payer=by if by is not None else (None if law else g)
                 if payer is not None and s.t[payer].q['pe']<=0: continue
                 r,n=s.wake(g,rule,maker,doer if doer is not None or law else g,e); s.pay(payer,n)
                 if r:
@@ -230,7 +233,7 @@ class World:
         r,n=s.wake(e[1],node('mu',node('mu',R['pi'],deed),REFUSE),e[1],doer,e); s.late+=n; s.pay(by,n); return bool(r)
     def strike(s,me,x,n=1):
         """A blade, not a song: nobody sings, so nobody is its doer in a law."""
-        t=s.t[x]; o=(t.at,[t.q[k] for k in Q],t.song,list(t.did)); n=min(n,t.q['le'])
+        t=s.t[x]; o=(t.at,[t.q[k] for k in Q],t.song,list(t.did),list(t.joined)); n=min(n,t.q['le'])
         if n: t.q['le']-=n; s.settle([(3,me,x),(2,x,o)],None)
     def key(s,q,by):
         r,n=run(KEYOF,q,1<<20); s.steps+=n; s.pay(by if s.t[by].song else None,n); return unnat(r)

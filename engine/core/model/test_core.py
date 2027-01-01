@@ -255,6 +255,32 @@ def born_marked_is_marked():                               # a character made by
     w,r,a,b=wild(); town=w.place(500); w.join(r,town); w.law(town,f'pi lem {UNMAKE} mu mom pu mu me la mu mi mu')
     child=w.add(r,song=True,did=[assemble(UNMAKE)],le=3,pe=200,te=200); assert not w.sing(child,child,'lo mom pu') and w.t[child].at==r and w.sing(b,b,'lo mom pu')
     w.sing(a,b,'ma la lem pu'); new=max(w.t); assert w.t[new].song and not w.t[new].did                          # a person made by a song is born with nothing
+NOWAY='pi ma la mom pu mu me la mu mi mu'                  # when nothing becomes a path, refuse
+@test
+def a_place_can_forbid_new_ways():
+    def go(*laws,sings='ma la mom pu',joined=False):
+        w,r=room(*laws); a=person(w,r); f=w.add(r,pe=3); n=len(w.t); q=None
+        if joined: q=w.place(50); w.join(r,q); n+=1
+        ok=w.sing(a,f,sings); return ok,len(w.t)-n,w.t[r].joined,w,a,f
+    assert go()[:2]==(True,1); ok,new,j,w,a,f=go(NOWAY); assert not ok and new==0 and j==[] and w.why=='refused' and w.t[a].q['pe']<200 and not w.sing(a,f,'lo mom pu')
+    ok,new,j,w,a,f=go(NOWAY,'pi peal leal pu mu ma la mom pu mu mi mu',sings='le lom mu leal pu'); assert ok and len(j)==1 and w.sing(a,f,'lo mom pu')       # the place's own law still opens one
+    assert go(NOWAY,joined=True,sings='lo mom pu')[0]                                                             # an old way stays open
+    ok,_,j,w,_,_=go('pi mom mom la pu mu me la mu mi mu',joined=True,sings='mo mom la mu'); assert not ok and len(j)==1                                       # and a way can be kept from closing
+    assert go(joined=True,sings='mo mom la mu')[2]==[]
+@test
+def both_ends_judge_a_new_way():                           # opened from a place inside, heard by the place around it, and by the place it leads to
+    w,r=room(NOWAY); hut=w.add(r,le=1); w.add(hut,pe=5); a=person(w,hut); assert not w.sing(a,a,'ma la mom pu') and not w.t[hut].joined
+    w,r=room(); q=w.add(r,le=1); w.law(q,'pi ma mom pu mu me la mu mi mu'); a=person(w,r); assert not w.sing(a,q,'mo le lom mu mu') and not w.t[q].joined
+@test
+def a_place_can_ask_a_price_for_a_new_way():               # ten breath, or no way
+    TOLL='pi ma la mom pu mu po pe pa te mu mo pe pa te mu pu mu mi mu'; POOR='pi ma la mom pu mu pi po pe pa te mu la mu me la mu mu mi mu'
+    def go(pe): w,r=room(TOLL,POOR); a=person(w,r,pe=pe); t=w.breath(); ok=w.sing(a,a,'ma la mom pu'); assert w.breath()==t; return ok,pe-w.t[a].q['pe'],len(w.t[r].joined)
+    free=(lambda w_r:(person(*w_r),w_r[0])[1])(room()); free=free.price(2,2,'ma la mom pu'); rich=go(200); poor=go(6); assert rich[0] and rich[1]>=10+free and rich[2]==1 and not poor[0] and poor[2]==0,(free,rich,poor)
+@test
+def a_song_that_is_not_stone_rests():
+    w,r=room('pi me la leip li la ti mu mu pi me la leip li la pe ta mu mu la mu mo pe pa pa mu me la leip li la pe pa pa mu pu mu mu mi mu'); a=person(w,r,pe=5); b=person(w,r,pe=5); w.t[b].q.update(pe=0,pi=1)
+    for _ in range(4): w.turn()
+    assert w.t[a].q['pe']==8 and w.t[b].q['pe']==0,(w.t[a].q,w.t[b].q)
 @test
 def running_out_of_breath_is_not_a_death():
     for laws in((MARK,),(MARK2,),(MARK2,HAVEN),(MARK,'pi lem lem la pu mu me la mu mi mu')):
