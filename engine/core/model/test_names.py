@@ -110,5 +110,10 @@ def what_the_world_takes_is_said_too():                          # a burnt tree 
 @test
 def a_body_is_not_water_or_stone():
     w,r=room(DIE1); a=person(w,r); p,=sung(w,a,r,'ma la lem pu'); w.law(r,'pi lem pi mu mu lem pe pa pa mu mo pe pa pa mu pu mu mi mu'); w.turn(); assert w.t[p].q['pe']==0 and not any(w.ask(a,p,n) for n in('leal','leip','lem','lep','lial'))
+@test
+def a_law_is_read_once_when_it_is_taught():                     # whoever teaches it pays for the reading, and nobody who wakes it pays for that again
+    L_='pi me po la mu me la le la li leip li pu mu po po me po la mu me la le la li leip li pu mu pu mu mi mu'; read=World().read; c=World().core[1]
+    w,r=room(); a=person(w,r); q=assemble(L_,w.words)[1][0]; b=w.t[a].q['pe']; assert w.sing(a,a,L_); k=read(c,q)[1]; assert b-w.t[a].q['pe']>=k//UNIT>5
+    w.steps=0; w.wake(r,q,a,a,(2,a,(r,[3,200,200,0],True,[],[])),True); once=w.steps; w.steps=0; w.wake(r,q,a,a,(2,a,(r,[3,200,200,0],True,[],[])),False); assert w.steps==once+k and once<k//3,(once,k)
 if __name__=='__main__':
     for k in range(len(T)): n,r,s=one(k); print(r[:4],n,s,r[4:])

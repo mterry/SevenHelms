@@ -551,6 +551,20 @@ def one(k):
     try: f(); r='pass'
     except Exception as e: r=f"FAIL {type(e).__name__} {str(e)[:160]} line {[x.lineno for x in traceback.extract_tb(e.__traceback__) if 'test_core' in x.filename][-1]}"
     return f.__name__,r,round(time.time()-t,1)
+@test
+def the_law_that_says_more_wins():
+    """A broad law can't unmake what a more exact one made of a thing in the same moment, whichever is older. Of two that say as much, the older wins."""
+    STONE='pi le peal mu mu le leip pu mu mi mu'; STAYS='pi leal peal mu mu leal leal pu mu mi mu'; HARDENS='pi leal peal mu mu leal leip pu mu mi mu'
+    def burn(*laws):
+        w,r=room(*laws); a=person(w,r); x=w.add(r,le=1); w.add(r,pe=3); assert w.sing(a,x,'le lom mu peal mu'),w.why; return w.t[x].q['pi']>0
+    assert burn(STONE) and burn(HARDENS) and not burn(STAYS)
+    assert not burn(STONE,STAYS) and not burn(STAYS,STONE)          # careful wording beats a broad law
+    assert burn(HARDENS,STAYS) and not burn(STAYS,HARDENS)          # and age settles the rest
+@test
+def or_lets_more_through_and_neither_does_not():
+    x=lambda s:exact(assemble(f'pi {s} mu me la mu'))
+    assert x('ma')==0<x('peal')<x('peal leip mu') and x('peal leal li')==x('peal') and x('le pe li la')>x('le pe mu la') and x('le la')==x('le')
+    assert exact(assemble('pi peal mu pi peal mu me la mu mu'))==x('peal')          # saying it twice adds nothing
 if __name__=='__main__':
     from multiprocessing import Pool
     want=[k for k,f in enumerate(T) if not [a for a in sys.argv[1:] if a!='calls'] or any(a in f.__name__ for a in sys.argv[1:])]
