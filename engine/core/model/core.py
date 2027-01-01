@@ -83,8 +83,11 @@ WHOSE=['lo','po','to']; Q3=['le','pe','te','pi']
 # is this an amount: two breath, all my breath, enough breath, the singer's breath
 AMOUNT=ev(lam('d',case('d',dict(pa=lambda a,b:L,mu=lambda a,b:both(oneof(a,Q3),oneof(b,WHOSE+['ma','ta']))),K)))
 # is this a quality of the thing itself, rather than another thing that it holds or touches
-QUAL=fix(lam('d',case('d',dict(pu=lambda a,b:L,rune=lambda a,b:oneof('d',['le','pe','te','pi','me','ti']),pa=lambda a,b:oneof(a,['le','pe','te','pi','me']),la=lambda a,b:either(oneof(a,WHOSE),ME(a)),mu=lambda a,b:either(both(eq(a,R['me']),ME(b)),A(AMOUNT,'d'))),K)))
-MOM=node('mu',R['mo'],R['mo']); BESIDE=fork(K,K); AWAY=fork(K,(K,)); PLACE=(K,); LOM=node('mu',R['lo'],R['mo']); LELOM=node('mu',R['le'],LOM); MEP=node('mu',R['me'],R['pe']); NOTHING=node('la',R['ma']); REFUSE=node('la',R['me'])
+# a deed with a refusal: it was tried, and refused
+REFUSE=node('la',R['me'])
+def tried(a,b): return iff(eq(b,REFUSE),either(eq(fst(a),TAG['pu']),eq(fst(a),TAG['lu'])),K)
+QUAL=fix(lam('d',case('d',dict(pu=lambda a,b:L,rune=lambda a,b:oneof('d',['le','pe','te','pi','me','ti']),pa=lambda a,b:oneof(a,['le','pe','te','pi','me']),la=lambda a,b:either(oneof(a,WHOSE),ME(a)),mu=lambda a,b:iff(tried(a,b),L,either(both(eq(a,R['me']),ME(b)),A(AMOUNT,'d')))),K)))
+MOM=node('mu',R['mo'],R['mo']); BESIDE=fork(K,K); AWAY=fork(K,(K,)); PLACE=(K,); LOM=node('mu',R['lo'],R['mo']); LELOM=node('mu',R['le'],LOM); MEP=node('mu',R['me'],R['pe']); NOTHING=node('la',R['ma'])
 def without(b): return both(eq(fst(b),TAG['la']),no(eq(fst(fst(snd(b))),TAG['li'])))      # without a thing. 'Neither form nor breath' is air, a thing
 def is_when(d,f,other): return case(d,dict(mu=lambda a,b:case(a,dict(mu=lambda p,c:iff(eq(p,R['pi']),f(c,b),other)),other)),other)
 # which quality a piece is about
@@ -98,13 +101,13 @@ IS=fix(fun('v t d s',case('d',dict(
     la=lambda a,b:iff(A(QUAL,'d'),either(A(MEMBER,A(ABOUT,a),'s'),no(ME('v','t',a,L))),no(ME('v','t',a,L))),
     pu=lambda a,b:A(HAS,'d',marks('t')),
     li=lambda a,b:either(ME('v','t',a,'s'),ME('v','t',b,'s')),
-    mu=lambda a,b:iff(eq('d',MOM),th('t',lambda _i,am,at,so:eq(at,BESIDE)),who('v',lambda V:iff(A(AMOUNT,'d'),
+    mu=lambda a,b:iff(tried(a,b),A(HAS,'d',marks('t')),iff(eq('d',MOM),th('t',lambda _i,am,at,so:eq(at,BESIDE)),who('v',lambda V:iff(A(AMOUNT,'d'),
         iff(eq(b,R['ma']),L,iff(eq(b,R['ta']),A(GE,A(AMT,a,'t'),A(AMT,R['te'],'t')),
             A(GE,A(AMT,a,'t'),A(AMT,a,A(BYID,iff(eq(b,R['lo']),V['lo'],iff(eq(b,R['po']),V['po'],V['to'])),V['ts']))))),
         iff(A(QUAL,b),both(ME('v','t',b,'s'),ME('v','t',a,fork(A(ABOUT,b),'s'))),
         both(ME('v','t',a,'s'),iff(eq(b,LOM),eq(ident('t'),V['faced']),iff(eq(b,R['mo']),L,
             let(ident('t'),lambda i:let(without(b),lambda w_:let(iff(w_,fst(snd(b)),b),lambda in_:
-                iff(isleaf(A(FIRST,lam('o',both(th('o',lambda _i,am,at,so:eq(at,i)),ME('v','o',in_,L))),V['ts'])),w_,no(w_))))))))))))),K)))
+                iff(isleaf(A(FIRST,lam('o',both(th('o',lambda _i,am,at,so:eq(at,i)),ME('v','o',in_,L))),V['ts'])),w_,no(w_)))))))))))))),K)))
 NAMED=fix(fun('d b',iff(isleaf('b'),L,un('h','t',split('h',lambda n,i:iff(eq(n,'d'),fork(i,L),ME('d','t'))),'b'))))
 HEAD=fix(lam('d',case('d',dict(rune=lambda a,b:'d',pa=lambda a,b:ME(a),la=lambda a,b:ME(a),mu=lambda a,b:ME(a),li=lambda a,b:ME(a)),L)))
 # a place is where things are, and never one of them: it holds breath and has no form, but it isn't a fire
@@ -126,7 +129,7 @@ BECOME=fix(fun('i d',case('d',dict(
     pa=lambda q,n:one(req('least','i',q,n)),
     pu=lambda a,b:one(req('mark','i','d')),
     la=lambda a,b:case(a,dict(rune=lambda x,y:one(req('none','i',a)),li=lambda x,y:A(APPEND,ME('i',fork(TAG['la'],fork(x,L))),ME('i',fork(TAG['la'],fork(y,L))))),one(req('cant'))),
-    mu=lambda a,b:iff(eq('d',MOM),one(req('join','i')),iff(A(AMOUNT,'d'),one(req('cant')),A(APPEND,ME('i',a),is_when(b,lambda x,y:one(req('teach','i',b)),iff(A(QUAL,b),ME('i',b),iff(without(b),L,fork(req('make','i'),A(APPEND,ME(L,b),one(req('done'))))))))))),one(req('cant')))))
+    mu=lambda a,b:iff(tried(a,b),one(req('mark','i','d')),iff(eq('d',MOM),one(req('join','i')),iff(A(AMOUNT,'d'),one(req('cant')),A(APPEND,ME('i',a),is_when(b,lambda x,y:one(req('teach','i',b)),iff(A(QUAL,b),ME('i',b),iff(without(b),L,fork(req('make','i'),A(APPEND,ME(L,b),one(req('done')))))))))))),one(req('cant')))))
 def amount(v,q,t):                                   # (quality,number) of an amount
     return case(q,dict(pa=lambda a,n:fork(a,n),mu=lambda a,b:fork(a,iff(eq(b,R['ma']),A(AMT,a,t),iff(eq(b,R['ta']),A(AMT,R['te'],t),got(A(WHICH,v,b),lambda o:A(AMT,a,o)))))),fork(q,nat(1)))
 def DO_(self):
@@ -172,9 +175,11 @@ def matches(self):
     def become(a,b):                                    # it was a and not b, and now it is b
         return who('v',lambda V:split(V['e'],lambda kind,r:split(r,lambda x,y:iff(eq(kind,nat(2)),got(A(BYID,x,V['ts']),lambda X:
             iff(both(A(IS,'v',X,b,L),iff(isleaf(y),eq(a,NOTHING),both(A(IS,'v',y,a,L),no(A(IS,'v',y,b,L))))),fork(fork(a,x),fork(fork(b,x),L)),L)),L))))
-    return case('d',dict(mu=link,lu=lambda a,b:cut(a,b),pu=lambda a,b:got(cut(a,b,6),lambda r:r,become(a,b)),li=lambda a,b:got(self('v',a),lambda r:r,self('v',b))))
+    def refused(a):                                       # the same question, asked of what was refused
+        return who('v',lambda V:split(V['e'],lambda kind,r:iff(eq(kind,nat(7)),self(fork(V['b'],fork(fork(V['lo'],fork(V['po'],fork(V['to'],fork(V['faced'],fork(V['here'],snd(r)))))),V['ts'])),a),L)))
+    return case('d',dict(mu=lambda a,b:iff(tried(a,b),refused(a),link(a,b)),lu=lambda a,b:cut(a,b),pu=lambda a,b:got(cut(a,b,6),lambda r:r,become(a,b)),li=lambda a,b:got(self('v',a),lambda r:r,self('v',b))))
 MATCH=fix(fun('v d',matches(lambda v,d:ME(v,d))))
-KEY=fix(lam('d',case('d',dict(lu=lambda a,b:nat(3),pu=lambda a,b:nat(6),li=lambda a,b:nat(4),mu=lambda a,b:iff(oneof(b,['pi','ti']),nat(5),iff(A(QUAL,b),nat(2),nat(1)))),nat(4))))   # what kind of happening a rule waits for, worked out once when it is taught. 5 is time, 4 is anything
+KEY=fix(lam('d',case('d',dict(lu=lambda a,b:nat(3),pu=lambda a,b:nat(6),li=lambda a,b:nat(4),mu=lambda a,b:iff(tried(a,b),nat(7),iff(oneof(b,['pi','ti']),nat(5),iff(A(QUAL,b),nat(2),nat(1))))),nat(4))))   # what kind of happening a rule waits for, worked out once when it is taught. 5 is time, 4 is anything
 KEYOF=ev(lam('d',is_when('d',lambda c,then:A(KEY,c),nat(4))))
 def rule(THEN): return ev(fun('s v',is_when('s',lambda c,then:got(A(MATCH,'v',c),lambda b:split('v',lambda _b,r:A(THEN,fork(b,r),then))),L)))
 (SING,THEN),(SING_CALLS,THEN_CALLS)=build(False),build(True); RULE,RULE_CALLS=rule(THEN),rule(THEN_CALLS)

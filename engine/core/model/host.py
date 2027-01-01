@@ -42,7 +42,7 @@ class Thing:
     def __init__(s,at,song=False,**q): s.at=at; s.q={k:q.get(k,0) for k in Q}; s.song=song; s.rules=[]; s.busy=True; s.joined=[]; s.did=[]; s.borne=[]; s.place=False
 CALLING='calls' in sys.argv
 class World:
-    def __init__(s,calls=CALLING): s.core=(SING_CALLS,RULE_CALLS) if calls else (SING,RULE); s.t={}; s.next=1; s.words={w:assemble(d) for w,d in WORDS.items()}; s.steps=0; s.why=''; s.free=False; s.guard=False; s.late=0; s.check=False; s.root=None; s.log=[]
+    def __init__(s,calls=CALLING): s.core=(SING_CALLS,RULE_CALLS) if calls else (SING,RULE); s.t={}; s.next=1; s.words={w:assemble(d) for w,d in WORDS.items()}; s.steps=0; s.why=''; s.free=False; s.guard=False; s.late=0; s.tries=[]; s.answering=False; s.singer=None; s.spent=0; s.purse=float('inf'); s.check=False; s.root=None; s.log=[]
     def add(s,at,song=False,did=(),**q):
         """did is what it is born remembering. Only whoever keeps the space can give that: no request a song makes reaches it."""
         i=s.next; s.next+=1; s.t[i]=Thing(at,song,**q); s.t[i].did=list(did); return i
@@ -63,10 +63,11 @@ class World:
         o=[i for i,t in s.t.items() if t.at==here]; o+=[i for i,t in s.t.items() if t.at in o]; return o+[j for j in s.t[here].joined if j not in o]+[here]
     def view(s,lo,po,to,faced,here,event=None,mo=None):
         """Things get short numbers that mean nothing outside this run, the ones in the song first, so nobody's price depends on when they arrived."""
-        near=s.near(here); s.nums=list(dict.fromkeys([i for i in (po,faced,event and event[1],event and event[2] if event and event[0] in(1,3,6) else None,lo,to) if i in near or i in s.t and i in(po,event and event[1])]+near+([mo] if mo else []))); away=[i for i in s.nums if i not in near]; no={x:nat(k+1) for k,x in enumerate(s.nums)}; no_=lambda i:no.get(i,L)
+        near=s.near(here); e0=event[2] if event and event[0]==7 else event; s.nums=list(dict.fromkeys([i for i in (po,faced,e0 and e0[1],e0[2] if e0 and e0[0] in(1,3,6) else None,lo,to) if i in near or i in s.t and i in(po,event and event[1])]+near+([mo] if mo else []))); away=[i for i in s.nums if i not in near]; no={x:nat(k+1) for k,x in enumerate(s.nums)}; no_=lambda i:no.get(i,L)
         th=lambda i:(no[i],(tuple2([nat(s.t[i].q[k]) for k in Q]),((K,(K,)) if i in away else (K,K) if i in s.t[here].joined else no_(s.t[i].at),(K if s.t[i].song else (K,) if s.t[i].place else L,lst([d for d in s.t[i].did])))))
         was=lambda e:L if e[2] is None else (no_(e[1]),(tuple2([nat(x) for x in e[2][1]]),((K,K) if here in e[2][4] else no_(e[2][0]),(K if e[2][2] else L,lst(e[2][3])))))
-        ev=L if event is None else (nat(event[0]),(no_(event[1]),no_(event[2]) if event[0] in(1,3,6) else was(event) if event[0]==2 else nat(event[2])))
+        evt=lambda e:(nat(e[0]),(no_(e[1]),no_(e[2]) if e[0] in(1,3,6) else was(e) if e[0]==2 else evt(e[2]) if e[0]==7 else nat(e[2])))
+        ev=L if event is None else evt(event)
         return (L,((no_(lo),(no_(po),(no_(to),(no_(faced),(no[mo or here],ev))))),lst([th(i) for i in s.nums])))
     def go(s,prog,song,view,fuel):
         r,n=ap2(prog,song,view,fuel); s.steps+=n
@@ -106,10 +107,10 @@ class World:
             i=who(x); t=s.t.get(i); 
             if t is None: return undo('nothing there')
             if op=='mark':                              # a memory is only of what was really done, by the one who did it
-                if cause is None or i!=cause[1] or not s.truly(q,*cause,by): return undo('that never happened')
+                if cause is None or i!=cause[1] or not (q in cause[2] if len(cause)>2 else s.truly(q,*cause,by)): return undo('that never happened')
                 if q not in t.did: t.did.append(q)
-                v=s.t[cause[0][1]]; 
-                if (q,i) not in v.borne: v.borne.append((q,i))
+                v=s.t.get(cause[0][1])
+                if v and (q,i) not in v.borne: v.borne.append((q,i))
                 continue
             if i in snap[0] and i not in s.near(here) and not(law and here in s.scope(i)): return undo('too far')
             k=qual(q); n=num(n)
@@ -192,21 +193,37 @@ class World:
             for g,rule,maker in s.listeners(e[1],e):
                 if not refuses(rule): continue
                 r,n=s.wake(g,rule,maker,doer,e); steps+=n
-                if r and any(q[0]=='refuse' for q in s.requests(r)): return True,steps
+                if r and any(q[0]=='refuse' for q in s.requests(r)): s.tried(e,by,doer); return True,steps
         return False,steps
     def barred(s,i,j,by,kind,doer):
         e=(3,j,i) if kind==3 else (kind,i,j)
         for g,rule,maker in s.listeners(i,e):
             if not refuses(rule): continue
             r,n=s.wake(g,rule,maker,doer,e); s.pay(by,n); s.late+=n
-            if r and any(q[0]=='refuse' for q in s.requests(r)): return True
+            if r and any(q[0]=='refuse' for q in s.requests(r)): s.tried(e,by,doer); return True
         return False
+    def tried(s,e,by,doer):
+        """Something was refused. Whoever listens for that is asked now, while what was tried can still be seen, and answers once it is undone."""
+        if s.answering: return                          # an answer is never itself a try, so answers can't chase each other
+        t=(7,e[1],e,*e[3:])
+        for g,rule,maker in s.listeners(e[1],t):
+            if refuses(rule): continue
+            law=g in s.round(t); r,n=s.wake(g,rule,maker,doer,t); q=s.requests(r) if r else []
+            true=[x[2] for x in q if x[0]=='mark' and s.truly(x[2],t,doer,None)]
+            s.tries.append((g,q,n,by,law,doer if law else g if s.t[g].song else maker,(t,doer,true)))
+    def answer(s):
+        s.answering=True; tries,s.tries=s.tries,[]
+        for g,q,n,by,law,did,cause in tries:
+            if g not in s.t: continue                   # it was made by the song that was undone
+            s.pay(by,n); more=s.apply(q,by if not law else g,law,did,cause) if q else None
+            if more: s.settle(more,by,did)
+        s.answering=False
     # ---- who listens: what carries a rule hears what happens to itself; a place hears everything in it
     def round(s,e):
         """The places whose laws hear it. A way between two places is heard at both ends: the event says from which end (e[3]) it is seen."""
         return list(dict.fromkeys([e[3]]+s.scope(e[3]))) if len(e)>3 else s.scope(e[1])
     def listeners(s,i,e):
-        o=[]; own=([i] if i not in s.scope(i) else [])+([e[2]] if e[0] in(1,3,6) and e[2] in s.t else []) if len(e)==3 else []
+        o=[]; e0=e[2] if e[0]==7 else e; own=([i] if i not in s.scope(i) else [])+([e0[2]] if e0[0] in(1,3,6) and e0[2] in s.t else []) if len(e)==3 else []
         for g in dict.fromkeys(own+s.round(e)):
             o+=[(g,r,m) for r,m,k in s.t[g].rules if k==4 or k==(e[0] or 5) or k==6 and e[0]==2]
         return o
@@ -216,6 +233,7 @@ class World:
     def pay(s,by,steps):
         """Steps are breath: it goes from the one whose run it is to the place."""
         if s.free or by is None: return True
+        if by==s.singer: s.spent+=steps
         t=s.t[by]; t.owe=getattr(t,'owe',0)+steps; n=t.owe//UNIT; t.owe-=n*UNIT; got=min(n,t.q['pe']); t.q['pe']-=got; s.t[s.scope(by)[0]].q['pe']+=got; return got==n
     def settle(s,ev,by,doer=None,limit=400):
         """by pays. doer is who did it: a place's law passes the blame on, anything else that wakes is the doing of its maker, or of its carrier if that has a song."""
@@ -226,19 +244,21 @@ class World:
             for g,rule,maker in s.listeners(e[1],e):
                 if refuses(rule): continue
                 law=g in s.round(e); payer=by if by is not None else (None if law else g)
-                if payer is not None and s.t[payer].q['pe']<=0: continue
+                if payer is not None and payer!=s.singer and s.t[payer].q['pe']<=0: continue
                 r,n=s.wake(g,rule,maker,doer if doer is not None or law else g,e); s.pay(payer,n)
+                if s.spent>s.purse: return False
                 if r:
                     did=doer if law else g if s.t[g].song else maker
                     more=s.apply(s.requests(r),payer if payer is not None and not law else g,law,did,(e,doer))
                     if more: ev+=[(x,did) for x in more]
+        return True
     def truly(s,deed,e,doer,by):
         """Was this that deed? Asked of the same tree that reads laws: when deed, refuse."""
         r,n=s.wake(e[1],node('mu',node('mu',R['pi'],deed),REFUSE),e[1],doer,e); s.late+=n; s.pay(by,n); return bool(r)
     def strike(s,me,x,n=1):
         """A blade, not a song: nobody sings, so nobody is its doer in a law."""
         t=s.t[x]; o=(t.at,[t.q[k] for k in Q],t.song,list(t.did),list(t.joined)); n=min(n,t.q['le'])
-        if n: t.q['le']-=n; s.settle([(3,me,x),(2,x,o)],None)
+        if n: t.q['le']-=n; s.settle([(3,me,x),(2,x,o)],None); s.answer()
     def key(s,q,by):
         r,n=run(KEYOF,q,1<<20); s.steps+=n; s.pay(by if s.t[by].song else None,n); return unnat(r)
     def price(s,me,faced,song):
@@ -252,18 +272,21 @@ class World:
         try: trees=[assemble(l,s.words) for l in song.split('.') if l.strip()]
         except Fizzle as e: s.why=str(e); return False
         snap=s.snapshot(); ev=[]; owed=0; owe=getattr(t,'owe',0)
-        s.late=0
-        def undo(why): s.restore(snap); s.t[me].owe=owe; s.pay(me,owed+s.late); s.t[me].busy=True; s.why=why; return False
+        s.late=0; s.tries=[]; s.singer=me; s.spent=0; s.purse=float('inf') if s.free else (t.q['pe']+1)*UNIT-owe-1      # a song is paid whole, with every law it wakes, or it doesn't happen
+        def undo(why):
+            over=s.spent>s.purse; s.singer=None; s.purse,purse=float('inf'),s.purse; s.restore(snap); s.t[me].owe=owe; s.pay(me,purse if over else owed+s.late); s.t[me].busy=True; s.answer(); s.why='out of breath' if over else why; return False
         for tree in trees:                              # each line sees what the lines before it did. The work is paid before it takes effect
             r,n=s.go(s.core[0],tree,s.view(me,me,me,faced,s.scope(me)[0]),(1<<20) if s.free else t.q['pe']*UNIT); owed+=n
             if not s.pay(me,n) or r is None: return undo('out of breath')
             if r==L: return undo('nothing here answers')
             more=s.apply(s.requests(r),me,False)
-            if more is None: return undo(s.why)
+            if more is None or s.spent>s.purse: return undo(s.why)
             ev+=more
         t.busy=True
         for e in ev: s.t[e[1]].busy=True
-        held=s.why=='held'; s.settle(ev,me,me); return not held
+        held=s.why=='held'
+        if not s.settle(ev,me,me): return undo('out of breath')
+        s.singer=None; s.purse=float('inf'); s.answer(); return not held
     def snapshot(s): return {i:(t,t.at,dict(t.q),t.song,list(t.rules),t.busy,list(t.joined),list(t.did),list(t.borne),t.place) for i,t in s.t.items()},s.next,dict(s.words)
     def restore(s,snap):
         old,s.next,s.words=snap[0],snap[1],dict(snap[2]); s.t={}
@@ -279,7 +302,7 @@ class World:
         ids=list(s.t); still={i:not s.t[i].busy for i in ids}
         for i in ids: s.t[i].busy=False
         for i in ids:
-            if i in s.t: s.settle([(0,i,0 if still[i] else 1)],None)
+            if i in s.t: s.settle([(0,i,0 if still[i] else 1)],None); s.answer()
 def tuple2(l): return l[0] if len(l)==1 else (l[0],tuple2(l[1:]))
 def refuses(rule):                                      # when A, refuse. Or when A, when B, refuse
     is_w=lambda t:len(t)==2 and t[0]==TAG['mu'] and len(t[1][0])==2 and t[1][0][0]==TAG['mu'] and t[1][0][1][0]==R['pi']
