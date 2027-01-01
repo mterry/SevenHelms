@@ -38,6 +38,8 @@ svg [data-id]{cursor:pointer}
 <div class="row" id="words" role="group" aria-label="Words"></div>
 <h2>Carved in the wall</h2>
 <p><code id="carved"></code></p>
+<h2>What you have made here</h2>
+<ul id="made"></ul>
 <details><summary>The laws of this room, and what they say</summary><ul id="laws"></ul></details>
 <details id="under"><summary>Under the floor: the log</summary>
 <p>Every turn is signed with a key that was made on this device and never leaves it. The world is only what the log leads to, so anyone who has the log can live through it again and check it.</p>
@@ -56,10 +58,13 @@ const ask=q=>{
   const r=JSON.parse(new TextDecoder().decode(new Uint8Array(wasm.memory.buffer,a+4,n))); if(r.error)throw Error(r.error); return r};
 const look=()=>ask({do:'look',kinds:room.kinds.map(k=>k.rune)});
 const thing=(w,i)=>w.things.find(t=>t.id===i),me=w=>thing(w,w.me),kind=t=>room.kinds[t.kind]?.noun||'thing';
+// something inside another thing, and not in the room itself
+const held=t=>!t.place&&!t.beside&&t.in!==now.here&&t.id!==now.here;
 // ---- what things are called, and how a change is told. All the words come from the room's own file
 let first={};
 const name=t=>{
   if(t.id===now.me)return'you';
+  const holder=held(t)&&thing(now,t.in);if(holder)return`the ${kind(t)} in ${name(holder)}`;
   if(t.beside)return room.names[t.id]||(now.here===1?'the way out':'the dark');
   const n=room.names[t.id];
   return !n?'the '+kind(t):first[t.id]===undefined||first[t.id]===t.kind?n:`the ${kind(t)} that was ${n}`};
@@ -68,8 +73,8 @@ function tell(a,b){
   const T=room.telling,o=[];now=a;
   if(a.here!==b.here)o.push(b.here===1?T.back:T.left);
   for(const t of b.things){
-    const was=thing(a,t.id),self=t.id===b.me;if(t.id===b.here||t.id===a.here)continue;
-    if(!was){if(a.here===b.here)o.push(t.beside?T.way:room.kinds[t.kind]?.new||T.quiet);continue}
+    const was=thing(a,t.id),self=t.id===b.me;if(t.id===b.here||t.id===a.here||!t.beside&&t.in!==b.here)continue;
+    if(!was){if(a.here===b.here)o.push(t.beside?T.way:room.kinds[t.kind]?.new||T.new.replace('{one}',room.kinds[t.kind]?.one||'something'));continue}
     if(was.sings&&!t.sings)o.push(self?T.dead:say(t.form&&t.breath?T.living:t.kind===was.kind||t.form===0?T.gone:room.kinds[t.kind]?.become||T.gone,was));
     else if(was.kind!==t.kind&&!t.beside)o.push(say(kind(t)==='person'?T.person:kind(t)==='living thing'?T.living:room.kinds[t.kind]?.become||T.quiet,was));
     else if(t.form<was.form)o.push(say(self?T.hurt:T.broken,was));
@@ -87,17 +92,31 @@ const SHAPE={
   air:`<path d="M-30-20q14-12 28 0t28 0M-22-36q12-10 24 0t24 0" fill="none" stroke="#b9a9c4" stroke-width="3" opacity=".6"/>`,
   person:`<path d="M-26 0c0-40 10-54 26-54s26 14 26 54z" fill="#6b4a5e"/><circle cy="-66" r="15" fill="#d9a98a"/>`,
   'living thing':`<path d="M-26 0c0-40 10-54 26-54s26 14 26 54z" fill="#4d4452"/><circle cy="-60" r="15" fill="#a08f98"/>`,
+  mud:`<path d="M-44 0q4-22 30-22 10-12 26-4 30-2 32 26z" fill="#5d4334"/><path d="M-26-14q12-10 24-4" fill="none" stroke="#86624a" stroke-width="4"/>`,
+  clay:`<path d="M-36 0l4-28 26-8 30 8 10 28z" fill="#a57a58"/><path d="M-14-34l6 14-10 10M12-28l-4 16 8 10" fill="none" stroke="#6b4a33" stroke-width="2"/>`,
+  brick:`<path d="M-36 0v-26h62v26z" fill="#9c4a34"/><path d="M-36-26l10-8h62l-10 8zM26 0v-26l10-8v26z" fill="#b9644a"/>`,
+  plant:`<path d="M0 0v-44M0-14q-22-2-24-20 22 0 24 20zM0-24q22-2 24-20-22 0-24 20zM0-40q-14-4-12-18 14 4 12 18z" fill="#5c9c55" stroke="#3f7a45" stroke-width="3"/>`,
+  tree:`<path d="M-7 0l3-60h8l3 60z" fill="#6d4a33"/><circle cy="-84" r="34" fill="#3f7a45"/><circle cx="-16" cy="-70" r="20" fill="#4f8f52"/><circle cx="12" cy="-96" r="16" fill="#67a862"/>`,
+  'heap of embers':`<path d="M-34 0q6-18 34-18t34 18z" fill="#3a2426"/><path d="M-20-4l8-6 8 6zM2-6l8-6 8 6zM-8-12l6-4 6 4z" fill="#ff7a2f"/>`,
+  foam:`<g fill="#dcecee"><circle cx="-22" cy="-10" r="12"/><circle cx="0" cy="-14" r="16"/><circle cx="22" cy="-9" r="11"/></g>`,
+  mist:`<g fill="#b9c9d4" opacity=".55"><ellipse cy="-20" rx="48" ry="12"/><ellipse cx="14" cy="-38" rx="34" ry="10"/></g>`,
+  dust:`<g fill="#d8c4a8"><circle cx="-20" cy="-12" r="2"/><circle cx="-6" cy="-32" r="2"/><circle cx="8" cy="-16" r="2"/><circle cx="20" cy="-40" r="2"/><circle cx="2" cy="-52" r="2"/><circle cx="26" cy="-8" r="2"/></g>`,
   thing:`<circle cy="-14" r="14" fill="#7c6a72"/>`,
   way:`<path d="M-34 0v-96q34-40 68 0V0z" fill="#07040a"/><path d="M-34 0v-96q34-40 68 0V0" fill="none" stroke="#8fc7d9" stroke-width="3"/>`};
+// most kinds are a plainer one with something over it
+const glow='<path d="M-20-34q-8-10 0-20M0-40q-8-10 0-20M20-34q-8-10 0-20" fill="none" stroke="#ffb14a" stroke-width="3"/>',vapour=glow.replace('#ffb14a','#cfe6e6');
+Object.assign(SHAPE,{'glowing stone':SHAPE.stone.replaceAll('#7c6a72','#c2452b').replaceAll('#a08f98','#e8703c')+glow,'wet stone':SHAPE.stone+'<path d="M-12-14q-5 8 0 10 5-2 0-10zM12-18q-5 8 0 10 5-2 0-10z" fill="#6cc0dc"/>',pumice:SHAPE.stone+'<g fill="#4d4048"><circle cx="-10" cy="-12" r="4"/><circle cx="8" cy="-20" r="5"/><circle cx="18" cy="-8" r="3"/></g>',
+  'living stone':SHAPE.stone+'<path d="M-10-16h6M10-16h6" stroke="#fff" stroke-width="4"/>','glowing clay':SHAPE.clay.replace('#a57a58','#c2552b')+glow,'steaming mud':SHAPE.mud+vapour,'steaming water':SHAPE.water+vapour,steam:SHAPE.mist+vapour,
+  'burning tree':SHAPE.tree+`<g transform="translate(0 -70) scale(1.2)">${SHAPE.fire}</g>`,'burning plant':SHAPE.plant+`<g transform="translate(0 -20)">${SHAPE.fire}</g>`});
 const THRONE=`<path d="M-46 0v-104l16-30 14 22 16-34 16 34 14-22 16 30V0z" fill="#8a6f3a"/><path d="M-30 0v-84h60V0z" fill="#5d2536"/><path d="M-50 0v-40h22V0zM28 0v-40h22V0z" fill="#a98a4b"/>`;
 function draw(){
-  const lit=now.things.filter(t=>kind(t)==='fire'&&t.id!==now.here&&!t.beside).reduce((n,t)=>n+t.breath,0),glow=Math.min(.5,lit/120),inside=now.here===1;let k=0;
+  const lit=now.things.filter(t=>t.breath&&!t.form&&t.id!==now.here&&!t.beside).reduce((n,t)=>n+t.breath,0),glow=Math.min(.5,lit/120),inside=now.here===1;let k=0;
   const at=t=>SPOT[t.id]||free[k++%free.length];
   const wall=inside&&thing(now,3);
   $('scene').innerHTML=`<defs><radialGradient id="g"><stop stop-color="#ffb14a" stop-opacity="${glow}"/><stop offset="1" stop-color="#ffb14a" stop-opacity="0"/></radialGradient></defs>
   <rect width="720" height="230" fill="${inside?'#2b1f33':'#0c0912'}"/>${inside&&wall&&kind(wall)==='stone'?Array.from({length:6},(_,r)=>Array.from({length:9},(_,c)=>`<rect x="${c*88-(r%2)*44}" y="${r*38}" width="85" height="35" fill="${(r*7+c*5)%4?'#382a41':'#3f3049'}"/>`).join('')).join(''):''}
   <path d="M0 230h720v90H0z" fill="${inside?'#221829':'#120d18'}"/><ellipse cx="120" cy="150" rx="420" ry="230" fill="url(#g)"/>`+
-  now.things.filter(t=>t.id!==now.here&&t.id!==now.me).map(t=>{
+  now.things.filter(t=>t.id!==now.here&&t.id!==now.me&&!held(t)).map(t=>{
     const n=kind(t),[x,y]=t.beside?[inside?648:360,232]:at(t),on=t.id===face;
     const s=t.beside?SHAPE.way:t.id===3&&n==='stone'?`<rect x="-175" y="-70" width="350" height="44" fill="#1b1220" opacity=".55"/><text text-anchor="middle" y="-42" font-size="17" fill="#e7c9a0" font-family="Alegreya,serif">${esc($('carved').textContent)}</text>`:t.id===4&&n==='stone'?THRONE:(t.id===2&&n==='fire'?'<path d="M-5 0h10l-3 46h-4z" fill="#6d4a33"/>':'')+(SHAPE[n]||SHAPE.thing);
     return`<g data-id="${t.id}" transform="translate(${x} ${t.id===2&&n==='water'?292:y})"><title>${esc(name(t))}</title><rect x="-50" y="-100" width="100" height="110" fill="transparent"/>${s}${on?'<path d="M-9 20h18l-9-11z" fill="#ffb14a"/>':''}</g>`}).join('')}
@@ -106,20 +125,24 @@ function show(){
   $('where').textContent=now.here===1?room.title:'Out';
   $('breath').textContent=m.sings?`Breath ${m.breath} of ${m.rest}. Body ${m.form}.`:room.telling.dead;
   $('full').style.width=Math.min(100,m.breath/rest*100)+'%';
-  const near=now.things.filter(t=>t.id!==now.me&&t.id!==now.here);if(!near.some(t=>t.id===face))face=near[0]?.id||0;
+  const f=thing(now,face),open=f&&held(f)?f.in:face;      // what a thing holds is listed only while you face it
+  const near=now.things.filter(t=>t.id!==now.me&&t.id!==now.here&&(!held(t)||t.in===open&&kind(t)!=='air'));if(!near.some(t=>t.id===face))face=near[0]?.id||0;
   $('faces').innerHTML=near.map(t=>`<button data-id="${t.id}" aria-pressed="${t.id===face}">${esc(name(t))}</button>`).join('');
   $('told').innerHTML=lines.slice(-40).map(l=>`<p>${l.song?`<i>${esc(l.song)}</i><br>`:''}${esc(l.text)}</p>`).join('');$('told').scrollTop=1e6;
   $('turns').textContent=save.turns;$('size').textContent=Math.ceil(save.log.length/2048)+' KB';$('state').textContent=save.state;$('space').textContent=save.space;
   for(const b of['sing','rest'])$(b).disabled=!m.sings;
+  $('made').innerHTML=found().length?found().map(k=>`<li>${esc(room.kinds[k].one)}: <code>${esc(room.kinds[k].rune)}</code></li>`).join('')+`<li>${found().length} of ${room.kinds.length} that have a name here.</li>`:'<li>Nothing yet. Most things can be made from fire, water, stone and breath, and from what they hold.</li>';
   draw();cost()}
 function cost(){
   const s=$('song').value.trim();if(!s||!me(now).sings){$('sing').textContent='Sing';return}
   const n=ask({do:'price',facing:face,song:s}).breath;
   $('sing').textContent=n===null?'Sing, and it may end you':n?`Sing, for ${n} breath`:'Sing'}
+const found=()=>save.found??=[];
 const keep=()=>{save.lines=lines.slice(-40);save.face=face;save.song=$('song').value;if(!store.set(save))$('said').textContent='This browser won’t keep the log, so the room is lost when you close the page.'};
 function act(q,song){
   const a=now,r=ask({...q,now:Math.floor(Date.now()/1000)}),b=look(),T=room.telling;save.log+=r.add;save.turns=r.turns;save.state=r.state;
   const o=tell(a,b);now=b;
+  for(const t of b.things){const was=thing(a,t.id);if(t.kind!==null&&!t.beside&&!t.place&&t.id!==b.me&&(!was||was.kind!==t.kind)&&!found().includes(t.kind))found().push(t.kind)}
   if(r.why)o.unshift(r.why==='no song left'?T.spent:T.failed);
   if(!o.length)o.push(q.do==='rest'?T.rest[r.turns%T.rest.length]:T.quiet);
   lines.push({song,text:o.join(' ')});if(q.do==='sing'&&!r.why)$('song').value='';

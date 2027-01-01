@@ -41,8 +41,8 @@
       "song": "pi le peal mu mu peal le le pa pa mu lu mu mi mu"
     },
     {
-      "says": "When time passes over fire, one breath goes from the fire to the room.",
-      "song": "pi peal pi mu mu peal pe pa pa mu mo pe pa pa mu pu mu mi mu"
+      "says": "When time passes over fire that nothing has stirred, one breath goes from the fire to the room.",
+      "song": "pi peal ti mu mu peal pe pa pa mu mo pe pa pa mu pu mu mi mu"
     },
     {
       "says": "When a soul is without form, all its breath goes to the room.",
@@ -86,35 +86,155 @@
   "kinds": [
     {
       "rune": "lem",
-      "noun": "person"
+      "noun": "person",
+      "one": "a person"
+    },
+    {
+      "rune": "leal leip mu pe mu pi mu peal mu",
+      "noun": "burning tree",
+      "one": "a burning tree",
+      "become": "{T} goes up with a sound like a flag in the wind."
+    },
+    {
+      "rune": "leal leip mu pe mu pi mu",
+      "noun": "tree",
+      "one": "a young tree",
+      "become": "{T} puts on bark, ring over ring, and creaks as it grows."
+    },
+    {
+      "rune": "leal leip mu pe mu peal mu",
+      "noun": "burning plant",
+      "one": "a burning plant",
+      "become": "{T} curls, and every leaf has a bright edge."
+    },
+    {
+      "rune": "leal leip mu pe mu",
+      "noun": "plant",
+      "one": "a small plant",
+      "become": "One curled leaf comes up through {t}, and then a hundred."
+    },
+    {
+      "rune": "leal leip mu pi mu peal mu",
+      "noun": "glowing clay",
+      "one": "a lump of glowing clay",
+      "become": "{T} reddens from the middle out, and the air over it shakes."
+    },
+    {
+      "rune": "leal leip mu pi mu lial mu",
+      "noun": "brick",
+      "one": "a brick",
+      "become": "{T} ticks as it cools, and is brick."
+    },
+    {
+      "rune": "leal leip mu pi mu",
+      "noun": "clay",
+      "one": "a lump of dried clay",
+      "become": "{T} pales, and cracks like a riverbed in August."
+    },
+    {
+      "rune": "leal leip mu peal mu",
+      "noun": "steaming mud",
+      "one": "a lump of steaming mud",
+      "become": "{T} spits and bubbles."
+    },
+    {
+      "rune": "leal leip mu",
+      "noun": "mud",
+      "one": "a lump of mud",
+      "become": "{T} darkens and goes soft, and the room smells of a riverbank."
+    },
+    {
+      "rune": "leip peal mu",
+      "noun": "glowing stone",
+      "one": "a glowing stone",
+      "become": "{T} turns red, then orange, and the air over it shakes."
+    },
+    {
+      "rune": "leip leal mu",
+      "noun": "wet stone",
+      "one": "a wet stone",
+      "become": "{T} darkens, and water stands out on it in beads."
+    },
+    {
+      "rune": "leip lial mu",
+      "noun": "pumice",
+      "one": "a lump of pumice",
+      "become": "{T} is full of holes, and so light it hardly seems to rest on anything."
+    },
+    {
+      "rune": "leal peal mu",
+      "noun": "steaming water",
+      "one": "a pool of steaming water",
+      "become": "{T} steams."
+    },
+    {
+      "rune": "leal lial mu",
+      "noun": "foam",
+      "one": "a heap of foam",
+      "become": "{T} froths up white, and sighs."
+    },
+    {
+      "rune": "peal leal mu",
+      "noun": "steam",
+      "one": "a cloud of steam",
+      "become": "{T} goes up in steam."
+    },
+    {
+      "rune": "peal leip mu",
+      "noun": "heap of embers",
+      "one": "a heap of embers",
+      "become": "{T} sinks down into itself, and glows."
+    },
+    {
+      "rune": "lial leal mu",
+      "noun": "mist",
+      "one": "a drift of mist",
+      "become": "{T} thins to mist, and hangs there."
+    },
+    {
+      "rune": "lial leip mu",
+      "noun": "dust",
+      "one": "a drift of dust",
+      "become": "{T} is dust, turning in the light."
+    },
+    {
+      "rune": "leip pe mu",
+      "noun": "living stone",
+      "one": "a living stone",
+      "become": "{T} shudders, and begins to breathe."
     },
     {
       "rune": "lep",
-      "noun": "living thing"
+      "noun": "living thing",
+      "one": "a small warm body"
     },
     {
       "rune": "peal",
       "noun": "fire",
       "new": "Something bright takes hold of nothing, and holds on. There is a fire on the flagstones.",
-      "become": "{T} catches from one end to the other, and every shadow in the room jumps back."
+      "become": "{T} catches from one end to the other, and every shadow in the room jumps back.",
+      "one": "a small fire"
     },
     {
       "rune": "leal",
       "noun": "water",
       "new": "The air sweats, then lets go, and water finds the low places between the stones.",
-      "become": "{T} shines, leans, and falls, and where it was there is only water, still rocking."
+      "become": "{T} shines, leans, and falls, and where it was there is only water, still rocking.",
+      "one": "a pool of water"
     },
     {
       "rune": "leip",
       "noun": "stone",
       "new": "Something heavy arrives without falling. A stone sits there as if it always had.",
-      "become": "{T} goes grey from the edges in, and the last of its movement sets hard."
+      "become": "{T} goes grey from the edges in, and the last of its movement sets hard.",
+      "one": "a stone"
     },
     {
       "rune": "lial",
       "noun": "air",
       "new": "A breath of air turns over, and smells of somewhere else.",
-      "become": "{T} thins, piece by piece, until you are looking at the wall behind it."
+      "become": "{T} thins, piece by piece, until you are looking at the wall behind it.",
+      "one": "a breath of air"
     }
   ],
   "telling": {
@@ -141,6 +261,7 @@
       "You count the stones, and lose count.",
       "Dust turns over in the light.",
       "You rest your head on your knees, and some of the breath comes back."
-    ]
+    ],
+    "new": "Where there was only floor, there is {one}."
   }
 }
