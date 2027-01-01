@@ -330,6 +330,63 @@ def the_same_everywhere():
         for _ in range(12): x,y=random.sample([a,b],2); w.sing(x,y,random.choice(S)); w.turn()
         return w.state(),w.steps
     assert go(False)==go(True)                                                  # the second time every run is also done by the pausable machine, step for step
+WAY='ma la mom pu'; TRY=' me la mu'                            # a deed that met a refusal
+def heard(d,answer): return f'pi {d}{TRY} mu {answer} mu mi mu'
+NOTE=heard(WAY,f'po po {WAY}{TRY} mu pu')
+@test
+def a_refused_song_is_still_answered():                        # the door holds, and it knows who tried
+    w,r=room(NOWAY,NOTE); a=person(w,r); b=person(w,r); t=w.breath()
+    assert not w.sing(a,a,WAY) and not w.t[r].joined,w.why
+    assert w.t[a].did==[assemble(WAY+TRY)] and not w.t[b].did and w.breath()==t,(w.t[a].did,w.why)
+    w.sing(a,a,WAY); assert len(w.t[a].did)==1
+@test
+def a_try_is_not_the_deed():
+    w,r=room(NOWAY,NOTE); a=person(w,r); w.sing(a,a,WAY); b=person(w,r)
+    def ask(x,d):                                              # a door that stays shut for whoever did that
+        q=w.place(50); w.join(r,q); k=len(w.t[r].rules); assert w.law(r,f'pi me {d} mu mom pu mu me la mu mi mu'),w.why
+        ok=w.sing(x,q,'lo mo mu lo le lom mu mu pu'); shut=w.t[x].at==r; w.t[x].at=r; del w.t[r].rules[k:]; w.t[r].joined.remove(q); w.t[q].joined.remove(r); return shut
+    assert ask(a,WAY+TRY) and not ask(a,WAY) and not ask(b,WAY+TRY)
+    w,r=room(f'pi {WAY} mu po po {WAY} mu pu mu mi mu'); a=person(w,r); assert w.sing(a,a,WAY) and w.t[a].did==[assemble(WAY)]
+    assert ask(a,WAY) and not ask(a,WAY+TRY)
+@test
+def a_try_to_kill_is_no_killing():                             # the killer's mark doesn't land for a killing that was refused, and the haven may still remember the try
+    for s in('le lom mu me la pu','le lom mu peal pu','le lom mu leip pu'):
+        w,r,a,b=wild(HAVEN,MARK2); assert not w.sing(a,b,s) and w.t[b].song and not w.t[a].did,s
+        w,r,a,b=wild(HAVEN,MARK2,heard(UNMAKE,f'po po {UNMAKE}{TRY} mu pu')); q=dict(w.t[b].q); assert not w.sing(a,b,s) and w.t[b].q==q and w.t[a].did==[assemble(UNMAKE+TRY)] and not w.t[b].did,(s,w.why,w.t[a].did)
+@test
+def a_try_can_be_charged_or_struck():
+    def go(*laws): w,r=room(NOWAY,*laws); a=person(w,r); t=w.breath(); ok=w.sing(a,a,WAY); assert not ok and not w.t[r].joined and w.breath()==t; return w,a
+    w,a=go(); p=200-w.t[a].q['pe']; w,a=go(heard(WAY,'po pe pa te mu mo pe pa te mu pu')); assert 200-w.t[a].q['pe']>=p+10
+    w,a=go(heard(WAY,'po leip pu')); assert w.t[a].q['pi']>0
+    w,a=go(heard(WAY,'mo po le pa pa mu lu')); assert w.t[a].q['le']==2
+    w,a=go(heard(WAY,'ma la peal pu')); assert len(w.t)==3 and w.fire if hasattr(w,'fire') else len(w.t)==3
+@test
+def a_refused_breaking_can_be_answered():                      # refused before it lands, not after
+    D='peal lep lu'
+    w,r=room(BURN,f'pi {D} mu me la mu mi mu',heard(D,f'po po {D}{TRY} mu pu')); a=person(w,r); b=person(w,r); w.add(r,pe=9); w.sing(a,b,HIT)
+    assert w.t[b].q['le']==3 and w.t[a].did==[assemble(D+TRY)],(w.t[b].q,w.t[a].did,w.why)
+@test
+def no_try_without_a_refusal():
+    w,r=room(NOTE); a=person(w,r); assert w.sing(a,a,WAY) and w.t[r].joined and not w.t[a].did
+    w,r=room(NOWAY,NOTE); a=person(w,r); assert not w.sing(a,a,'le pe') and not w.t[a].did; w.sing(a,a,'ma la leip pu'); assert not w.t[a].did
+    assert not w.sing(a,a,f'lo {WAY}{TRY} mu pu') and not w.t[a].did               # and nobody can say they tried when they didn't
+@test
+def a_song_is_paid_whole_or_it_doesnt_happen():                # every breath from none to enough: nobody takes a life and misses the mark by being too tired to wake the law
+    w,r,a,b=wild(MARK2); p=w.price(a,b,'le lom mu me la pu'); seen=set()
+    for pe in range(0,p+3):
+        w,r,a,b=wild(MARK2); w.t[a].q['pe']=pe; t=w.breath(); ok=w.sing(a,b,'le lom mu me la pu'); seen.add(bool(ok))
+        assert bool(ok)==(not w.t[b].song)==bool(w.t[a].did)==(pe>=p) and w.breath()==t,(pe,p,ok,w.why,w.t[a].did)
+    assert seen=={True,False}
+@test
+def answers_to_tries_come_to_an_end():
+    w,r=room(NOWAY,heard(WAY,WAY),NOTE); a=person(w,r); w.sing(a,a,WAY); assert w.t[a].did
+    w,r=room(HAVEN,heard(UNMAKE,'to leip pu')); a=person(w,r); b=person(w,r); w.t[b].rules.append(w.t[r].rules.pop()); p=200-(lambda x:(x.sing(2,3,'le lom mu me la pu'),x.t[2].q['pe'])[1])((lambda x:(person(*x),person(*x),x[0])[2])(room(HAVEN)))
+    assert not w.sing(a,b,'le lom mu me la pu') and 200-w.t[a].q['pe']<5*p,(w.t[a].q,p)          # an answer that is refused in its turn is not one more try, or the singer would pay for an endless quarrel
+@test
+def what_was_tried_on_can_answer_too():                        # the place refuses, and the one who was nearly unmade answers, from its own rule. Someone standing by doesn't hear it
+    for carrier,hurt in((1,True),(2,False)):
+        w,r=room(HAVEN,heard(UNMAKE,'to po le pa pa mu lu')); a=person(w,r); b=person(w,r); c=person(w,r); w.t[(0,b,c)[carrier]].rules.append(w.t[r].rules.pop())
+        assert not w.sing(a,b,'le lom mu me la pu') and w.t[b].song and (w.t[a].q['le']==2)==hurt,(carrier,w.t[a].q)
 def one(k):
     import time,traceback; t=time.time(); f=T[k]
     try: f(); r='pass'

@@ -9,6 +9,7 @@ review.py gate  BASE HEAD             refuse unless exactly this was approved
 import sys,os,re,json,glob,subprocess,hashlib,tempfile,datetime,html
 from concurrent.futures import ThreadPoolExecutor
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.dirname(HERE); APPROVED='review/approved.json'; BUILDS=tempfile.gettempdir()+'/review-builds'
+OWN={k:v for k,v in os.environ.items() if k!='CARGO_TARGET_DIR'}      # each version builds in its own folder. Sharing one makes cargo run a test against another version's engine
 def run(*a,cwd=ROOT,**k): return subprocess.run(a,cwd=cwd,check=True,text=True,stdout=subprocess.PIPE,**k).stdout.strip()
 def load(p): return json.load(open(os.path.join(HERE,p)))
 def changes(): return [dict(json.load(open(f)),id=os.path.basename(f)[:-5]) for f in sorted(glob.glob(HERE+'/changes/*.json'))]
@@ -42,11 +43,10 @@ def build(sha):
     d=f'{BUILDS}/{sha}'
     if os.path.exists(d+'/engine/web/dist/index.html'): return d+'/engine/web/dist'
     if not run('git','ls-tree',sha,'engine/web/build.sh'): return None
-    # its own target folder, so that two versions never mix
-    run('sh','engine/web/build.sh',cwd=d,stderr=subprocess.DEVNULL,env={k:v for k,v in os.environ.items() if k!='CARGO_TARGET_DIR'}); return d+'/engine/web/dist'
+    run('sh','engine/web/build.sh',cwd=d,stderr=subprocess.DEVNULL,env=OWN); return d+'/engine/web/dist'
 def results():
     """Every test, by name, and whether it passed just now."""
-    a=lambda: subprocess.run(['cargo','test','--locked'],cwd=ROOT+'/engine',text=True,capture_output=True).stdout
+    a=lambda: subprocess.run(['cargo','test','--locked'],cwd=ROOT+'/engine',text=True,capture_output=True,env=OWN).stdout
     b=lambda: subprocess.run([sys.executable,'-B','test_core.py'],cwd=ROOT+'/engine/core/model',text=True,capture_output=True).stdout
     with ThreadPoolExecutor() as x: a,b=x.submit(a),x.submit(b); a,b=a.result(),b.result()
     o={n.split('::')[-1]:r=='ok' for n,r in re.findall(r'^test (\S+) \.\.\. (\w+)',a,re.M)}

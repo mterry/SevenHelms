@@ -6,6 +6,7 @@ use sevenhelms_engine::log::{Book, Broken, record, records, replay};
 use sevenhelms_engine::sign;
 use sevenhelms_engine::solo::{Solo, answer, facts, founding, hex};
 use sevenhelms_engine::space::{Deed, Founding, No, Space};
+use sevenhelms_engine::world::{Ways, World};
 
 fn key(n: u8) -> SigningKey { SigningKey::from_bytes(&[n; 32]) }
 fn public(k: &SigningKey) -> [u8; 32] { *k.verifying_key().as_bytes() }
@@ -310,6 +311,28 @@ fn the_browser_s_door_does_the_same() {
     assert_eq!((&again["state"], &again["turns"]), (&sung["state"], &json!(1)));
     assert!(ask(json!({ "do": "resume", "log": log, "key": hex(&[2; 32]) }))["error"].is_string());
     for odd in ["", "{}", "[]", "{\"do\":\"sing\",\"facing\":-1}", "{\"do\":\"begin\"}", "{\"do\":\"resume\",\"log\":\"é0\"}"] { answer(&mut None, odd); }
+}
+
+#[test]
+fn nobody_takes_a_life_and_misses_the_mark_by_being_tired() {
+    let room = room();
+    let mark = room["laws"].as_array().unwrap().iter().find(|l| l["says"].as_str().unwrap().contains("remembered")).unwrap()["song"].as_str().unwrap();
+    let mut landed = [0, 0];
+    // `owe` is steps of an earlier song that don't yet make a whole breath
+    for (breath, owe) in (1..=40).flat_map(|b| (0..1024).step_by(128).map(move |o| (b, o))) {
+        let mut w = World::new(Ways::default());
+        let r = w.place(0, 4000);
+        w.found(r, r, mark).unwrap();
+        let (a, b) = (w.add(r, true, [3, breath, 200, 0]), w.add(r, true, [3, 200, 200, 0]));
+        w.things.get_mut(&a).unwrap().owe = owe;
+        let all = w.breath();
+        let sung = w.sing(a, b, "le lom mu me la pu").is_ok();
+        assert_eq!(!w.things[&b].song, sung, "with {breath} breath");
+        assert_eq!(!w.things[&a].did.is_empty(), sung, "with {breath} breath and {owe} steps owed: a life and its mark come together or not at all");
+        assert_eq!(w.breath(), all);
+        landed[sung as usize] += 1;
+    }
+    assert!(landed[0] > 0 && landed[1] > 0);
 }
 
 /// The world is songs. If the engine ever speaks of fire or stone, a rule has slipped into it.
