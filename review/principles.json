@@ -1,0 +1,22 @@
+[
+ {"id": "discovery", "name": "Magic is found, not handed out", "means": "The fun is working out what runes do by singing them and watching.", "ask": "Would you have wanted to try one more song?",
+  "tests": ["every_material_can_be_sung_from_nothing", "one_material_becomes_another_step_by_step"]},
+ {"id": "songs", "name": "Songs make the world", "means": "Every rule of the world is a song, in the same runes the players have. The engine knows no fire, no stone and no death.", "ask": "Is there a rule here that a player couldn't have sung?",
+  "tests": ["one_law_covers_every_material", "a_word_is_its_runes", "the_engine_names_no_thing_of_the_world"]},
+ {"id": "unsung", "name": "A song can't be unsung", "means": "It can be changed, limited, or guarded against. Nothing takes it back.", "ask": "Did anything undo itself, or get cancelled?",
+  "tests": ["stone_does_not_wake_by_itself_but_can_be_woken", "a_mark_is_never_false_and_never_leaves"]},
+ {"id": "cost", "name": "Magic costs what it costs the system", "means": "Breath pays for the work a song makes, failed songs included, and breath is never made from nothing.", "ask": "Does the price feel fair for what happened?",
+  "tests": ["asking_is_never_free", "no_song_breaks_the_engine", "a_creature_acts_and_pays_for_itself"]},
+ {"id": "nocap", "name": "Players find the limits", "means": "We don't cap what a clever singer can discover. Other players, and the laws of a place, push back.", "ask": "Did we forbid something only because it was strong?",
+  "tests": []},
+ {"id": "clever", "name": "Clever beats brute", "means": "Old places have layers of wards. A shortcut should cost more than the answer, most of all in a puzzle.", "ask": "Could someone skip the clever part?",
+  "tests": ["the_throne_room_can_be_left", "knowing_the_song_for_a_path_is_not_enough", "both_ends_judge_a_new_way"]},
+ {"id": "space", "name": "Each space decides", "means": "Where several answers are good, a place chooses with its own laws. There is no one rule for everybody.", "ask": "Did we settle something for everyone that a space could have settled for itself?",
+  "tests": ["a_place_has_its_own_law", "a_town_can_be_a_sanctuary", "a_place_can_forbid_new_ways"]},
+ {"id": "show", "name": "Show, don't tell", "means": "One flowing line puts you in the scene. It never explains why a song failed.", "ask": "Read the lines aloud. Do they put you in the room?",
+  "tests": []},
+ {"id": "nobody", "name": "Nobody owns the world", "means": "It runs on the players' own devices, without accounts, and anyone holding its log can check every turn.", "ask": "Does anything here need us, or a server of ours, to keep working?",
+  "tests": ["living_a_log_again_leads_to_the_same_world", "a_changed_byte_is_always_noticed", "more_than_two_thirds_of_the_keepers_sign", "turns_cannot_be_dropped_or_moved"]},
+ {"id": "simple", "name": "Correct, simple, fast, then elegant", "means": "Tests come first, formats are open standards, and the smallest thing that works wins.", "ask": "Is there a part you'd struggle to explain to someone else?",
+  "tests": ["the_machine_gives_the_same_answers_in_the_same_steps", "every_test_of_the_language_comes_out_the_same", "so_do_random_songs_in_random_rooms", "bytes_from_strangers_never_crash_it"]}
+]

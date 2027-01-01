@@ -1,0 +1,47 @@
+{
+ "pulls": [
+  4
+ ],
+ "title": "Stone stays stone",
+ "says": "Someone turned to stone used to wake up by themselves a turn later. Now they stay stone until a song wakes them.",
+ "principles": {
+  "unsung": "A song no longer wears off by itself. Another song has to change it.",
+  "space": "A saved room keeps the laws it was founded with, even if the file changes later."
+ },
+ "scenes": [
+  {
+   "look": "Turn the prisoner to stone, then wait three turns.",
+   "steps": [
+    [
+     5,
+     "le lom mu leip pu"
+    ],
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "look": "Turn them to stone, wait, then sing them awake.",
+   "steps": [
+    [
+     5,
+     "le lom mu leip pu"
+    ],
+    null,
+    [
+     5,
+     "le lom mu lem pu"
+    ],
+    null
+   ]
+  }
+ ],
+ "tests": [
+  "stone_does_not_wake_by_itself_but_can_be_woken",
+  "someone_with_no_breath_left_still_rests"
+ ],
+ "unsure": [
+  "Whether being turned to stone is a death is still yours to decide."
+ ]
+}

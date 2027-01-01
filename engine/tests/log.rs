@@ -311,3 +311,17 @@ fn the_browser_s_door_does_the_same() {
     assert!(ask(json!({ "do": "resume", "log": log, "key": hex(&[2; 32]) }))["error"].is_string());
     for odd in ["", "{}", "[]", "{\"do\":\"sing\",\"facing\":-1}", "{\"do\":\"begin\"}", "{\"do\":\"resume\",\"log\":\"é0\"}"] { answer(&mut None, odd); }
 }
+
+/// The world is songs. If the engine ever speaks of fire or stone, a rule has slipped into it.
+#[test]
+fn the_engine_names_no_thing_of_the_world() {
+    for f in std::fs::read_dir("src").unwrap() {
+        let f = f.unwrap().path();
+        for line in std::fs::read_to_string(&f).unwrap().lines() {
+            let code = line.split("//").next().unwrap().to_lowercase();
+            for word in ["fire", "stone", "water", "mud", "torch", "throne", "ward", "death", "kill"] {
+                assert!(!code.split(|c: char| !c.is_alphabetic()).any(|w| w == word), "{}: {line}", f.display());
+            }
+        }
+    }
+}
