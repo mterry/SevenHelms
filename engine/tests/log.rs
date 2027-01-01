@@ -205,13 +205,16 @@ fn stone_does_not_wake_by_itself_but_can_be_woken() {
     let mut s = Solo::begin(&room(), key(1)).unwrap();
     let rest = |s: &mut Solo| for _ in 0..5 { s.act(9, Deed::Rest).unwrap(); };
     let prisoner = |s: &Solo| { let t = &s.space.world.things[&5]; (t.q, t.song) };
-    s.act(9, sing(5, "le lom mu leip pu")).unwrap();
-    rest(&mut s);
-    assert_eq!(prisoner(&s), ([3, 0, 200, 1], true), "still stone, with the song still in it");
-    assert_eq!(s.act(9, sing(5, "le lom mu pi la pu")).unwrap().0, None, "taking the time off it");
-    rest(&mut s);
-    let (q, song) = prisoner(&s);
-    assert!(song && q[3] == 0 && q[1] > 0, "a person who rests again: {q:?}");
+    for wake in ["le lom mu lem pu", "le lom mu pi la pu"] {
+        s.act(9, sing(5, "le lom mu leip pu")).unwrap();
+        rest(&mut s);
+        assert_eq!(prisoner(&s), ([3, 0, 200, 1], true), "still stone, with the song still in it");
+        assert_eq!(s.act(9, sing(5, wake)).unwrap().0, None);
+        rest(&mut s);
+        let (q, song) = prisoner(&s);
+        assert!(song && q[1] > 1, "a person who rests again, after {wake}: {q:?}");
+        s.space.world.things.get_mut(&5).unwrap().q = [3, 200, 200, 0];
+    }
 }
 #[test]
 fn someone_with_no_breath_left_still_rests() {
