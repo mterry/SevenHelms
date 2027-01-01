@@ -44,16 +44,20 @@ pub struct Thing {
     pub borne: Vec<(Tree, Id)>,
 }
 
-/// How a thing was: where, how much of each, whether it could sing, and what it had done.
-type Was = (Id, [u64; 4], bool, Vec<Tree>);
+/// How a thing was: where, how much of each, whether it could sing, what it had done, and the places beside it.
+type Was = (Id, [u64; 4], bool, Vec<Tree>, Vec<Id>);
 
 #[derive(Clone, Debug)]
-pub enum Event { Time { x: Id, still: bool }, Touch(Id, Id), Changed(Id, Option<Was>), Broke { by: Id, x: Id }, Went(Id, Id) }
+/// Something that happened. A way between two places changes both, so each end hears of the other, and `seen_from` says which end that is.
+pub enum Event { Time { x: Id, still: bool }, Touch(Id, Id), Changed { x: Id, was: Option<Was>, seen_from: Option<Id> }, Broke { by: Id, x: Id }, Went(Id, Id) }
 
 impl Event {
-    fn kind(&self) -> u64 { match self { Event::Time { .. } => 0, Event::Touch(..) => 1, Event::Changed(..) => 2, Event::Broke { .. } => 3, Event::Went(..) => 6 } }
+    /// The thing isn't as it was. How it was is filled in when the whole line is done.
+    fn changed(x: Id) -> Event { Event::Changed { x, was: None, seen_from: None } }
+    fn at_both_ends(a: Id, b: Id) -> [Event; 2] { [(b, a), (a, b)].map(|(x, from)| Event::Changed { x, was: None, seen_from: Some(from) }) }
+    fn kind(&self) -> u64 { match self { Event::Time { .. } => 0, Event::Touch(..) => 1, Event::Changed { .. } => 2, Event::Broke { .. } => 3, Event::Went(..) => 6 } }
     /// Whom it happened to or through.
-    fn first(&self) -> Id { match *self { Event::Time { x, .. } | Event::Touch(x, _) | Event::Changed(x, _) | Event::Went(x, _) => x, Event::Broke { by, .. } => by } }
+    fn first(&self) -> Id { match *self { Event::Time { x, .. } | Event::Changed { x, .. } | Event::Touch(x, _) | Event::Went(x, _) => x, Event::Broke { by, .. } => by } }
     fn second(&self) -> Option<Id> { match *self { Event::Touch(_, y) | Event::Went(_, y) => Some(y), Event::Broke { x, .. } => Some(x), _ => None } }
 }
 
@@ -178,8 +182,9 @@ impl World {
     /// Things get short numbers that mean nothing outside this run. Those in the song come first, so nobody's price depends on when they arrived.
     fn view(&mut self, s: Stand, event: Option<&Event>) -> View {
         let near = self.near(s.here);
+        let about = event.map_or(0, Event::first);
         let mut nums: Vec<Id> = vec![];
-        for i in [s.po, s.faced, event.and_then(Event::second).unwrap_or(0), s.lo, s.to].into_iter().filter(|i| near.contains(i) || *i == s.po && self.things.contains_key(i)).chain(near.iter().copied()) {
+        for i in [s.po, s.faced, about, event.and_then(Event::second).unwrap_or(0), s.lo, s.to].into_iter().filter(|i| near.contains(i) || (*i == s.po || *i == about) && self.things.contains_key(i)).chain(near.iter().copied()) {
             if !nums.contains(&i) { nums.push(i) }
         }
         let no: BTreeMap<Id, Tree> = nums.iter().enumerate().map(|(k, i)| (*i, self.trees.nat(k as u64 + 1))).collect();
@@ -205,12 +210,12 @@ impl World {
             Some(e) => {
                 let second = match e.clone() {
                     Event::Time { still, .. } => if still { LEAF } else { self.trees.nat(1) },
-                    Event::Changed(_, None) => LEAF,
-                    Event::Changed(x, Some((at, q, song, did))) => {
+                    Event::Changed { was: None, .. } => LEAF,
+                    Event::Changed { x, was: Some((at, q, song, did, joined)), .. } => {
                         let am = self.amounts(q);
                         let did = self.trees.list(&did);
                         let sings = self.trees.fork(if song { yes } else { LEAF }, did);
-                        let rest = self.trees.fork(no(at), sings);
+                        let rest = self.trees.fork(if joined.contains(&s.here) { beside } else { no(at) }, sings);
                         let rest = self.trees.fork(am, rest);
                         self.trees.fork(no(x), rest)
                     }
@@ -271,10 +276,11 @@ impl World {
         // one 'is not as it was' for each thing, with how it was before
         let (mut out, mut seen) = (vec![], vec![]);
         for e in events {
-            if let Event::Changed(i, _) = e {
-                if seen.contains(&i) { continue }
-                seen.push(i);
-                out.push(Event::Changed(i, before.0.get(&i).map(|t| (t.at, t.q, t.song, t.did.clone()))));
+            if let Event::Changed { x, seen_from, .. } = e {
+                if seen.contains(&(x, seen_from)) { continue }
+                seen.push((x, seen_from));
+                let was = before.0.get(&x).map(|t| (t.at, t.q, t.song, t.did.clone(), t.joined.clone()));
+                out.push(Event::Changed { x, was, seen_from });
             } else { out.push(e) }
         }
         if !b.law {
@@ -314,7 +320,7 @@ impl World {
                     if fresh { stack.clear() }
                     if into == 0 { return Err(Why::NothingThere) }
                     let new = self.add(into, false, [0; 4]);
-                    ev.push(Event::Changed(new, None));
+                    ev.push(Event::changed(new));
                     if called_up { called.push((r.q, new)) } else { stack.push(made); made = new }
                     continue;
                 }
@@ -352,11 +358,11 @@ impl World {
                     if waits_for == 5 && self.refuses(r.q) { return Err(Why::NoRefusingTime) }
                     let by = if self.things.contains_key(&doer) { doer } else { by };
                     self.thing(i).rules.push(Rule { song: r.q, by, waits_for });
-                    ev.push(Event::Changed(i, None));
+                    ev.push(Event::changed(i));
                 }
                 LEAST => match k.unwrap() {
                     STILL => self.thing(i).busy = false,
-                    SONG => if !self.things[&i].song { self.thing(i).song = true; ev.push(Event::Changed(i, None)) },
+                    SONG => if !self.things[&i].song { self.thing(i).song = true; ev.push(Event::changed(i)) },
                     k => {
                         let has = self.things[&i].q[k];
                         if has < n {
@@ -365,7 +371,7 @@ impl World {
                                 b.q[BREATH] = b.q[BREATH].checked_sub(n - has).ok_or(Why::NotEnough)?;
                             }
                             self.thing(i).q[k] = n;
-                            ev.push(Event::Changed(i, None));
+                            ev.push(Event::changed(i));
                         }
                     }
                 },
@@ -379,7 +385,7 @@ impl World {
                         let had = std::mem::take(&mut self.thing(i).q[k]);
                         if k == BREATH { self.thing(here).q[BREATH] += had }
                     }
-                    ev.push(Event::Changed(i, None));
+                    ev.push(Event::changed(i));
                 }
                 TAKE => {
                     let k = k.unwrap();
@@ -391,7 +397,7 @@ impl World {
                     let t = self.thing(i);
                     t.q[k] = t.q[k].saturating_sub(n);
                     if k == BREATH { self.thing(here).q[BREATH] += n }
-                    ev.extend([Event::Broke { by: a, x: i }, Event::Changed(i, None)]);
+                    ev.extend([Event::Broke { by: a, x: i }, Event::changed(i)]);
                 }
                 MOVE => {
                     let j = other()?;
@@ -407,18 +413,18 @@ impl World {
                     }
                     self.thing(i).q[k] -= n;
                     self.thing(j).q[k2] += n;
-                    ev.extend([Event::Changed(i, None), Event::Changed(j, None)]);
+                    ev.extend([Event::changed(i), Event::changed(j)]);
                 }
                 JOIN => {
                     if i == here { return Err(Why::Itself) }
                     if !before.0.contains_key(&i) { let at = self.things[&here].at; self.thing(i).at = at }       // a new place lies beside this one, not in it
                     self.join(here, i);
-                    ev.push(Event::Changed(i, None));
+                    ev.extend(Event::at_both_ends(here, i));
                 }
                 PART => if self.things[&here].joined.contains(&i) {
                     self.thing(here).joined.retain(|x| *x != i);
                     self.thing(i).joined.retain(|x| *x != here);
-                    ev.push(Event::Changed(i, None));
+                    ev.extend(Event::at_both_ends(here, i));
                 },
                 TIE => {
                     if !self.things.contains_key(&j) || i == j { return Err(Why::Nowhere) }
@@ -428,7 +434,7 @@ impl World {
                     if !(j == here || self.things[&j].at == here || h.at == j || h.joined.contains(&j)) { return Err(Why::NoWay) }
                     if self.barred(Event::Went(i, j), i, b) { *held = true; continue }
                     self.thing(i).at = j;
-                    ev.extend([Event::Went(i, j), Event::Changed(i, None)]);
+                    ev.extend([Event::Went(i, j), Event::changed(i)]);
                 }
                 _ => {
                     let j = other()?;
@@ -442,12 +448,20 @@ impl World {
 
     // ---- who listens
 
+    /// The places whose laws hear it, the nearest first.
+    fn around(&self, e: &Event, i: Id) -> Vec<Id> {
+        let Event::Changed { seen_from: Some(from), .. } = e else { return self.scope(i) };
+        let mut o = vec![*from];
+        for g in self.scope(*from) { if !o.contains(&g) { o.push(g) } }
+        o
+    }
     /// What carries a rule hears what happens to itself, and a place hears everything in it.
+    /// A way is heard only by the places at the end it is seen from.
     fn listeners(&self, i: Id, e: &Event) -> Vec<(Id, Rule)> {
-        let scope = self.scope(i);
-        let mut who: Vec<Id> = vec![];
-        let second = e.second().filter(|j| self.things.contains_key(j));
-        for g in (!scope.contains(&i)).then_some(i).into_iter().chain(second).chain(scope) { if !who.contains(&g) { who.push(g) } }
+        let (around, mut who) = (self.around(e, i), vec![]);
+        let own = if matches!(e, Event::Changed { seen_from: Some(_), .. }) { [None, None] }
+            else { [Some(i).filter(|i| !self.scope(*i).contains(i)), e.second().filter(|j| self.things.contains_key(j))] };
+        for g in own.into_iter().flatten().chain(around) { if !who.contains(&g) { who.push(g) } }
         let hears = |k: u64| k == 4 || k == (if e.kind() == 0 { 5 } else { e.kind() }) || k == 6 && e.kind() == 2;
         who.into_iter().flat_map(|g| self.things[&g].rules.iter().filter(|r| hears(r.waits_for)).map(move |r| (g, r.clone()))).collect()
     }
@@ -462,7 +476,7 @@ impl World {
     }
     fn wake(&mut self, g: Id, r: &Rule, by: Id, e: &Event) -> (Asked, u64) {
         let x = e.first();
-        let here = self.scope(x)[0];
+        let here = self.around(e, x)[0];
         let v = self.view(Stand { lo: if self.things.contains_key(&r.by) { r.by } else { g }, po: by, to: g, faced: x, here }, Some(e));
         let (a, n) = self.go(self.core.rule[self.ways.calling as usize], r.song, Some(v.tree), RULE_FUEL);
         (a.filter(|a| *a != LEAF).map(|a| self.requests(a, &v)), n)
@@ -484,7 +498,7 @@ impl World {
     /// Whether any rule refuses what something has become, and the steps it took to find out.
     fn judged(&mut self, events: &[Event], doer: Id) -> (bool, u64) {
         let mut steps = 0;
-        for e in events.iter().filter(|e| matches!(e, Event::Changed(..))) {
+        for e in events.iter().filter(|e| matches!(e, Event::Changed { .. })) {
             for (g, r) in self.listeners(e.first(), e) {
                 if !self.refuses(r.song) { continue }
                 let (asked, n) = self.wake(g, &r, doer, e);
@@ -528,7 +542,7 @@ impl World {
             if !self.things.contains_key(&x) { continue }
             for (g, r) in self.listeners(x, &e) {
                 if self.refuses(r.song) { continue }
-                let law = self.scope(x).contains(&g);
+                let law = self.around(&e, x).contains(&g);
                 let payer = by.or((!law).then_some(g));
                 if payer.is_some_and(|p| self.things[&p].q[BREATH] == 0) { continue }
                 let (asked, n) = self.wake(g, &r, if doer != 0 || law { doer } else { g }, &e);
