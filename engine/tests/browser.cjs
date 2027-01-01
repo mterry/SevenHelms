@@ -27,6 +27,7 @@ const PLAY = [[3, 'le lom mu peal mu'], [5, 'le lom mu leip pu'], null, [2, 'lo 
   const here = await state();
   const native = execFileSync('cargo', ['run', '-q', '--release', '--example', 'replay', '--', ...PLAY.map(p => p ? p.join(':') : 'rest')], { cwd: path.join(__dirname, '..') }).toString().trim();
   assert.strictEqual(here, native, 'the browser and the native engine came to different worlds');
+  assert.match(await page.evaluate(() => document.getElementById('made').textContent), /a stone: leip/);
   await page.evaluate(() => document.getElementById('check').click());
   assert.match(await page.evaluate(() => document.getElementById('said').textContent), /came to the same world/);
   await page.reload();

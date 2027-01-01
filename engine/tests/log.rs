@@ -225,6 +225,52 @@ fn the_prisoner_can_follow() {
     assert_eq!(s.world.things[&5].at, s.world.things[&6].at);
     assert_ne!(s.world.things[&5].at, 1);
 }
+/// What the room's own file calls the thing with this number.
+fn called(s: &mut Solo, id: u64) -> String {
+    let room = room();
+    let kinds: Vec<String> = room["kinds"].as_array().unwrap().iter().map(|k| k["rune"].as_str().unwrap().into()).collect();
+    let seen = facts(&mut s.space.world, 6, &kinds);
+    let t = seen["things"].as_array().unwrap().iter().find(|t| t["id"] == json!(id)).unwrap();
+    room["kinds"][t["kind"].as_u64().unwrap() as usize]["noun"].as_str().unwrap().into()
+}
+fn fresh(s: &mut Solo) { s.space.world.things.get_mut(&6).unwrap().q[1] = 200 }
+#[test]
+fn every_material_can_be_sung_from_nothing() {
+    let room = room();
+    for k in room["kinds"].as_array().unwrap() {
+        let mut s = Solo::begin(&room, key(1)).unwrap();
+        let done = s.space.world.sing(6, 0, &format!("ma la {} pu", k["rune"].as_str().unwrap()));
+        assert_eq!(done, Ok(()), "{}", k["noun"]);
+        assert_eq!(called(&mut s, 7), k["noun"].as_str().unwrap());
+    }
+}
+#[test]
+fn one_material_becomes_another_step_by_step() {
+    for path in [
+        &[("ma la leal pu", "water"), ("le lom mu leal leip mu pu", "mud"), ("le lom mu pe mu", "plant"), ("le lom mu pi mu", "tree"), ("le lom mu peal mu", "heap of embers"), ("", "dust")][..],
+        &[("ma la leal leip mu pi mu pu", "clay"), ("le lom mu leal leip mu pi mu peal mu pu", "glowing clay"), ("", "brick")],
+        &[("ma la leip peal mu pu", "glowing stone"), ("", "pumice")],
+        &[("ma la peal leal mu pu", "steam"), ("", "mist")],
+    ] {
+        let mut s = Solo::begin(&room(), key(1)).unwrap();
+        for (i, (song, want)) in path.iter().enumerate() {
+            fresh(&mut s);
+            if !song.is_empty() { assert_eq!(s.space.world.sing(6, if i > 0 { 7 } else { 0 }, song), Ok(()), "{song}") }
+            s.space.world.turn(); // every action ends a turn
+            assert_eq!(called(&mut s, 7), *want, "after {song}");
+        }
+    }
+}
+#[test]
+fn a_new_fire_is_seen_before_it_fades_and_the_torch_burns_down() {
+    let mut s = Solo::begin(&room(), key(1)).unwrap();
+    s.act(9, sing(0, "ma la peal leal mu pu")).unwrap();
+    assert_eq!(called(&mut s, 7), "steam");
+    s.act(9, Deed::Rest).unwrap();
+    assert_eq!(called(&mut s, 7), "mist");
+    for _ in 0..60 { s.act(9, Deed::Rest).unwrap(); }
+    assert_eq!(called(&mut s, 2), "air", "the torch has burned out");
+}
 #[test]
 fn stone_does_not_wake_by_itself_but_can_be_woken() {
     let mut s = Solo::begin(&room(), key(1)).unwrap();

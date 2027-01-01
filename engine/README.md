@@ -4,6 +4,8 @@ A shared world made of songs. This step is one space, one person and no network:
 
 Nothing in the engine knows what fire, a wall or a death is. Those are songs, kept in `rooms/` as data, and read by programs that are data too (`core/core.cbor`).
 
+Materials are the same. Mud is water that holds a stone (`leal leip mu`), a plant is mud that holds a life, steam is fire that holds water. A room's `kinds` only give such things a name, a look and a line of prose; the first one that fits is used.
+
 ## How it works
 
 1. **A founding** says what a space is made of: its things, its laws in runes, who sings there and who keeps the log. Its fingerprint is the space's name.
