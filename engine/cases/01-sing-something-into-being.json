@@ -1,0 +1,42 @@
+{
+"name": "Sing something into being",
+"scene": "You wake in the dark with a voice. You sing water, and there is water. You close the page, come back, and it is still there.",
+"space": {
+"title": "The empty dark",
+"out": "A younger dark",
+"like": "throne.json",
+"calling": true,
+"things": [{"place": true}, {"in": 1, "form": 3, "breath": 200, "rest": 200, "sings": true}],
+"you": 2,
+"laws": [],
+"names": {"1": "the dark", "2": "you"},
+"enter": "You open your eyes, and it makes no difference. Nothing holds you up and nothing holds you down. Then you breathe out, and the dark leans in to listen.",
+"telling": {
+"failed": "The dark shivers, and closes over the sound.",
+"quiet": "The note goes out from you, touches what is there, and comes home.",
+"new": "The dark knots, and where there was nothing at all, there is {one}.",
+"way": "The dark tears along a seam you never saw, and there is more of it behind.",
+"shut": "The seam draws together, and the dark forgets it was ever two.",
+"left": "You step through the tear. This dark is younger, and it hasn't heard you yet.",
+"back": "You step back through, and the old dark knows your voice.",
+"gone": "{T} folds, and the dark rushes into the shape it left.",
+"broken": "A piece cracks off {t} and tumbles away, and you never hear it land.",
+"moved": "{T} drifts off, and the dark closes behind it.",
+"rest": ["You breathe, and the dark breathes back.", "You listen until you can hear your own blood going round.", "You close your eyes, open them, and check which was which.", "Nothing passes you, slowly."]
+},
+"lines": {
+"leal": {"new": "Cold slaps your ankles. Water spreads under you, and for the first time there is a down."},
+"leip": {"new": "Something grinds up out of nothing and takes your weight. You stand on it."},
+"peal": {"new": "A spark bites on nothing and holds. The dark jumps back, and you see your own hands."}
+}
+},
+"spells": [
+{"name": "Call water", "song": "ma la leal pu", "says": "Nothing becomes water.", "costs": 2, "then": {"leal": 1}},
+{"name": "Call stone", "song": "ma la leip pu", "says": "Nothing becomes stone.", "costs": 2, "then": {"leip": 1, "leal": 1}},
+{"name": "Find it again", "song": "leal", "says": "Water. It answers to its name, and no second one comes.", "then": {"leal": 1}},
+{"name": "Light a fire", "song": "ma la peal pu", "says": "Nothing becomes fire.", "then": {"peal": 1}},
+{"name": "Turn water to stone", "song": "le lom mu leip pu", "facing": "leal", "says": "What I face becomes stone.", "then": {"leip": 2, "leal": 0}},
+{"name": "Open a way", "song": "ma la mom pu", "says": "Nothing becomes a space beside this one.", "then": {"leip": 2}},
+{"name": "Go through", "song": "lo mom pu", "says": "I become in the space beside.", "then": {"leip": 0, "peal": 0}}
+]
+}

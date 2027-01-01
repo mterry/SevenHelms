@@ -35,6 +35,8 @@
     }
   ],
   "you": 6,
+ "facing": 2,
+ "spots": {"2": [120, 150], "3": [330, 120], "4": [360, 250], "5": [590, 262]},
   "laws": [
     {
       "says": "When fire touches a thing, fire breaks one form from it.",
