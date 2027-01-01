@@ -22,7 +22,7 @@ class Book:
         return s.at[k]
     def state(s,w):
         return dict(calls=w.core[0] is SING_CALLS,free=w.free,guard=w.guard,next=w.next,words=[[n,s.tree(t)] for n,t in sorted(w.words.items())],
-            things=[[i,t.at or 0,[t.q[k] for k in Q],t.song,[[s.tree(r),by,k] for r,by,k in t.rules],t.busy,list(t.joined),getattr(t,'owe',0),[s.tree(d) for d in t.did],[[s.tree(d),i] for d,i in t.borne]] for i,t in sorted(w.t.items())])
+            things=[[i,t.at or 0,[t.q[k] for k in Q],t.song,[[s.tree(r),by,k] for r,by,k in t.rules],t.busy,list(t.joined),getattr(t,'owe',0),[s.tree(d) for d in t.did],[[s.tree(d),i] for d,i in t.borne],t.place] for i,t in sorted(w.t.items())])
 B=Book()
 def watch(name):
     real=getattr(World,name)

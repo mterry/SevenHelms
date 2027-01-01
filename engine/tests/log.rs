@@ -159,13 +159,15 @@ fn a_founding_that_makes_no_sense_is_refused() {
     let bad = |change: fn(&mut Founding)| { let mut f = founding(&room(), &key(1)).unwrap(); change(&mut f); Space::found(&Space::plan(&f)).is_err() };
     assert!(!bad(|_| {}));
     assert!(bad(|f| f.things.clear()));
-    assert!(bad(|f| f.things[1].0 = 9));
+    assert!(bad(|f| f.things[1].at = 9));
     assert!(bad(|f| f.joined.push((1, 3))));
     assert!(bad(|f| f.singers[0].1 = 2));
+    assert!(bad(|f| f.things[0].place = false));
+    assert!(bad(|f| f.things[5].place = true));
     assert!(bad(|f| f.keepers.clear()));
     assert!(bad(|f| f.keepers.push(f.keepers[0])));
     assert!(bad(|f| f.lines.push((1, 1, "lo lo lo".into()))));
-    assert!(bad(|f| f.things[1].1[1] = u64::MAX));
+    assert!(bad(|f| f.things[1].q[1] = u64::MAX));
 }
 #[test]
 fn bytes_from_strangers_never_crash_it() {

@@ -2,7 +2,7 @@
 It knows amounts, places and who may move breath. It names no material, creature or law: those are songs."""
 import re
 from core import *
-Q=['le','pe','te','pi']; QN={R[q]:q for q in Q+['me','ti']}; UNIT=1024
+Q=['le','pe','te','pi']; QN={R[q]:q for q in Q+['me','ti','mo']}; UNIT=1024
 WORDS=dict(mep='me pe mu',lep='le pe mu',piel='pi le mu',piep='pi pe mu',pial='pi le la mu',leal='le pi la mu pe la mu',mom='mo mo mu',peal='pe le la mu',lial='le pe li la',peil='pe le la mu le pe li la mu',
  leip='le pi mu pe la mu',lom='lo mo mu',lem='le me pe mu mu')
 def lex(s):
@@ -39,14 +39,14 @@ DIGIT={r:i for i,r in enumerate(r for r in 'ma pa ta mo lo po to me le pe te mu 
 def run(f,x,fuel):
     m=Machine(f,x,fuel); return (m.now[1] if m.run()=='done' else None),m.steps
 class Thing:
-    def __init__(s,at,song=False,**q): s.at=at; s.q={k:q.get(k,0) for k in Q}; s.song=song; s.rules=[]; s.busy=True; s.joined=[]; s.did=[]; s.borne=[]
+    def __init__(s,at,song=False,**q): s.at=at; s.q={k:q.get(k,0) for k in Q}; s.song=song; s.rules=[]; s.busy=True; s.joined=[]; s.did=[]; s.borne=[]; s.place=False
 CALLING='calls' in sys.argv
 class World:
     def __init__(s,calls=CALLING): s.core=(SING_CALLS,RULE_CALLS) if calls else (SING,RULE); s.t={}; s.next=1; s.words={w:assemble(d) for w,d in WORDS.items()}; s.steps=0; s.why=''; s.free=False; s.guard=False; s.late=0; s.check=False; s.root=None; s.log=[]
     def add(s,at,song=False,did=(),**q):
         """did is what it is born remembering. Only whoever keeps the space can give that: no request a song makes reaches it."""
         i=s.next; s.next+=1; s.t[i]=Thing(at,song,**q); s.t[i].did=list(did); return i
-    def place(s,air=0): return s.add(None,pe=air)
+    def place(s,air=0,at=None): i=s.add(at,pe=air); s.t[i].place=True; return i
     def join(s,a,b):
         for x,y in((a,b),(b,a)):
             if x!=y and y not in s.t[x].joined: s.t[x].joined.append(y)
@@ -61,13 +61,13 @@ class World:
         return o
     def near(s,here): 
         o=[i for i,t in s.t.items() if t.at==here]; o+=[i for i,t in s.t.items() if t.at in o]; return o+[j for j in s.t[here].joined if j not in o]+[here]
-    def view(s,lo,po,to,faced,here,event=None):
+    def view(s,lo,po,to,faced,here,event=None,mo=None):
         """Things get short numbers that mean nothing outside this run, the ones in the song first, so nobody's price depends on when they arrived."""
-        near=s.near(here); s.nums=list(dict.fromkeys([i for i in (po,faced,event and event[1],event and event[2] if event and event[0] in(1,3,6) else None,lo,to) if i in near or i in s.t and i in(po,event and event[1])]+near)); away=[i for i in s.nums if i not in near]; no={x:nat(k+1) for k,x in enumerate(s.nums)}; no_=lambda i:no.get(i,L)
-        th=lambda i:(no[i],(tuple2([nat(s.t[i].q[k]) for k in Q]),((K,(K,)) if i in away else (K,K) if i in s.t[here].joined else no_(s.t[i].at),(K if s.t[i].song else L,lst([d for d in s.t[i].did])))))
+        near=s.near(here); s.nums=list(dict.fromkeys([i for i in (po,faced,event and event[1],event and event[2] if event and event[0] in(1,3,6) else None,lo,to) if i in near or i in s.t and i in(po,event and event[1])]+near+([mo] if mo else []))); away=[i for i in s.nums if i not in near]; no={x:nat(k+1) for k,x in enumerate(s.nums)}; no_=lambda i:no.get(i,L)
+        th=lambda i:(no[i],(tuple2([nat(s.t[i].q[k]) for k in Q]),((K,(K,)) if i in away else (K,K) if i in s.t[here].joined else no_(s.t[i].at),(K if s.t[i].song else (K,) if s.t[i].place else L,lst([d for d in s.t[i].did])))))
         was=lambda e:L if e[2] is None else (no_(e[1]),(tuple2([nat(x) for x in e[2][1]]),((K,K) if here in e[2][4] else no_(e[2][0]),(K if e[2][2] else L,lst(e[2][3])))))
         ev=L if event is None else (nat(event[0]),(no_(event[1]),no_(event[2]) if event[0] in(1,3,6) else was(event) if event[0]==2 else nat(event[2])))
-        return (L,((no_(lo),(no_(po),(no_(to),(no_(faced),(no[here],ev))))),lst([th(i) for i in s.nums])))
+        return (L,((no_(lo),(no_(po),(no_(to),(no_(faced),(no[mo or here],ev))))),lst([th(i) for i in s.nums])))
     def go(s,prog,song,view,fuel):
         r,n=ap2(prog,song,view,fuel); s.steps+=n
         if s.check: s.verify(prog,song,view,fuel,r,n)
@@ -85,7 +85,7 @@ class World:
         snap=s.snapshot(); ev=[]; made=None; stack=[]; called=[]
         doer=by if doer is None else doer; late=s.late; owe=getattr(s.t[by],'owe',0)        # asking a law costs its steps, also when what was asked for fails
         def undo(why): s.restore(snap); s.t[by].owe=owe; s.pay(by,s.late-late); s.why=why; return None
-        num=lambda n:unnat(n) or 0; who=lambda x:made if x==L else next(i for d,i in called if d==x[1]) if isinstance(x,tuple) else x; here=s.scope(by)[0]
+        num=lambda n:unnat(n) or 0; who=lambda x:made if x==L else next(i for d,i in called if d==x[1]) if isinstance(x,tuple) else x; here=by if law else s.scope(by)[0]           # in a law, the world is the place whose law it is
         qual=lambda q:QN.get(q)
         for op,x,q,n,y,r2 in reqs:
             if op=='make':
@@ -111,15 +111,16 @@ class World:
                 v=s.t[cause[0][1]]; 
                 if (q,i) not in v.borne: v.borne.append((q,i))
                 continue
-            if i not in s.near(here) and i in snap[0]: return undo('too far')
+            if i in snap[0] and i not in s.near(here) and not(law and here in s.scope(i)): return undo('too far')
             k=qual(q); n=num(n)
-            if k not in dict(least=Q+['me','ti'],none=Q+['me'],take=Q,move=Q).get(op,[k]): return undo('the engine has no way to do that')
+            if k not in dict(least=Q+['me','ti','mo'],none=Q+['me'],take=Q,move=Q).get(op,[k]): return undo('the engine has no way to do that')
             if op=='teach':
                 k=s.key(q,by)
                 if k==5 and refuses(q): return undo('nobody can refuse time')
                 t.rules.append((q,doer if doer in s.t else by,k)); ev.append((2,i,0))
             elif op=='least':
                 if k=='ti': t.busy=False; continue
+                if k=='mo': t.place=True; continue
                 if k=='me':
                     if not t.song: t.song=True; ev.append((2,i,0))
                     continue
@@ -157,7 +158,9 @@ class World:
                 t.q[k]-=n; s.t[j].q[k2]+=n; ev+=[(2,i,0),(2,j,0)]
             elif op=='join':
                 if i==here: return undo('a place is already itself')
+                if i in snap[0] and not t.place: return undo('only places can be joined')
                 if i not in snap[0]: t.at=s.t[here].at      # a new place lies beside this one, not in it
+                if i not in snap[0]: t.place=True
                 s.join(here,i); ev+=[(2,i,0,here),(2,here,0,i)]
             elif op=='part':
                 if i in s.t[here].joined: s.t[here].joined.remove(i); s.t[i].joined.remove(here); ev+=[(2,i,0,here),(2,here,0,i)]
@@ -208,7 +211,8 @@ class World:
             o+=[(g,r,m) for r,m,k in s.t[g].rules if k==4 or k==(e[0] or 5) or k==6 and e[0]==2]
         return o
     def wake(s,g,rule,maker,by,e):
-        r,n=s.go(s.core[1],rule,s.view(maker if maker in s.t else g,by,g,e[1],s.round(e)[0],e),1<<20); return r,n
+        """In a place's law the world is that place, wherever inside it the thing happened."""
+        near=s.round(e); r,n=s.go(s.core[1],rule,s.view(maker if maker in s.t else g,by,g,e[1],near[0],e,g if g in near or s.t[g].place else None),1<<20); return r,n
     def pay(s,by,steps):
         """Steps are breath: it goes from the one whose run it is to the place."""
         if s.free or by is None: return True
@@ -260,10 +264,10 @@ class World:
         t.busy=True
         for e in ev: s.t[e[1]].busy=True
         held=s.why=='held'; s.settle(ev,me,me); return not held
-    def snapshot(s): return {i:(t,t.at,dict(t.q),t.song,list(t.rules),t.busy,list(t.joined),list(t.did),list(t.borne)) for i,t in s.t.items()},s.next,dict(s.words)
+    def snapshot(s): return {i:(t,t.at,dict(t.q),t.song,list(t.rules),t.busy,list(t.joined),list(t.did),list(t.borne),t.place) for i,t in s.t.items()},s.next,dict(s.words)
     def restore(s,snap):
         old,s.next,s.words=snap[0],snap[1],dict(snap[2]); s.t={}
-        for i,(t,at,q,so,ru,bu,jo,di,bo) in old.items(): t.at,t.q,t.song,t.rules,t.busy=at,dict(q),so,list(ru),bu; t.joined=list(jo); t.did=list(di); t.borne=list(bo); s.t[i]=t
+        for i,(t,at,q,so,ru,bu,jo,di,bo,pl) in old.items(): t.at,t.q,t.song,t.rules,t.busy=at,dict(q),so,list(ru),bu; t.joined=list(jo); t.place=pl; t.did=list(di); t.borne=list(bo); s.t[i]=t
     def law(s,place,song):
         """A founder's line: sung by the place itself, before anyone is there to pay."""
         s.why=''; r,n=s.go(s.core[0],assemble(song,s.words),s.view(place,place,place,place,place),1<<24)

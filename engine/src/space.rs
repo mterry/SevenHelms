@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 
 pub type Hash = [u8; 32];
 /// Changes when the written form of a founding or a turn does.
-const FORMAT: u64 = 1;
+const FORMAT: u64 = 2;
 const SONG: &str = "seven helms: a song";
 const TURN: &str = "seven helms: a turn";
 /// The longest song anyone may sing at once, in bytes.
@@ -19,12 +19,16 @@ pub const MOST: usize = 256;
 /// Trees to gather before sweeping out the ones nothing uses any more.
 const SWEEP: usize = 1 << 20;
 
+/// A thing at the beginning: where it is, its form, breath, rest and time, and whether it can sing or is a place.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub struct Start { pub at: Id, pub q: [u64; 4], pub sings: bool, pub place: bool }
+
 /// What a space is made of before its first turn.
 #[derive(Clone, Debug, PartialEq, Eq, Default)]
 pub struct Founding {
     pub ways: Ways,
-    /// Where each thing is, its form, breath, rest and time, and whether it can sing. The first is number 1, and is the place itself.
-    pub things: Vec<(Id, [u64; 4], bool)>,
+    /// The things, in order. The first is number 1, and has to be a place.
+    pub things: Vec<Start>,
     pub joined: Vec<(Id, Id)>,
     /// What the founder sang: by which place, facing what, and the song.
     pub lines: Vec<(Id, Id, String)>,
@@ -39,7 +43,7 @@ impl Founding {
         let mut w = Writer::default();
         w.list(9).num(FORMAT).num(ENGINE).bytes(core).num(self.ways.calling as u64 | (self.ways.guard as u64) << 1);
         w.list(self.things.len());
-        for (at, q, song) in &self.things { w.list(3).num(*at).list(4); for n in q { w.num(*n); } w.yes(*song); }
+        for t in &self.things { w.list(4).num(t.at).list(4); for n in t.q { w.num(n); } w.yes(t.sings).yes(t.place); }
         w.list(self.joined.len());
         for (a, b) in &self.joined { w.list(2).num(*a).num(*b); }
         w.list(self.lines.len());
@@ -58,7 +62,7 @@ impl Founding {
         let ways = r.num()?;
         if ways > 3 { return Err(Bad::Wrong.into()) }
         let mut f = Founding { ways: Ways { calling: ways & 1 > 0, guard: ways & 2 > 0, free: false }, ..Founding::default() };
-        for _ in 0..r.list()? { r.exactly(3)?; let at = r.num()?; r.exactly(4)?; f.things.push((at, [r.num()?, r.num()?, r.num()?, r.num()?], r.yes()?)) }
+        for _ in 0..r.list()? { r.exactly(4)?; let at = r.num()?; r.exactly(4)?; f.things.push(Start { at, q: [r.num()?, r.num()?, r.num()?, r.num()?], sings: r.yes()?, place: r.yes()? }) }
         for _ in 0..r.list()? { r.exactly(2)?; f.joined.push((r.num()?, r.num()?)) }
         for _ in 0..r.list()? { r.exactly(3)?; f.lines.push((r.num()?, r.num()?, r.text()?.into())) }
         for _ in 0..r.list()? { r.exactly(2)?; f.singers.push((r.fixed()?, r.num()?)) }
@@ -117,13 +121,14 @@ impl Space {
         let (f, core) = Founding::read(written)?;
         let mut w = World::new(f.ways);
         if w.core.clone().fingerprint(&mut w.trees, f.ways.calling) != core { return Err(No::OtherEngine) }
-        if f.things.len() > 1000 || f.lines.len() > 1000 || f.lines.iter().any(|l| l.2.len() > LONGEST) || f.things.iter().any(|t| t.1.iter().any(|n| *n > 1 << 40)) { return Err(No::TooMuch) }
-        for (k, (at, q, song)) in f.things.iter().enumerate() {
-            if *at > k as u64 || k == 0 && *song { return Err(No::Founding("a thing is in something that comes later")) }
-            w.add(*at, *song, *q);
+        if f.things.len() > 1000 || f.lines.len() > 1000 || f.lines.iter().any(|l| l.2.len() > LONGEST) || f.things.iter().any(|t| t.q.iter().any(|n| *n > 1 << 40)) { return Err(No::TooMuch) }
+        for (k, t) in f.things.iter().enumerate() {
+            if t.at > k as u64 { return Err(No::Founding("a thing is in something that comes later")) }
+            if t.place && t.sings || t.at == 0 && !t.place { return Err(No::Founding("everything is in a place, and a place doesn't sing")) }
+            if t.place { w.place(t.at, t.q[1]); w.things.get_mut(&(k as u64 + 1)).unwrap().q = t.q } else { w.add(t.at, t.sings, t.q); }
         }
         if f.things.is_empty() { return Err(No::Founding("there is no place")) }
-        let place = |w: &World, i: &Id| w.things.get(i).is_some_and(|t| t.at == 0);
+        let place = |w: &World, i: &Id| w.things.get(i).is_some_and(|t| t.place);
         for (a, b) in &f.joined {
             if a == b || !place(&w, a) || !place(&w, b) { return Err(No::Founding("only two places can be joined")) }
             w.join(*a, *b);

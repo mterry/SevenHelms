@@ -32,6 +32,8 @@ pub struct Thing {
     pub q: [u64; 4],
     /// Whether it can sing.
     pub song: bool,
+    /// Whether things can be in it. A place holds breath and has no form, and yet it's no fire.
+    pub place: bool,
     pub rules: Vec<Rule>,
     /// Whether anything happened to it since time last passed.
     pub busy: bool,
@@ -63,7 +65,7 @@ impl Event {
 
 /// Why nothing happened.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Why { NoSong, Fizzled(crate::song::Fizzle), OutOfBreath, NoAnswer, CantBe, WordTaken, Refused, NothingThere, NotYours, NotEnough, HasBreath, NeverBecomes, NoneToGive, Itself, Nowhere, NoWay, Held, NoRefusingTime, NeverHappened, TooFar }
+pub enum Why { NoSong, Fizzled(crate::song::Fizzle), OutOfBreath, NoAnswer, CantBe, WordTaken, Refused, NothingThere, NotYours, NotEnough, HasBreath, NeverBecomes, NoneToGive, Itself, Nowhere, NoWay, Held, NoRefusingTime, NeverHappened, TooFar, NotAPlace }
 
 impl std::fmt::Display for Why {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
@@ -88,6 +90,7 @@ impl std::fmt::Display for Why {
             Why::NoRefusingTime => "nobody can refuse time",
             Why::NeverHappened => "that never happened",
             Why::TooFar => "too far",
+            Why::NotAPlace => "only places can be joined",
         })
     }
 }
@@ -144,6 +147,12 @@ impl World {
         self.things.insert(i, Thing { at, q, song, busy: true, ..Thing::default() });
         i
     }
+    /// A place, holding this much breath. It may be inside another one.
+    pub fn place(&mut self, at: Id, air: u64) -> Id {
+        let i = self.add(at, false, [0, air, 0, 0]);
+        self.thing(i).place = true;
+        i
+    }
     pub fn breath(&self) -> u64 { self.things.values().map(|t| t.q[BREATH]).sum() }
     /// Two places, side by side.
     pub fn join(&mut self, a: Id, b: Id) {
@@ -180,27 +189,29 @@ impl World {
         self.trees.fork(f, brt)
     }
     /// Things get short numbers that mean nothing outside this run. Those in the song come first, so nobody's price depends on when they arrived.
-    fn view(&mut self, s: Stand, event: Option<&Event>) -> View {
+    /// In a place's law, `world` is that place, wherever inside it the thing happened.
+    fn view(&mut self, s: Stand, event: Option<&Event>, world: Option<Id>) -> View {
         let near = self.near(s.here);
         let about = event.map_or(0, Event::first);
         let mut nums: Vec<Id> = vec![];
-        for i in [s.po, s.faced, about, event.and_then(Event::second).unwrap_or(0), s.lo, s.to].into_iter().filter(|i| near.contains(i) || (*i == s.po || *i == about) && self.things.contains_key(i)).chain(near.iter().copied()) {
+        for i in [s.po, s.faced, about, event.and_then(Event::second).unwrap_or(0), s.lo, s.to].into_iter().filter(|i| near.contains(i) || (*i == s.po || *i == about) && self.things.contains_key(i)).chain(near.iter().copied()).chain(world) {
             if !nums.contains(&i) { nums.push(i) }
         }
         let no: BTreeMap<Id, Tree> = nums.iter().enumerate().map(|(k, i)| (*i, self.trees.nat(k as u64 + 1))).collect();
         let no = |i: Id| no.get(&i).copied().unwrap_or(LEAF);
         let yes = self.trees.stem(LEAF);
         let beside = self.trees.fork(yes, yes);
+        let a_place = self.trees.stem(yes);
         let away = self.trees.stem(yes);
         let away = self.trees.fork(yes, away);
         let joined = self.things[&s.here].joined.clone();
         let mut shown = vec![];
         for &i in &nums {
-            let Thing { at, q, song, did, .. } = self.things[&i].clone();
+            let Thing { at, q, song, place: is_place, did, .. } = self.things[&i].clone();
             let am = self.amounts(q);
             let place = if !near.contains(&i) { away } else if joined.contains(&i) { beside } else { no(at) };
             let did = self.trees.list(&did);
-            let sings = self.trees.fork(if song { yes } else { LEAF }, did);
+            let sings = self.trees.fork(if song { yes } else if is_place { a_place } else { LEAF }, did);
             let rest = self.trees.fork(place, sings);
             let rest = self.trees.fork(am, rest);
             shown.push(self.trees.fork(no(i), rest));
@@ -226,7 +237,7 @@ impl World {
                 self.trees.fork(kind, xy)
             }
         };
-        let who = [s.lo, s.po, s.to, s.faced, s.here].iter().rev().fold(happened, |t, i| self.trees.fork(no(*i), t));
+        let who = [s.lo, s.po, s.to, s.faced, world.unwrap_or(s.here)].iter().rev().fold(happened, |t, i| self.trees.fork(no(*i), t));
         let things = self.trees.list(&shown);
         let whole = self.trees.fork(who, things);
         View { tree: self.trees.fork(LEAF, whole), nums }
@@ -301,11 +312,12 @@ impl World {
     fn each(&mut self, requests: &[Request], b: By, held: &mut bool, before: &Saved) -> Result<Vec<Event>, Why> {
         let By { pays: by, doer, law, cause } = b;
         let (mut ev, mut made, mut stack, mut called) = (vec![], 0, vec![], vec![]);
-        let here = self.scope(by)[0];
+        let here = if law { by } else { self.scope(by)[0] };
         let signs = self.core.signs.clone();
-        let quality = |q: Tree| ["le", "pe", "te", "pi", "me", "ti"].iter().position(|r| signs.rune(r) == Some(q));
+        let quality = |q: Tree| ["le", "pe", "te", "pi", "me", "ti", "mo"].iter().position(|r| signs.rune(r) == Some(q));
         const SONG: usize = 4;
         const STILL: usize = 5;
+        const PLACE: usize = 6;
         for r in requests {
             let who = |w: Whom, made: Id, called: &[(Tree, Id)]| match w {
                 Whom::Made => made,
@@ -346,9 +358,9 @@ impl World {
                 if !v.borne.contains(&(r.q, i)) { v.borne.push((r.q, i)) }
                 continue;
             }
-            if before.0.contains_key(&i) && !self.near(here).contains(&i) { return Err(Why::TooFar) }
+            if before.0.contains_key(&i) && !self.near(here).contains(&i) && !(law && self.scope(i).contains(&here)) { return Err(Why::TooFar) }
             let k = quality(r.q);
-            if !match r.op { LEAST => k.is_some(), NO => k.is_some_and(|k| k != STILL), TAKE | MOVE => k.is_some_and(|k| k < 4), _ => true } { return Err(Why::CantBe) }
+            if !match r.op { LEAST => k.is_some(), NO => k.is_some_and(|k| k != STILL && k != PLACE), TAKE | MOVE => k.is_some_and(|k| k < 4), _ => true } { return Err(Why::CantBe) }
             let n = self.trees.unnat(r.n).unwrap_or(0);
             let j = who(r.y, made, &called);
             let other = || if self.things.contains_key(&j) { Ok(j) } else { Err(Why::NothingThere) };
@@ -362,6 +374,7 @@ impl World {
                 }
                 LEAST => match k.unwrap() {
                     STILL => self.thing(i).busy = false,
+                    PLACE => self.thing(i).place = true,
                     SONG => if !self.things[&i].song { self.thing(i).song = true; ev.push(Event::changed(i)) },
                     k => {
                         let has = self.things[&i].q[k];
@@ -417,7 +430,11 @@ impl World {
                 }
                 JOIN => {
                     if i == here { return Err(Why::Itself) }
-                    if !before.0.contains_key(&i) { let at = self.things[&here].at; self.thing(i).at = at }       // a new place lies beside this one, not in it
+                    if !before.0.contains_key(&i) {
+                        // a new place lies beside this one, not in it
+                        let at = self.things[&here].at;
+                        (self.thing(i).at, self.thing(i).place) = (at, true);
+                    } else if !self.things[&i].place { return Err(Why::NotAPlace) }
                     self.join(here, i);
                     ev.extend(Event::at_both_ends(here, i));
                 }
@@ -476,8 +493,9 @@ impl World {
     }
     fn wake(&mut self, g: Id, r: &Rule, by: Id, e: &Event) -> (Asked, u64) {
         let x = e.first();
-        let here = self.around(e, x)[0];
-        let v = self.view(Stand { lo: if self.things.contains_key(&r.by) { r.by } else { g }, po: by, to: g, faced: x, here }, Some(e));
+        let near = self.around(e, x);
+        let (here, world) = (near[0], Some(g).filter(|g| near.contains(g) || self.things[g].place));
+        let v = self.view(Stand { lo: if self.things.contains_key(&r.by) { r.by } else { g }, po: by, to: g, faced: x, here }, Some(e), world);
         let (a, n) = self.go(self.core.rule[self.ways.calling as usize], r.song, Some(v.tree), RULE_FUEL);
         (a.filter(|a| *a != LEAF).map(|a| self.requests(a, &v)), n)
     }
@@ -576,7 +594,7 @@ impl World {
         let sung = (|| {
             for line in lines {
                 let here = self.scope(me)[0];
-                let v = self.view(Stand { lo: me, po: me, to: me, faced, here }, None);
+                let v = self.view(Stand { lo: me, po: me, to: me, faced, here }, None, None);
                 let fuel = if self.ways.free { RULE_FUEL } else { self.things[&me].q[BREATH] * UNIT };
                 let (a, n) = self.go(self.core.sing[self.ways.calling as usize], line, Some(v.tree), fuel);
                 owed += n;
@@ -603,7 +621,7 @@ impl World {
     /// A founder's line: sung by the place itself, before anyone is there to pay.
     pub fn found(&mut self, place: Id, faced: Id, line: &str) -> Result<(), Why> {
         for l in self.read(line)? {
-            let v = self.view(Stand { lo: place, po: place, to: place, faced, here: place }, None);
+            let v = self.view(Stand { lo: place, po: place, to: place, faced, here: place }, None, None);
             let (a, _) = self.go(self.core.sing[self.ways.calling as usize], l, Some(v.tree), 1 << 24);
             let a = a.ok_or(Why::OutOfBreath)?;
             if a == LEAF { return Err(Why::NoAnswer) }
@@ -616,7 +634,7 @@ impl World {
     pub fn ask(&mut self, me: Id, faced: Id, phrase: &str) -> Result<bool, Why> {
         let d = self.core.signs.assemble(&mut self.trees, &self.words, phrase).map_err(Why::Fizzled)?;
         let here = self.scope(me)[0];
-        let v = self.view(Stand { lo: me, po: me, to: me, faced, here }, None);
+        let v = self.view(Stand { lo: me, po: me, to: me, faced, here }, None, None);
         Ok(self.go(self.core.ask, d, Some(v.tree), 1 << 24).0 == Some(LEAF))
     }
     /// What a song would cost, found by singing it in a copy of the world. None if it would cost the singer their song.
@@ -641,9 +659,9 @@ impl World {
         for (name, t) in &self.words { w.list(2).text(name); self.trees.lines(*t).write(w) }
         w.list(self.things.len());
         for (i, t) in &self.things {
-            w.list(10).num(*i).num(t.at).list(4);
+            w.list(11).num(*i).num(t.at).list(4);
             for n in t.q { w.num(n); }
-            w.yes(t.song).yes(t.busy).num(t.owe).list(t.joined.len());
+            w.yes(t.song).yes(t.place).yes(t.busy).num(t.owe).list(t.joined.len());
             for j in &t.joined { w.num(*j); }
             w.list(t.rules.len());
             for r in &t.rules { w.list(3).num(r.by).num(r.waits_for); self.trees.lines(r.song).write(w) }
@@ -670,12 +688,12 @@ impl World {
             w.words.insert(name, t);
         }
         for _ in 0..r.list()? {
-            r.exactly(10)?;
+            r.exactly(11)?;
             let (i, at) = (r.num()?, r.num()?);
             if i == 0 || i >= w.next || w.things.last_key_value().is_some_and(|(l, _)| *l >= i) { return Err(Bad::Wrong) }
             r.exactly(4)?;
             let q = [r.num()?, r.num()?, r.num()?, r.num()?];
-            let mut t = Thing { at, q, song: r.yes()?, busy: r.yes()?, owe: r.num()?, ..Thing::default() };
+            let mut t = Thing { at, q, song: r.yes()?, place: r.yes()?, busy: r.yes()?, owe: r.num()?, ..Thing::default() };
             for _ in 0..r.list()? { t.joined.push(r.num()?) }
             for _ in 0..r.list()? {
                 r.exactly(3)?;
