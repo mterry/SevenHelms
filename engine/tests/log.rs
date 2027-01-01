@@ -203,6 +203,29 @@ fn the_throne_room_can_be_left() {
     assert_eq!(s.space.world.breath(), total, "no breath is ever made or lost");
 }
 #[test]
+fn knowing_the_song_for_a_path_is_not_enough() {
+    let mut s = Solo::begin(&room(), key(1)).unwrap();
+    for song in ["ma la mom pu", "ma la mom pu. lo mom pu", "le lom mu pi le lom mu peal lu mu ma la mom pu mu mu"] {
+        s.act(9, sing(0, song)).unwrap();
+        s.act(9, sing(0, "lo mom pu")).unwrap();
+        let w = &s.space.world;
+        assert!(w.things[&1].joined.is_empty() && w.things[&6].at == 1, "{song} got out");
+    }
+    assert!(s.space.world.things[&6].q[1] < 200, "and trying costs breath");
+}
+#[test]
+fn the_prisoner_can_follow() {
+    let mut f = founding(&room(), &key(1)).unwrap();
+    f.singers.push((public(&key(2)), 5));
+    let mut s = Space::found(&Space::plan(&f)).unwrap();
+    for (k, d) in [(1, sing(2, "le lom mu leal pu")), (1, sing(0, "lo mom pu")), (2, sing(0, "lo mom pu"))] {
+        let t = s.write_turn(9, &[s.sign(&key(k), &d).unwrap()], &[&key(1)]);
+        assert_eq!(s.live(&t).unwrap()[0].2, Ok(()));
+    }
+    assert_eq!(s.world.things[&5].at, s.world.things[&6].at);
+    assert_ne!(s.world.things[&5].at, 1);
+}
+#[test]
 fn stone_does_not_wake_by_itself_but_can_be_woken() {
     let mut s = Solo::begin(&room(), key(1)).unwrap();
     let rest = |s: &mut Solo| for _ in 0..5 { s.act(9, Deed::Rest).unwrap(); };
