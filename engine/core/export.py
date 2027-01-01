@@ -31,6 +31,7 @@ def watch(name):
     def wrapped(w,*a):
         if B.deep: return real(w,*a)
         B.deep+=1; before=B.state(w); st=w.steps
+        if name=='sing': w.felt=None          # a song that fizzles leaves what was felt before it
         try: r=real(w,*a)
         finally: B.deep-=1
         if len(B.ops)<LIMIT[0]: B.ops.append(dict(op=name,args=list(a),before=before,after=B.state(w),result=r,felt=getattr(w,'felt',None) if name=='sing' else None,why=w.why if name in('sing','law') else '',steps=w.steps-st))
