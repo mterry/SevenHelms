@@ -22,7 +22,7 @@ pub const REST: usize = 2;
 pub const TIME: usize = 3;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Rule { pub song: Tree, pub by: Id, waits_for: u64 }
+pub struct Rule { pub song: Tree, pub by: Id, waits_for: u64, exact: u64 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Default)]
 pub struct Thing {
@@ -148,6 +148,14 @@ pub struct World { pub trees: Trees, pub core: Core, pub ways: Ways, pub things:
 
 /// Nothing if the run was cut short or had nothing to say, and nothing inside that if what it asked for makes no sense.
 type Asked = Option<Option<Vec<Request>>>;
+/// What these requests settle about things that are already there: that one has a quality or hasn't, and where it is.
+fn settles(asked: &[Request]) -> Vec<((Id, Tree), u64)> {
+    asked.iter().filter_map(|r| match (r.op, r.x, r.y) {
+        (LEAST | NO, Whom::Thing(i), _) => Some(((i, r.q), (r.op == LEAST) as u64)),
+        (TIE, Whom::Thing(i), Whom::Thing(j)) => Some(((i, LEAF), j)),
+        _ => None,
+    }).collect()
+}
 fn refused(a: Asked) -> bool { a.flatten().is_some_and(|q| q.iter().any(|q| q.op == REFUSE)) }
 
 type Saved = (BTreeMap<Id, Thing>, Id, Words);
@@ -413,7 +421,8 @@ impl World {
                     let e = Event::Took { x: i, words: r.q };
                     if !law && self.barred(e.clone(), i, b) { *held = true; continue }
                     let by = if self.things.contains_key(&doer) { doer } else { by };
-                    self.thing(i).rules.push(Rule { song: r.q, by, waits_for });
+                    let exact = signs.exact(&self.trees, r.q);
+                    self.thing(i).rules.push(Rule { song: r.q, by, waits_for, exact });
                     ev.extend([e, Event::changed(i)]);
                 }
                 LEAST => match k.unwrap() {
@@ -539,7 +548,10 @@ impl World {
             else { [Some(i).filter(|i| !self.scope(*i).contains(i)), e.second().filter(|j| self.things.contains_key(j))] };
         for g in own.into_iter().flatten().chain(around) { if !who.contains(&g) { who.push(g) } }
         let hears = |k: u64| k == 4 || k == (if e.kind() == 0 { 5 } else { e.kind() }) || k == 6 && e.kind() == 2;
-        who.into_iter().flat_map(|g| self.things[&g].rules.iter().filter(|r| hears(r.waits_for)).map(move |r| (g, r.clone()))).collect()
+        let mut o: Vec<(Id, Rule)> = who.into_iter().flat_map(|g| self.things[&g].rules.iter().filter(|r| hears(r.waits_for)).map(move |r| (g, r.clone()))).collect();
+        // the one that says most about what happened goes first, then the nearest, then the oldest
+        o.sort_by_key(|(_, r)| std::cmp::Reverse(r.exact));
+        o
     }
     /// Whether a rule's answer is a refusal, however many times it says when.
     fn refuses(&self, mut song: Tree) -> bool {
@@ -566,7 +578,7 @@ impl World {
         let both = self.trees.fork(when, self.core.signs.refuse);
         let song = self.trees.fork(LEAF, both);
         let x = e.first();
-        let (asked, n) = self.wake(x, &Rule { song, by: x, waits_for: 4 }, doer, e);
+        let (asked, n) = self.wake(x, &Rule { song, by: x, waits_for: 4, exact: 0 }, doer, e);
         self.late += n;
         self.pay(by, n);
         asked.is_some()
@@ -646,6 +658,8 @@ impl World {
         let (mut ev, mut left) = (events.into_iter().map(|e| (e, doer)).collect::<VecDeque<_>>(), CHAIN);
         while let Some((e, doer)) = ev.pop_front().filter(|_| left > 0) {
             left -= 1;
+            // what laws have made of things because of this, so that a later law can't unmake it in the same moment
+            let mut made: BTreeMap<(Id, Tree), u64> = BTreeMap::new();
             let x = e.first();
             if !self.things.contains_key(&x) { continue }
             for (g, r) in self.listeners(x, &e) {
@@ -657,10 +671,15 @@ impl World {
                 self.pay(payer, n);
                 if self.singer.is_some_and(|s| s.over()) { return false }
                 let Some(asked) = asked else { continue };
+                let sets = asked.as_deref().map_or(vec![], settles);
+                if sets.iter().any(|(k, v)| made.get(k).is_some_and(|m| m != v)) { continue }
                 let did = if law { doer } else if self.things[&g].song { g } else { r.by };
                 let pays = payer.filter(|_| !law).unwrap_or(g);
                 let b = By { pays, doer: if did == 0 { pays } else { did }, law, cause: Some((&e, doer)), known: None };
-                if let Ok(more) = self.apply(asked, b, &mut false) { ev.extend(more.into_iter().map(|e| (e, did))) }
+                if let Ok(more) = self.apply(asked, b, &mut false) {
+                    made.extend(sets);
+                    ev.extend(more.into_iter().map(|e| (e, did)));
+                }
             }
         }
         true
@@ -804,7 +823,8 @@ impl World {
             for _ in 0..r.list()? {
                 r.exactly(3)?;
                 let (by, waits_for) = (r.num()?, r.num()?);
-                t.rules.push(Rule { song: w.trees.read(&Lines::from(r)?).ok_or(Bad::Wrong)?, by, waits_for });
+                let song = w.trees.read(&Lines::from(r)?).ok_or(Bad::Wrong)?;
+                t.rules.push(Rule { song, by, waits_for, exact: w.core.signs.exact(&w.trees, song) });
             }
             for _ in 0..r.list()? { t.did.push(w.trees.read(&Lines::from(r)?).ok_or(Bad::Wrong)?) }
             for _ in 0..r.list()? { r.exactly(2)?; let who = r.num()?; t.borne.push((w.trees.read(&Lines::from(r)?).ok_or(Bad::Wrong)?, who)) }

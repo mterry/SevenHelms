@@ -247,7 +247,7 @@ class World:
         o=[]; e0=e[2] if e[0]==7 else e; own=([i] if i not in s.scope(i) else [])+([on] if e0[0] in(1,3,6,8) and (on:=e0[2][0] if e0[0]==8 else e0[2]) in s.t else []) if len(e)==3 else []
         for g in dict.fromkeys(own+s.round(e)):
             o+=[(g,r,m) for r,m,k in s.t[g].rules if k==4 or k==(e[0] or 5) or k==6 and e[0]==2]
-        return o
+        return sorted(o,key=lambda x:-exact(x[1])) if len(o)>1 else o      # the one that says most about what happened goes first, then the nearest, then the oldest
     def wake(s,g,rule,maker,by,e):
         """In a place's law the world is that place, wherever inside it the thing happened."""
         near=s.round(e); r,n=s.go(s.core[1],rule,s.view(maker if maker in s.t else g,by,g,e[1],near[0],e,g if g in near or s.t[g].place else None),1<<20); return r,n
@@ -260,7 +260,7 @@ class World:
         """by pays. doer is who did it: a place's law passes the blame on, anything else that wakes is the doing of its maker, or of its carrier if that has a song."""
         ev=[(e,doer) for e in ev]
         while ev and limit:
-            e,doer=ev.pop(0); limit-=1
+            e,doer=ev.pop(0); limit-=1; made={}           # what laws have made of things because of this, so that a later law can't unmake it in the same moment
             if e[1] not in s.t: continue
             for g,rule,maker in s.listeners(e[1],e):
                 if refuses(rule): continue
@@ -269,8 +269,10 @@ class World:
                 r,n=s.wake(g,rule,maker,doer if doer is not None or law else g,e); s.pay(payer,n)
                 if s.spent>s.purse: return False
                 if r:
-                    did=doer if law else g if s.t[g].song else maker
-                    more=s.apply(s.requests(r),payer if payer is not None and not law else g,law,did,(e,doer))
+                    did=doer if law else g if s.t[g].song else maker; asked=s.requests(r); sets=settles(asked)
+                    if any(made.get(k,v)!=v for k,v in sets): continue
+                    more=s.apply(asked,payer if payer is not None and not law else g,law,did,(e,doer))
+                    if more is not None: made.update(sets)
                     if more: ev+=[(x,did) for x in more]
         return True
     def truly(s,deed,e,doer,by):
@@ -324,6 +326,27 @@ class World:
         for i in ids: s.t[i].busy=False
         for i in ids:
             if i in s.t: s.settle([(0,i,0 if still[i] else 1)],None); s.answer()
+def settles(asked):
+    """What these requests settle about things that are already there: that one has a quality or hasn't, and where it is."""
+    return [((x,'at'),y) if op=='tie' else ((x,q),op=='least') for op,x,q,n,y,_ in asked if isinstance(x,int) and op in('least','none','tie') and (op!='tie' or isinstance(y,int))]
+def exact(song):
+    """How much a law says about what has to happen. Every rune of its whens counts one, and the same when counts once.
+    'ma' and 'not' count nothing. 'Or' says no more than its shorter side, and so does denying two things at once: both let more through."""
+    known={}; whens=[]
+    def says(t,no):
+        k=(id(t),no)
+        if k not in known:
+            if t in RUNE_OF: n=0 if t==R['ma'] else 1
+            elif t[0]==TAG['la']: n=says(t[1][0],not no)
+            elif t[0]==TAG['name']: n=1
+            elif t[0] in(TAG['pa'],TAG['share']): n=says(t[1][0],no)+(not no)
+            else: a,b=says(t[1][0],no),says(t[1][1],no); n=min(a,b) if no!=(t[0]==TAG['li']) else a+b+1
+            known[k]=n
+        return known[k]
+    while len(song)==2 and song[0]==TAG['mu'] and len(w:=song[1][0])==2 and w[0]==TAG['mu'] and w[1][0]==R['pi']:
+        if w[1][1] not in whens: whens.append(w[1][1])
+        song=song[1][1]
+    return sum(says(w,False) for w in whens)
 def tuple2(l): return l[0] if len(l)==1 else (l[0],tuple2(l[1:]))
 def runes(t):
     """How many runes it takes to sing it."""
