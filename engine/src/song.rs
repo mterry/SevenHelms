@@ -77,6 +77,14 @@ impl Signs {
     fn ends_in(&self, t: &Trees, d: Tree, r: &str) -> Option<Tree> { self.parts(t, d).filter(|(g, _, b)| *g == self.small[0] && Some(*b) == self.rune(r)).map(|p| p.1) }
     /// A claim, "D mi mu": what someone is told. It need not be so.
     pub fn told(&self, t: &Trees, d: Tree) -> Option<Tree> { self.ends_in(t, d, "mi") }
+    /// The memory of having seen it, read it or been shown it: "D to mu".
+    pub fn saw(&self, t: &mut Trees, d: Tree) -> Tree { self.deed(t, "mu", d, self.rune("to").unwrap()) }
+    /// The memory of having seen that it is so: "D mi mu to mu".
+    pub fn looked(&self, t: &mut Trees, d: Tree) -> Tree { let c = self.deed(t, "mu", d, self.rune("mi").unwrap()); self.saw(t, c) }
+    /// What is being denied, if this says that something isn't so.
+    pub fn denied(&self, t: &Trees, d: Tree) -> Option<Tree> { self.parts(t, d).filter(|p| p.0 == self.small[5]).map(|p| p.1) }
+    /// Whether a claim is about something done, and not about how things are.
+    pub fn about_a_deed(&self, t: &Trees, d: Tree) -> bool { self.a_deed(t, d) || self.denied(t, d).is_some_and(|d| self.about_a_deed(t, d)) }
     /// A song that is felt and not sung, and whether capacity is offered for it.
     pub fn felt(&self, t: &Trees, d: Tree) -> Option<(Tree, bool)> {
         let (g, song, how) = self.parts(t, d)?;

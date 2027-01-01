@@ -55,9 +55,13 @@ pub struct Thing {
     pub was: Option<Tree>,
     /// What it was sung as. Nothing for what was never sung, which goes by its amounts.
     pub sung: Option<Sung>,
-    /// What it was told, and by whom. It need not be so.
-    pub heard: Vec<(Tree, Id)>,
+    /// What it was told. It need not be so.
+    pub heard: Vec<Heard>,
 }
+
+/// Something someone was told: the words, who said them, whether they knew otherwise when they did, and the space it was said of.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Heard { pub words: Tree, pub who: Id, pub knew: bool, pub of: Id }
 
 /// How a thing was: where, how much of each, whether it could sing, what it had done, the places beside it, and what it was sung as.
 type Was = (Id, [u64; 4], bool, Vec<Tree>, Vec<Id>, Option<Sung>);
@@ -71,7 +75,7 @@ pub enum Event { Time { x: Id, still: bool }, Touch(Id, Id), Changed { x: Id, wa
     /// Breath given, by `x`.
     Gave { x: Id, to: Id, n: u64 },
     /// Someone was told something, and someone learnt that what `who` told them isn't so.
-    Told { x: Id, what: Tree }, Better { x: Id, what: Tree, who: Id } }
+    Told { x: Id, what: Tree }, Better { x: Id, what: Tree, who: Id, knew: bool } }
 
 impl Event {
     /// The thing isn't as it was. How it was is filled in when the whole line is done.
@@ -281,7 +285,7 @@ impl World {
             if let Some(w) = was { marks.push(self.trees.fork(self.core.signs.piece, w)) }
             if broken.contains(&i) { marks.push(self.core.signs.broken) }
             if !is_place { marks.extend(rules.iter().map(|r| r.song)) }
-            marks.extend(heard.iter().map(|h| h.0).chain(did));
+            marks.extend(heard.iter().map(|h| h.words).chain(did));
             let did = self.trees.list(&marks);
             let sings = self.trees.fork(if song { yes } else if is_place { a_place } else { LEAF }, did);
             let rest = self.trees.fork(place, sings);
@@ -306,7 +310,9 @@ impl World {
                         self.trees.fork(no(x), rest)
                     }
                     Event::Rubbed { x, words, .. } => self.trees.fork(no(x), words),
-                    Event::Took { words: said, .. } | Event::Shown { what: said, .. } | Event::Told { what: said, .. } | Event::Better { what: said, .. } => said,
+                    Event::Took { words: said, .. } | Event::Shown { what: said, .. } => said,
+                    Event::Told { what, .. } => self.trees.fork(what, LEAF),
+                    Event::Better { what, knew, .. } => self.trees.fork(what, if knew { yes } else { LEAF }),
                     Event::Gave { to, n, .. } => { let n = self.trees.nat(n); self.trees.fork(no(to), n) }
                     _ => no(e.second().unwrap_or(0)),
                 };
@@ -447,13 +453,22 @@ impl World {
                 if !law && i != by && self.barred(e.clone(), i, b) { *held = true; continue }
                 ev.push(e);
                 let not = signs.against(&mut self.trees, what);
-                if self.knows(i, not) { ev.push(Event::Better { x: i, what, who: doer }) }
-                else if !self.knows(i, what) && !self.things[&i].heard.iter().any(|h| h.0 == r.q) { self.thing(i).heard.push((r.q, doer)) }
+                // whether the teller knew otherwise is settled when they say it. Nobody has to look first to know what is in front of them, unless they were told so too
+                let heard = |w: &World, i: Id| w.things[&i].heard.iter().any(|h| h.words == r.q);
+                let knew = self.things.contains_key(&doer) && (self.knows(doer, not) || !signs.about_a_deed(&self.trees, what) && !heard(self, doer) && !self.so(doer, what, by));
+                if self.knows(i, not) { ev.push(Event::Better { x: i, what, who: doer, knew }) }
+                else if !self.knows(i, what) && !heard(self, i) { let of = self.scope(i)[0]; self.thing(i).heard.push(Heard { words: r.q, who: doer, knew, of }) }
                 continue;
             }
             if let (MARK, Some(what)) = (r.op, signs.seen(&self.trees, r.q)) {
                 // seen, read or shown: true if whoever tells it did it or knows it, if the words are here, or if it is what just happened
                 let near = self.near(here);
+                if let Some(what) = signs.told(&self.trees, what) {
+                    // how things are: it is so, and they can see it
+                    if !near.contains(&i) || !self.so(if self.things.contains_key(&doer) { doer } else { by }, what, by) { return Err(Why::NeverHappened) }
+                    ev.extend(self.watch(i, what));
+                    continue;
+                }
                 let knows = self.things.get(&doer).is_some_and(|t| t.did.contains(&what) || t.did.contains(&r.q));
                 let written = || near.iter().chain([&here]).any(|j| self.things[j].rules.iter().any(|m| m.song == what));
                 if !knows && !written() && !cause.is_some_and(|(e, who)| self.truly(what, e, who, Some(by))) { return Err(Why::NeverHappened) }
@@ -668,22 +683,69 @@ impl World {
         }
         true
     }
-    /// Whether someone did this, or saw it, read it or was shown it.
+    /// Whether someone did this, or saw it, read it or was shown it, or saw that it is so.
     fn knows(&mut self, i: Id, d: Tree) -> bool {
         let signs = self.core.signs.clone();
-        let saw = signs.mu(&mut self.trees, d, signs.rune("to").unwrap());
-        self.things[&i].did.iter().any(|x| *x == d || *x == saw)
+        let (saw, looked) = (signs.saw(&mut self.trees, d), signs.looked(&mut self.trees, d));
+        self.things[&i].did.iter().any(|x| [d, saw, looked].contains(x))
+    }
+    /// Whether it is so, here and now, for `i`, if they look. Looking takes work, and `by` does it.
+    fn so(&mut self, i: Id, claim: Tree, by: Id) -> bool {
+        let signs = self.core.signs.clone();
+        if let Some(not) = signs.denied(&self.trees, claim) { return !self.so(i, not, by) }
+        let (found, n) = if signs.a_thing(&self.trees, claim) {
+            // a thing is here if one would hear its name
+            let called = signs.mu(&mut self.trees, claim, signs.rune("lo").unwrap());
+            let here = self.scope(i)[0];
+            let v = self.view(Stand { lo: i, po: i, to: i, faced: i, here }, None, None);
+            let (a, n) = self.go(self.core.sing[0], called, Some(v.tree), RULE_FUEL);
+            (a != Some(LEAF), n)
+        } else {
+            let (pi, ma) = (signs.rune("pi").unwrap(), signs.rune("ma").unwrap());
+            let when = signs.mu(&mut self.trees, pi, claim);
+            let then = signs.mu(&mut self.trees, when, signs.refuse);
+            let when = signs.mu(&mut self.trees, pi, ma);
+            let song = signs.mu(&mut self.trees, when, then);
+            let (asked, n) = self.wake(i, &Rule { song, by: i, waits_for: 4, at: 0 }, i, &Event::Time { x: i, still: false });
+            (asked.is_some(), n)
+        };
+        self.late += n;
+        self.pay(Some(by), n);
+        found
+    }
+    /// They see that it is so. How things are can change, so only the last look is kept.
+    fn watch(&mut self, i: Id, claim: Tree) -> Vec<Event> {
+        let signs = self.core.signs.clone();
+        let not = signs.against(&mut self.trees, claim);
+        let (saw, other) = (signs.looked(&mut self.trees, claim), signs.looked(&mut self.trees, not));
+        let did = &mut self.thing(i).did;
+        if let Some(k) = did.iter().position(|d| *d == other) { did.remove(k); }
+        if !did.contains(&saw) { did.push(saw) }
+        let mut ev = vec![Event::Shown { x: i, what: signs.seen(&self.trees, saw).unwrap() }];
+        ev.extend(self.learnt(i, claim));
+        ev
+    }
+    /// Someone looks around for everything they were told is so in this space.
+    fn look(&mut self, i: Id) -> Vec<Event> {
+        let (signs, mut ev) = (self.core.signs.clone(), vec![]);
+        for h in self.things[&i].heard.clone() {
+            let Some(c) = signs.told(&self.trees, h.words) else { continue };
+            if h.of != self.scope(i)[0] || signs.about_a_deed(&self.trees, c) { continue }
+            let c = if self.so(i, c, i) { c } else { signs.against(&mut self.trees, c) };
+            ev.extend(self.watch(i, c));
+        }
+        ev
     }
     /// They know it now, so whatever they were told about it goes. If they were told otherwise, that is a happening, and the teller is its doer.
     fn learnt(&mut self, i: Id, d: Tree) -> Vec<Event> {
         let signs = self.core.signs.clone();
         let not = signs.against(&mut self.trees, d);
         let mut o = vec![];
-        for (q, who) in self.things[&i].heard.clone() {
-            let c = signs.told(&self.trees, q);
+        for h in self.things[&i].heard.clone() {
+            let c = signs.told(&self.trees, h.words);
             if c != Some(d) && c != Some(not) { continue }
-            self.thing(i).heard.retain(|h| *h != (q, who));
-            if c == Some(not) { o.push(Event::Better { x: i, what: not, who }) }
+            self.thing(i).heard.retain(|x| *x != h);
+            if c == Some(not) { o.push(Event::Better { x: i, what: not, who: h.who, knew: h.knew }) }
         }
         o
     }
@@ -877,6 +939,7 @@ impl World {
             }
             if self.words.iter().any(|w| w.1 == *line) && signs.a_name_alone(&self.trees, *line) { *line = signs.mu(&mut self.trees, *line, signs.rune("lo").unwrap()) }
         }
+        let look = signs.saw(&mut self.trees, signs.rune("lo").unwrap());
         self.singer = Some(Singer { id: me, spent: 0, purse });
         let mut sung = (|| {
             for line in lines {
@@ -893,6 +956,8 @@ impl World {
                 let b = By { pays: me, doer: me, law: false, cause: None, known: None };
                 events.extend(self.apply(asked, b, &mut held)?);
                 if self.singer.is_some_and(|s| s.over()) { return Err(Why::OutOfBreath) }
+                // whoever sings it is the watcher
+                if line == look { events.extend(self.look(me)) }
                 // naming a thing makes it, and naming a deed does it. If a law won't have it, the word is still learnt
                 for d in named {
                     let song = if signs.a_deed(&self.trees, d) { d } else { signs.comes(&mut self.trees, d) };
@@ -1007,7 +1072,7 @@ impl World {
                 Some(Sung::Left(l)) => { w.list(2).num(0).list(l.len()); for (k, v) in l { w.num(*k as u64 * 2 + *v as u64); } }
             }
             w.list(t.heard.len());
-            for (d, who) in &t.heard { w.list(2).num(*who); self.trees.lines(*d).write(w) }
+            for h in &t.heard { w.list(4).num(h.who).yes(h.knew).num(h.of); self.trees.lines(h.words).write(w) }
         }
     }
     pub fn from(r: &mut Reader) -> Result<World, Bad> {
@@ -1047,7 +1112,7 @@ impl World {
                 2 if r.num()? == 0 => { let mut l = vec![]; for _ in 0..r.list()? { let k = r.num()?; if k > 9 { return Err(Bad::Wrong) } l.push((k as usize / 2, k % 2 > 0)) } Some(Sung::Left(l)) }
                 _ => return Err(Bad::Wrong),
             };
-            for _ in 0..r.list()? { r.exactly(2)?; let who = r.num()?; t.heard.push((w.trees.read(&Lines::from(r)?).ok_or(Bad::Wrong)?, who)) }
+            for _ in 0..r.list()? { r.exactly(4)?; let (who, knew, of) = (r.num()?, r.yes()?, r.num()?); t.heard.push(Heard { words: w.trees.read(&Lines::from(r)?).ok_or(Bad::Wrong)?, who, knew, of }) }
             w.things.insert(i, t);
         }
         let here = |i: &Id| w.things.contains_key(i);

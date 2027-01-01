@@ -5,7 +5,7 @@ D='peal ma lu'                                                     # fire broke 
 TELL=lambda d:f'le lom mu {d} mi mu pu'; NEVER=f'{D} la'; SAW=f'{D} to mu'
 CAUGHT='ma ma mi mu la pu'                                         # someone loses what they were told
 LIAR=f'pi {CAUGHT} mu po po {CAUGHT} mu pu mu mi mu'               # and whoever told them is known for it
-def told(w,i,d): return assemble(d+' mi mu') in [q for q,_ in w.t[i].heard]
+def told(w,i,d): return assemble(d+' mi mu') in [x[0] for x in w.t[i].heard]
 def say(w,a,b,d): w.t[a].q['pe']=200; return bool(w.sing(a,b,TELL(d)))
 def three(*laws): w,r,a,b,c,d=crowd(*laws); return w,r,a,b,c
 @test
@@ -43,6 +43,46 @@ def whatever_people_say_what_happened_stays():
     rnd=random.Random(5); w,r,a,b,c=three(LIAR,f'pi {D} mu ma {SAW} pu mu mi mu'); ds=[D,NEVER,'leal ma lu','leal ma lu la']
     for _ in range(300):
         x,y=rnd.sample([a,b,c],2); deeds=[[z for z in w.t[i].did if z!=assemble(CAUGHT)] for i in(a,b,c)]; say(w,x,y,rnd.choice(ds)); assert [[z for z in w.t[i].did if z!=assemble(CAUGHT)] for i in(a,b,c)]==deeds
-        for i in(a,b,c): assert all(teller!=i for _,teller in w.t[i].heard)
+        for i in(a,b,c): assert all(x[1]!=i for x in w.t[i].heard)
+LOOK='lo to mu'                                                    # the Singer is the watcher, as in beat 14
+KNEW='ma ma mi mu la to mu pu'                                     # someone loses what they were told, and the teller had known better when they said it
+@test
+def a_lie_about_how_things_are_is_found_by_looking():
+    w,r,a,b,c=three(LIAR); assert say(w,a,b,'leal') and told(w,b,'leal')                                          # there is water here
+    assert w.sing(b,b,LOOK) and not told(w,b,'leal') and assemble(CAUGHT) in w.t[a].did and w.ask(a,b,'lem leal la mi mu to mu mu'),(w.why,w.t[a].did)      # there isn't
+    w,r,a,b,c=three(LIAR); w.add(r,le=1); say(w,a,b,'leal'); say(w,a,b,'leip la'); assert w.sing(b,b,LOOK) and not w.t[b].heard and not w.t[a].did and w.ask(a,b,'lem leal mi mu to mu mu'),w.why      # an honest word, seen for oneself
+@test
+def it_has_to_be_looked_for_where_it_was_said_to_be():
+    w,r,a,b,c=three(LIAR); say(w,a,b,'leal'); w.sing(b,b,'lo mom pu'); assert w.t[b].at!=r and w.sing(b,b,LOOK) and told(w,b,'leal') and not w.t[a].did; w.t[b].q['pe']=200; w.sing(b,b,'lo mom pu'); assert w.t[b].at==r and w.sing(b,b,LOOK) and not told(w,b,'leal') and w.t[a].did
+@test
+def one_thing_can_be_looked_for():
+    w,r,a,b,c=three(LIAR); say(w,a,b,'leal'); say(w,a,b,'leip'); assert w.sing(b,b,'lo leal la mi mu to mu pu') and not told(w,b,'leal') and told(w,b,'leip'),w.why
+    assert not w.sing(b,b,'lo leip mi mu to mu pu') and w.why=='that never happened'                                     # nobody sees what isn't there
+@test
+def what_was_seen_is_kept_up_to_date():
+    w,r,a,b,c=three(); x=w.add(r,le=1); w.sing(a,a,'lo leal mi mu to mu pu'); assert w.ask(b,a,'lem leal mi mu to mu mu'); w.t[x].at=w.t[r].joined[0]; assert w.sing(a,a,'lo leal la mi mu to mu pu') and w.ask(b,a,'lem leal la mi mu to mu mu') and not w.ask(b,a,'lem leal mi mu to mu mu'),w.why
+@test
+def passing_on_a_lie_is_not_lying():
+    KNOWN=f'pi {KNEW} mu po po {KNEW} mu pu mu mi mu'
+    w,r,a,b,c=three(LIAR,KNOWN); w.sing(a,a,'lo leal la mi mu to mu pu'); say(w,a,b,'leal'); say(w,b,c,'leal'); w.t[c].q['pe']=200; assert w.sing(c,c,LOOK)
+    assert assemble(CAUGHT) in w.t[b].did and assemble(KNEW) not in w.t[b].did and not w.t[a].did==[],(w.t[b].did)      # he was wrong, and he didn't know it
+    w.t[b].q['pe']=200; w.sing(b,b,LOOK); assert assemble(KNEW) in w.t[a].did,w.t[a].did
+@test
+def seeing_it_together_still_tells_the_liar_from_the_honest():
+    KNOWN=f'pi {KNEW} mu po po {KNEW} mu pu mu mi mu'
+    w,r,a,b,c=three(KNOWN,f'pi {D} mu ma {SAW} pu mu mi mu'); w.t[a].did.append(assemble(SAW)); say(w,a,b,NEVER); say(w,b,c,NEVER); w.t[c].q['pe']=200; w.sing(c,c,'lo peal mu'); assert assemble(KNEW) in w.t[a].did and assemble(KNEW) not in w.t[b].did
+@test
+def nobody_can_say_a_law_as_if_it_were_news():                     # words laid on someone stay words, and a law stays a law
+    w,r,a,b,c=three(); n=len(w.t[r].rules); assert w.sing(a,b,'pi leal leip mu mu me la mu mi mu') and len(w.t[r].rules)==n+1 and not w.t[b].heard
+@test
+def a_lie_about_what_is_in_front_of_you_is_a_knowing_lie():        # nobody has to look first to know what the room they stand in holds
+    KNOWN=f'pi {KNEW} mu po po {KNEW} mu pu mu mi mu'
+    def go(claim,water,before=None):
+        w,r,a,b,c=three(KNOWN); x=w.add(r,le=1) if water else None
+        if before: say(w,c,a,before)
+        assert say(w,a,b,claim),w.why
+        if x and claim=='leal': w.t[x].at=w.t[r].joined[0]                                              # it ran off after it was told
+        w.t[b].q['pe']=200; assert w.sing(b,b,LOOK); return assemble(KNEW) in w.t[a].did
+    assert go('leal la',True) and go('leal',False) and not go('leal',True) and not go('leal',False,before='leal')        # one who was told so, and passes it on, isn't lying
 if __name__=='__main__':
     for k in range(len(T)): n,r,s=one(k); print(r[:4],n,s,r[4:])

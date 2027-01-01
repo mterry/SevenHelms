@@ -67,7 +67,7 @@ fn world(v: &Value, trees: &[Lines]) -> World {
             d => { w.list(1); trees[n(d) as usize].write(&mut w) }
         }
         w.list(all(&t[14]).len());
-        for d in all(&t[14]) { w.list(2).num(n(&d[1])); trees[n(&d[0]) as usize].write(&mut w) }
+        for d in all(&t[14]) { w.list(4).num(n(&d[1])).yes(d[2].as_bool().unwrap()).num(n(&d[3])); trees[n(&d[0]) as usize].write(&mut w) }
     }
     World::from(&mut sevenhelms_engine::cbor::Reader::new(&w.0)).unwrap()
 }
@@ -103,7 +103,8 @@ fn remap(w: &World, to: &World) -> std::collections::BTreeMap<u64, sevenhelms_en
     for x in things.values_mut() {
         for r in &mut x.rules { same(&mut r.song) }
         for d in &mut x.did { same(d) }
-        for d in x.borne.iter_mut().chain(&mut x.heard) { same(&mut d.0) }
+        for d in &mut x.borne { same(&mut d.0) }
+        for h in &mut x.heard { same(&mut h.words) }
         if let Some(d) = &mut x.was { same(d) }
         if let Some(Sung::As(d)) = &mut x.sung { same(d) }
     }
@@ -121,20 +122,20 @@ fn the_first_song_comes_out_the_same() { replay("first_song") }
 /// The First Song in runes is the proof of the world: each proved step claims something the world denies before it and confirms after it.
 #[test]
 fn the_first_song_proves_what_it_says() {
-    let song: Value = serde_json::from_slice(&std::fs::read("../review/first-song.json").unwrap()).unwrap();
+    let song: Value = serde_json::from_slice(&std::fs::read("core/model/first_song.json").unwrap()).unwrap();
     let mut w = World::new(Ways { calling: true, ..Ways::default() });
     w.words.clear();                // every word has to be named by the song itself
     let (place, first, mut teller) = (1, 2, 2);
     let mut told = all(&song["recording"]).iter();
     let mut proved = vec![];
-    for beat in all(&song["beats"]) {
-        let b = n(&beat["n"]);
+    for beat in all(&song["lines"]) {
+        let b = n(&beat[0]);
         let lights = |w: &World| w.things.iter().filter(|(i, t)| t.q[1] > 0 && t.q[0] == 0 && !t.song && !t.place && w.things.values().any(|u| u.at == **i)).count();
-        let lit = lights(&w);
+        let people = |w: &World| w.things.values().filter(|t| t.song).count();
+        let (lit, many) = (lights(&w), people(&w));
         // a trial is sung in a copy of the world, so asking changes nothing
         let claim = |w: &World, teller: u64| -> Option<bool> {
             let mut w = w.clone();
-            let people = |w: &World| w.things.values().filter(|t| t.song).count();
             Some(match b {
                 9 => w.things.clone().keys().any(|i| *i != place && w.ask(teller, *i, "le pi mu pe la mu") == Ok(true)),
                 13 => {
@@ -142,8 +143,8 @@ fn the_first_song_proves_what_it_says() {
                     let _ = w.sing(teller, p, "lo le lom mu lu");
                     w.things[&p].q[0] == 3
                 }
-                16 => people(&w) == 7 + 1,
-                22 => w.things.contains_key(&5) && w.ask(teller, 5, "pe le la mu") == Ok(true),
+                16 => people(&w) >= many + 7,
+                22 => w.things.contains_key(&6) && w.ask(teller, 6, "pe le la mu") == Ok(true),
                 24 => {
                     let before = w.next;
                     let _ = w.sing(teller, place, "ma la le pi mu pe la mu le me pe mu mu mu pu");
@@ -155,14 +156,15 @@ fn the_first_song_proves_what_it_says() {
             })
         };
         let before = claim(&w, teller);
-        for _ in all(&beat["lines"]) {
+        for _ in 0..n(&beat[1]) {
             let mut c = told.next().unwrap();
             while c[0] != "sing" {
                 let q = &c[1];
                 if c[0] == "place" { assert_eq!(w.place(0, n(q)), n(&c[2])) }
                 else {
                     teller = w.add(n(&q["at"]), true, [n(&q["le"]), n(&q["pe"]), n(&q["te"]), 0]);
-                    w.things.get_mut(&teller).unwrap().busy = false;
+                    let t = w.things.get_mut(&teller).unwrap();
+                    (t.busy, t.sung) = (false, Some(Sung::Left(vec![(0, true), (4, true), (1, true)])));
                     assert_eq!(teller, n(&c[2]));
                 }
                 c = told.next().unwrap();
@@ -170,13 +172,10 @@ fn the_first_song_proves_what_it_says() {
             assert_eq!(w.sing(n(&c[1]), n(&c[2]), c[3].as_str().unwrap()).is_ok(), c[4] == true, "step {b}: {}", c[3]);
         }
         let after = claim(&w, teller);
-        if !beat["claim"].is_null() {
-            assert_eq!((before.unwrap_or(false), after), (false, Some(true)), "step {b} claims {}", beat["claim"]["on"]);
-            if beat["state"] == "proved" { proved.push(b) }
-        }
+        if !before.unwrap_or(false) && after == Some(true) { proved.push(b) }
     }
     assert!(told.next().is_none());
-    assert_eq!(proved, [9, 13, 22, 24, 28, 43], "42 was already true before it was sung");
+    assert_eq!(proved, [9, 13, 16, 24, 28, 43], "the water of 22 had already burnt, in 7");
 }
 
 #[test]

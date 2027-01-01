@@ -232,7 +232,7 @@ fn called(s: &mut Solo, id: u64) -> String {
     let kinds: Vec<String> = room["kinds"].as_array().unwrap().iter().map(|k| k["rune"].as_str().unwrap().into()).collect();
     let seen = facts(&mut s.space.world, 6, &kinds);
     let t = seen["things"].as_array().unwrap().iter().find(|t| t["id"] == json!(id)).unwrap();
-    room["kinds"][t["kind"].as_u64().unwrap() as usize]["noun"].as_str().unwrap().into()
+    t["kind"].as_u64().map_or("nothing with a name".into(), |k| room["kinds"][k as usize]["noun"].as_str().unwrap().into())
 }
 fn fresh(s: &mut Solo) { s.space.world.things.get_mut(&6).unwrap().q[1] = 200 }
 #[test]

@@ -108,9 +108,9 @@ class World:
             if sung is None: return []
             own=sung if isinstance(sung,list) else says(sung)
             return [(NOTAS,d) for d,l in known if l and all(bool(song if k=='me' else q[k])==v for k,v in dict(l).items()) and not within(l,own)]
-        th=lambda i:(no[i],(tuple2([nat(s.t[i].q[k]) for k in Q]),((K,(K,)) if i in away else (K,K) if i in s.t[here].joined else no_(s.t[i].at),(K if s.t[i].song else (K,) if s.t[i].place else L,lst(nots(s.t[i].sung,s.t[i].q,s.t[i].song)+([(PIECE,s.t[i].was)] if s.t[i].was else [])+([BROKEN] if i in parts else [])+([] if s.t[i].place else [x[0] for x in s.t[i].rules])+[q for q,_ in s.t[i].heard]+s.t[i].did)))))
+        th=lambda i:(no[i],(tuple2([nat(s.t[i].q[k]) for k in Q]),((K,(K,)) if i in away else (K,K) if i in s.t[here].joined else no_(s.t[i].at),(K if s.t[i].song else (K,) if s.t[i].place else L,lst(nots(s.t[i].sung,s.t[i].q,s.t[i].song)+([(PIECE,s.t[i].was)] if s.t[i].was else [])+([BROKEN] if i in parts else [])+([] if s.t[i].place else [x[0] for x in s.t[i].rules])+[x[0] for x in s.t[i].heard]+s.t[i].did)))))
         was=lambda e:L if e[2] is None else (no_(e[1]),(tuple2([nat(x) for x in e[2][1]]),((K,K) if here in e[2][4] else no_(e[2][0]),(K if e[2][2] else L,lst(nots(e[2][5] if len(e[2])>5 else None,dict(zip(Q,e[2][1])),e[2][2])+e[2][3])))))
-        evt=lambda e:(nat(e[0]),(no_(e[1]),no_(e[2]) if e[0] in(1,3,6) else was(e) if e[0]==2 else evt(e[2]) if e[0]==7 else (no_(e[2][0]),e[2][1]) if e[0]==8 else (no_(e[2][0]),nat(e[2][1])) if e[0]==12 else e[2] if e[0] in(9,10,13,14) else nat(e[2])))
+        evt=lambda e:(nat(e[0]),(no_(e[1]),no_(e[2]) if e[0] in(1,3,6) else was(e) if e[0]==2 else evt(e[2]) if e[0]==7 else (no_(e[2][0]),e[2][1]) if e[0]==8 else (no_(e[2][0]),nat(e[2][1])) if e[0]==12 else e[2] if e[0] in(9,10) else (e[2],L) if e[0]==13 else (e[2],K if s.blame.get((e[1],e[2]),(0,0))[1] else L) if e[0]==14 else nat(e[2])))
         ev=L if event is None else evt(event)
         return (L,((no_(lo),(no_(po),(no_(to),(no_(faced),(no[mo or here],ev))))),lst([th(i) for i in s.nums])))
     def go(s,prog,song,view,fuel):
@@ -160,12 +160,17 @@ class World:
                 if not s.t[j].song or j==doer: return undo('nobody to tell')
                 if not law and j!=by and s.barred(j,None,by,13,doer,q[1][0]): s.why='held'; continue
                 c=q[1][0]; know=s.t[j].did; ev.append((13,j,c))
-                if s.knows(j,against(c)): s.blame[j,c]=doer; ev.append((14,j,c))         # they know better
-                elif not s.knows(j,c) and q not in [z for z,_ in s.t[j].heard]: s.t[j].heard.append((q,doer))
+                knew=doer in s.t and (s.knows(doer,against(c)) or not deed(c) and q not in [z[0] for z in s.t[doer].heard] and not s.so(doer,c,by))      # whether the teller knew otherwise is settled when they say it
+                if s.knows(j,against(c)): s.blame[j,c]=(doer,knew); ev.append((14,j,c))         # they know better
+                elif not s.knows(j,c) and q not in [z[0] for z in s.t[j].heard]: s.t[j].heard.append((q,doer,knew,s.scope(j)[0]))
                 continue
             if op=='mark':                              # a memory is only of what was really done, by the one who did it
                 if saw(q):                              # seen, read or shown: true if the one who tells it did it or knows it, if it is what just happened, or if the words are here
-                    d=q[1][0]; near=s.near(here); know=s.t[doer].did if doer in s.t else []
+                    d=q[1][0]; near=s.near(here)
+                    if tells(d):                        # how things are: it is so, and they can see it
+                        if i_near(who(x),near) and s.so(doer if doer in s.t else by,d[1][0],by): s.watch(who(x),d[1][0],ev); continue
+                        return undo('that never happened')
+                    know=s.t[doer].did if doer in s.t else []
                     if not (d in know or q in know or any(m[0]==d for j in near+[here] for m in s.t[j].rules) or cause and s.truly(d,*cause[:2],by)): return undo('that never happened')
                     for j in [j for j in near if s.t[j].song and (law or j!=doer)] if n!=L else [i]:
                         if j not in near: return undo('too far')
@@ -348,7 +353,7 @@ class World:
         ev=[(e,doer) for e in ev]
         while ev and limit:
             e,doer=ev.pop(0); limit-=1
-            if e[0]==14: doer=s.blame.get((e[1],e[2]),doer)
+            if e[0]==14: doer=s.blame.get((e[1],e[2]),(doer,))[0]
             if e[1] not in s.t: continue
             for g,rule,maker in s.listeners(e[1],e):
                 if refuses(rule): continue
@@ -361,14 +366,30 @@ class World:
                     more=s.apply(s.requests(r),payer if payer is not None and not law else g,law,did,(e,doer))
                     if more: ev+=[(x,did) for x in more]
         return True
-    def knows(s,i,d): return d in s.t[i].did or node('mu',d,R['to']) in s.t[i].did
+    def so(s,i,c,by):
+        """Is it so, here and now, for someone who looks?"""
+        if len(c)==2 and c[0]==TAG['la']: return not s.so(i,c[1][0],by)
+        if thing_word(c):                               # a thing: is there one here
+            r,n=s.go(SING,node('mu',c,R['lo']),s.view(i,i,i,i,s.scope(i)[0]),1<<24); s.late+=n; s.pay(by,n); return r!=L      # would it hear its name?
+        r,n=s.wake(i,node('mu',node('mu',R['pi'],R['ma']),node('mu',node('mu',R['pi'],c),REFUSE)),i,i,(0,i,1)); s.late+=n; s.pay(by,n); return bool(r)
+    def watch(s,i,c,ev):
+        d=s.t[i].did; m=lambda c:watched(node('mu',c,R['mi']))
+        if m(against(c)) in d: d.remove(m(against(c)))  # how things are can change, and the last look is the one that is kept
+        if m(c) not in d: d.append(m(c))
+        ev+=[(10,i,node('mu',c,R['mi']))]+s.learnt(i,c)
+    def look(s,i,ev):
+        """Look for everything they were told is so in this space."""
+        for x in list(s.t[i].heard):
+            c=x[0][1][0]
+            if x[3]==s.scope(i)[0] and not deed(c): s.watch(i,c if s.so(i,c,i) else against(c),ev)
+    def knows(s,i,d): k=s.t[i].did; return d in k or watched(d) in k or watched(node('mu',d,R['mi'])) in k
     def learnt(s,i,d):
         """They know it now, so whatever they were told about it goes. If it was told otherwise, that is an event, and the teller is its doer."""
         t=s.t[i]; o=[]
-        for q,who in list(t.heard):
-            c=q[1][0]
-            if c==d: t.heard.remove((q,who))
-            elif c==against(d): t.heard.remove((q,who)); s.blame[i,c]=who; o.append((14,i,c))
+        for x in list(t.heard):
+            c=x[0][1][0]
+            if c in(d,against(d)): t.heard.remove(x)
+            if c==against(d): s.blame[i,c]=x[1:3]; o.append((14,i,c))
         return o
     def truly(s,deed,e,doer,by):
         """Was this that deed? Asked of the same tree that reads laws: when deed, refuse."""
@@ -419,6 +440,7 @@ class World:
             asked=s.requests(r); more=s.apply(asked,me,False)
             if more is None or s.spent>s.purse: return undo(s.why)
             ev+=more
+            if tree==node('mu',R['lo'],R['to']): s.look(me,ev)      # the Singer is the watcher
             for d in [x[2] for x in asked if x[0]=='name' and thing_word(x[2])]:
                 deed=d[0] in(TAG['lu'],TAG['pu']) if len(d)==2 else False; was=s.why
                 r,n=s.go(s.core[0],d if deed else node('pu',node('la',R['ma']),d),s.view(me,me,me,faced,s.scope(me)[0]),(1<<20) if s.free else t.q['pe']*UNIT); owed+=n
@@ -454,6 +476,9 @@ def runes(t):
     if t in RUNE_OF: return 1
     g,(a,b)=t; return runes(a)+1 if g==TAG['la'] else runes(a)+2*len(figures(unnat(b))) if g==TAG['pa'] else runes(a)+6 if g==TAG['share'] else len(unlst(a)) if g==TAG['name'] else runes(a)+runes(b)+1
 def figures(n): return [n] if n<19 else figures(n//19)+[n%19]
+def i_near(i,near): return i in near
+def watched(d): return node('mu',d,R['to'])
+def deed(c): return len(c)==2 and (c[0] in(TAG['pu'],TAG['lu']) or c[0]==TAG['la'] and deed(c[1][0]))
 def tells(q): return len(q)==2 and q[0]==TAG['mu'] and q[1][1]==R['mi']
 def against(d): return d[1][0] if len(d)==2 and d[0]==TAG['la'] else node('la',d)
 def saw(q): return len(q)==2 and q[0]==TAG['mu'] and q[1][1]==R['to']
