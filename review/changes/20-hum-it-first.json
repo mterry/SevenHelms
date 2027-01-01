@@ -1,0 +1,23 @@
+{
+ "pulls": [
+  20
+ ],
+ "title": "Hum a song to feel what it takes",
+ "says": "The Sing button no longer tells you what a song costs. You hum it first, for a breath a rune, and then you know. If it takes more than you could ever hold, humming tells you only that it is too big. Then you can offer some of the room you keep your breath in, and it tells you how much it would want. A new space, the low dark, plays this through to a great fire.",
+ "principles": {
+  "discovery": "You can't read the price of every song for free any more. You find it out.",
+  "cost": "Humming costs breath too. What you felt is exactly what the song then takes, and a test checks that for every use case.",
+  "show": "A song too big for you goes down past the bottom of you and keeps going.",
+  "simple": "Humming is a song like any other: the same words, then 'mi to mu mu'. The button only adds those words."
+ },
+ "scenes": [],
+ "tests": [
+  "every_use_case_plays_as_it_is_written",
+  "the_browser_s_door_does_the_same"
+ ],
+ "unsure": [
+  "Humming a cheap song costs more than singing it: seven breath to learn that a small fire takes two.",
+  "Offering your room only shows the price. Nothing is taken from you until you sing the song that gives it up, and that room doesn't come back by itself.",
+  "It is built on the language's second draft, so it waits for your yes to that."
+ ]
+}

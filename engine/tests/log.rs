@@ -302,13 +302,16 @@ fn the_browser_s_door_does_the_same() {
     assert!(ask(json!({ "do": "rest" }))["error"].is_string());
     let begun = ask(json!({ "do": "begin", "room": room(), "key": k }));
     let mut log = begun["log"].as_str().unwrap().to_string();
-    let price = ask(json!({ "do": "price", "facing": 2, "song": "le lom mu leal pu" }))["breath"].as_u64().unwrap();
+    let felt = ask(json!({ "do": "sing", "facing": 2, "song": "le lom mu leal pu mi to mu mu" }));
+    log += felt["add"].as_str().unwrap();
     let sung = ask(json!({ "do": "sing", "facing": 2, "song": "le lom mu leal pu" }));
-    assert!(sung["why"].is_null() && price > 0);
+    assert!(sung["why"].is_null() && sung["felt"].is_null());
+    let (costs, left) = (felt["felt"]["costs"].as_u64().unwrap(), |a: &Value| a["things"].as_array().unwrap().iter().find(|t| t["id"] == 6).unwrap()["breath"].as_u64().unwrap());
+    assert!(costs > 0 && left(&ask(json!({ "do": "look" }))) < 200 - costs, "{felt}");
     log += sung["add"].as_str().unwrap();
     assert_eq!(ask(json!({ "do": "check" }))["same"], json!(true));
     let again = ask(json!({ "do": "resume", "log": log, "key": k }));
-    assert_eq!((&again["state"], &again["turns"]), (&sung["state"], &json!(1)));
+    assert_eq!((&again["state"], &again["turns"]), (&sung["state"], &json!(2)));
     assert!(ask(json!({ "do": "resume", "log": log, "key": hex(&[2; 32]) }))["error"].is_string());
     for odd in ["", "{}", "[]", "{\"do\":\"sing\",\"facing\":-1}", "{\"do\":\"begin\"}", "{\"do\":\"resume\",\"log\":\"é0\"}"] { answer(&mut None, odd); }
 }

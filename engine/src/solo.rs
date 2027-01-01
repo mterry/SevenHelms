@@ -95,13 +95,15 @@ fn one(at: &mut Option<Solo>, asked: &str) -> Result<Value, String> {
         "sing" | "rest" => {
             let deed = if what == "rest" { Deed::Rest } else { Deed::Sing { faced, song: song.into() } };
             let (why, record) = s.act(num(&q, "now")?, deed)?;
-            json!({ "why": why, "add": hex(&record), "turns": s.space.turns, "state": hex(&s.space.state()) })
+            // only a song that was felt has "felt", and it says nothing more if the song is too big for the one who felt it
+            let mut a = json!({ "why": why, "add": hex(&record), "turns": s.space.turns, "state": hex(&s.space.state()) });
+            if let Some(f) = s.space.world.felt.take().filter(|_| what == "sing") { a["felt"] = f.map_or(json!({}), |f| json!({ "costs": f.costs, "enough": f.enough, "room": f.capacity })) }
+            a
         }
         "look" => {
             let kinds: Vec<String> = q["kinds"].as_array().into_iter().flatten().filter_map(|k| k.as_str().map(String::from)).collect();
             facts(&mut s.space.world, me, &kinds)
         }
-        "price" => json!({ "breath": s.space.world.price(me, faced, song) }),
         // whether the log alone leads to the same world, lived from the start
         "check" => { let (again, _) = log::replay(&s.log).map_err(|e| format!("{e:?}"))?; json!({ "same": again.state() == s.space.state(), "turns": again.turns, "state": hex(&again.state()), "bytes": s.log.len() }) }
         _ => return Err(format!("there is nothing called {what}")),

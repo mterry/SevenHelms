@@ -24,7 +24,7 @@ const PLAY = [[5, 'le lom mu leip pu'], null, [2, 'lo peal tu'], [2, 'pu pu'], [
     await page.fill('#song', p[1]);
     await page.click('#sing');
   }
-  assert.ok((await last()).endsWith(told.left));
+  assert.ok((await last()).endsWith(told.left), await page.textContent('#told'));
   const here = await state();
   const native = execFileSync('cargo', ['run', '-q', '--release', '--example', 'replay', '--', ...PLAY.map(p => p ? p.join(':') : 'rest')], { cwd: path.join(__dirname, '..') }).toString().trim();
   assert.strictEqual(here, native, 'the browser and the native engine came to different worlds');
@@ -55,15 +55,18 @@ const PLAY = [[5, 'le lom mu leip pu'], null, [2, 'lo peal tu'], [2, 'pu pu'], [
   for (const [i, c] of cases.entries()) {
     await page.click(`[data-go="case-${i + 1}"]`);
     for (const [k, spell] of c.spells.entries()) {
+      if (/ mi te mu mu$/.test(spell.song)) assert.ok(await page.isVisible('#offer'), 'a song too big to feel can be felt again by offering room');
       await page.click(`[data-try="${k}"]`);
       await page.click('#sing');
+      const hummed = spell.felt !== undefined, button = await page.textContent('#sing');
+      assert.strictEqual(button, hummed && spell.felt ? `Sing, for ${spell.felt.costs} breath` : 'Sing', 'the page tells a price only after it was felt');
       assert.strictEqual(await page.locator('#try li.done').count(), k + 1, `${spell.name} did not go in the book: ${await last()}`);
     }
     const end = await state();
     await page.reload();
     await page.waitForSelector(`[data-go="case-${i + 1}"][aria-pressed=true]`);
     assert.strictEqual(await state(), end, 'reloading lost something');
-    assert.strictEqual(await page.locator('#book [data-page]').count(), c.spells.length);
+    assert.strictEqual(await page.locator('#book [data-page]').count(), new Set(c.spells.filter(s => s.felt === undefined).map(s => s.song)).size);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the page is wider than a phone');
     if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-${i + 1}.png`, fullPage: true });
   }

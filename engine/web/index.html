@@ -33,7 +33,7 @@ svg [data-id]{cursor:pointer}
 <div id="breath"></div><div class="bar"><b id="full"></b></div>
 <div class="row" id="faces" role="group" aria-label="Who or what you face"></div>
 <div class="row"><input id="song" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Your song" placeholder="Your song, in runes"><button id="back">Undo</button></div>
-<div class="row"><button id="sing" class="main">Sing</button><button id="rest">Rest</button></div>
+<div class="row"><button id="sing" class="main">Sing</button><button id="feel">Hum it, to feel what it takes</button><button id="offer" hidden>Offer your room for breath</button><button id="rest">Rest</button></div>
 <div id="keys" role="group" aria-label="Runes"></div>
 <div class="row" id="words" role="group" aria-label="Words"></div>
 <div id="wall"><h2>Carved in the wall</h2>
@@ -88,6 +88,7 @@ function tell(a,b){
     else if(was.kind!==t.kind&&!t.beside)o.push(say(kind(t)==='person'?T.person:kind(t)==='living thing'?T.living:kind(was)==='person'&&room.kinds[t.kind]?.person||room.kinds[t.kind]?.become||T.quiet,was));
     else if(t.form<was.form)o.push(say(self?T.hurt:T.broken,was));
     else if(!self&&t.sings&&t.breath>was.breath+1)o.push(say(T.gift,was));
+    if(self&&t.rest!==was.rest)o.push(t.rest<was.rest?T['less room']:T['more room']);
     if(t.songs>was.songs)o.push(say(T.taught,was));
     if(t.songs<was.songs)o.push(say(T.rubbed,was));
     if(t.seen>was.seen)o.push(self?T.seen:say(T.shown,was));
@@ -119,6 +120,7 @@ const glow='<path d="M-20-34q-8-10 0-20M0-40q-8-10 0-20M20-34q-8-10 0-20" fill="
 Object.assign(SHAPE,{'glowing stone':SHAPE.stone.replaceAll('#7c6a72','#c2452b').replaceAll('#a08f98','#e8703c')+glow,'wet stone':SHAPE.stone+'<path d="M-12-14q-5 8 0 10 5-2 0-10zM12-18q-5 8 0 10 5-2 0-10z" fill="#6cc0dc"/>',pumice:SHAPE.stone+'<g fill="#4d4048"><circle cx="-10" cy="-12" r="4"/><circle cx="8" cy="-20" r="5"/><circle cx="18" cy="-8" r="3"/></g>',
   'living stone':SHAPE.stone+'<path d="M-10-16h6M10-16h6" stroke="#fff" stroke-width="4"/>','glowing clay':SHAPE.clay.replace('#a57a58','#c2552b')+glow,'steaming mud':SHAPE.mud+vapour,'steaming water':SHAPE.water+vapour,steam:SHAPE.mist+vapour,
   'burning tree':SHAPE.tree+`<g transform="translate(0 -70) scale(1.2)">${SHAPE.fire}</g>`,'burning plant':SHAPE.plant+`<g transform="translate(0 -20)">${SHAPE.fire}</g>`});
+SHAPE.ice=SHAPE.stone.replaceAll('#7c6a72','#7fb9cf').replaceAll('#a08f98','#c6e6ef');SHAPE['great fire']=`<g transform="scale(2.6)">${SHAPE.fire}</g>`;
 SHAPE['breathless person']=SHAPE.person.replaceAll('#d9a98a','#b7a7a4');
 const THRONE=`<path d="M-46 0v-104l16-30 14 22 16-34 16 34 14-22 16 30V0z" fill="#8a6f3a"/><path d="M-30 0v-84h60V0z" fill="#5d2536"/><path d="M-50 0v-40h22V0zM28 0v-40h22V0z" fill="#a98a4b"/>`;
 function draw(){
@@ -144,27 +146,34 @@ function show(){
   $('turns').textContent=save.turns;$('size').textContent=Math.ceil(save.log.length/2048)+' KB';$('state').textContent=save.state;$('space').textContent=save.space;
   for(const b of['sing','rest'])$(b).disabled=!m.sings;
   $('made').innerHTML=found().length?found().map(k=>`<li>${esc(room.kinds[k].one)}: <code>${esc(room.kinds[k].rune)}</code></li>`).join('')+`<li>${found().length} of ${room.kinds.length} that have a name here.</li>`:'<li>Nothing yet. Most things can be made from fire, water, stone and breath, and from what they hold.</li>';
-  const sung=book().map(b=>b.song),tries=plan?.spells||[];
+  // the same song can be there to try twice, so each is done once it has worked as often as it is listed so far
+  const tries=plan?.spells||[],done=tries.map((t,i)=>sung().filter(s=>s===t.song).length>=tries.slice(0,i+1).filter(u=>u.song===t.song).length);
   $('tries').hidden=!tries.length;
-  $('try').innerHTML=tries.map((t,i)=>`<li class="${sung.includes(t.song)?'done':''}">${sung.includes(t.song)?'✓ ':''}${esc(t.name)}. ${sung.includes(t.song)?esc(t.says):`<button data-try="${i}">Show me</button>`}</li>`).join('');
+  $('try').innerHTML=tries.map((t,i)=>`<li class="${done[i]?'done':''}">${done[i]?'✓ ':''}${esc(t.name)}. ${done[i]?esc(t.says):`<button data-try="${i}">Show me</button>`}</li>`).join('');
   $('book').innerHTML=book().length?book().map((b,i)=>`<li><button data-page="${i}"><code>${esc(b.song)}</code></button>${b.name?` ${esc(b.name)}.`:''} <i>${esc(b.text)}</i> ${b.cost} breath.</li>`).join(''):'<li>Empty. Every new song that works is written here, with what it did.</li>';
   draw();cost()}
+// nobody knows what a song takes until they have hummed it. What was felt stays on the button until something else is sung or faced
+const HUM=/\s*mi\s*t[oe]\s*mu\s*mu\s*$/,plain=s=>s.trim().split(/\s+/).join(' ');
 function cost(){
-  const s=$('song').value.trim();if(!s||!me(now).sings){$('sing').textContent='Sing';return}
-  const n=ask({do:'price',facing:face,song:s}).breath;
-  $('sing').textContent=n===null?'Sing, and it may end you':n?`Sing, for ${n} breath`:'Sing'}
-const found=()=>save.found??=[],book=()=>save.book??=[];
+  const s=plain($('song').value),f=save.felt,same=f&&f.song===s&&f.face===face,can=me(now).sings&&s&&!HUM.test(s)&&!s.includes('.');
+  $('sing').textContent=same&&f.costs?`Sing, for ${f.costs} breath`:'Sing';$('feel').disabled=!can;$('offer').hidden=!can||!same||f.costs!==undefined||f.offered}
+const count=(n,none)=>n===0?none:n===1?'one breath':n+' breaths';
+const felt=(f,offered,T)=>f.costs===undefined?T[offered?'felt room not':'felt not']:(f.enough||!f.room&&offered?T.felt:offered?T['felt room']:T['felt short']).replace('{breaths}',count(f.costs,'hardly a breath')).replace('{room}',f.room);
+const found=()=>save.found??=[],book=()=>save.book??=[],sung=()=>save.sung??=book().map(b=>b.song);
 const keep=()=>{save.lines=lines.slice(-40);save.face=face;save.song=$('song').value;if(!store.set(save))$('said').textContent='This browser won’t keep the log, so the room is lost when you close the page.'};
 function act(q,song){
   const a=now,r=ask({...q,now:Math.floor(Date.now()/1000)}),b=look(),T=room.telling;save.log+=r.add;save.turns=r.turns;save.state=r.state;
   const o=tell(a,b);now=b;
   for(const t of b.things){const was=thing(a,t.id);if(t.kind!==null&&!t.beside&&!t.place&&t.id!==b.me&&(!was||was.kind!==t.kind)&&!found().includes(t.kind))found().push(t.kind)}
   if(r.why)o.unshift(r.why==='no song left'?T.spent:T.failed);
+  if(r.felt)o.unshift(felt(r.felt,/te\s*mu\s*mu\s*$/.test(song),T));
   const spent=me(a).breath-me(b).breath;
   if(!o.length)o.push(q.do==='rest'?T.rest[r.turns%T.rest.length]:T.quiet);
   lines.push({song,text:o.join(' ')});
   // a song that worked goes in the book once, in the words it was first told in
-  const s1=song?.split(/\s+/).join(' ');if(s1&&!r.why&&!book().some(p=>p.song===s1))book().push({song:s1,name:plan?.spells.find(p=>p.song===s1)?.name,text:o.join(' '),cost:Math.max(0,spent)});if(q.do==='sing'&&!r.why)$('song').value='';
+  const s1=song&&plain(song);if(s1&&!r.why)sung().push(s1);
+  save.felt=r.felt?{song:s1.replace(HUM,''),face,offered:/te mu mu$/.test(s1),...r.felt}:null;
+  if(s1&&!r.why&&!r.felt&&!book().some(p=>p.song===s1))book().push({song:s1,name:plan?.spells.find(p=>p.song===s1)?.name,text:o.join(' '),cost:Math.max(0,spent)});if(q.do==='sing'&&!r.why)$('song').value=r.felt?s1.replace(HUM,''):'';
   show();keep()}
 // a room that was begun keeps the laws and the words it was founded with, whatever the file says now
 function furnish(r){
@@ -182,7 +191,7 @@ function begin(fresh){
 // a space can be like another one: it has the same words for things, except where it has its own
 function like(r){
   const o=r.like&&all[r.like];if(!o)return r;
-  return{...r,kinds:o.kinds.map(k=>({...k,...r.lines?.[k.rune]})),telling:{...o.telling,...r.telling}}}
+  return{...r,kinds:[...r.kinds||[],...o.kinds.map(k=>({...k,...r.lines?.[k.rune]}))],telling:{...o.telling,...r.telling}}}
 function enter(id){
   const c=cases.find(c=>c.id===id);plan=c;file=like(c?c.space:all['throne.json']);SAVE=c?'seven-helms-'+c.id:'seven-helms-throne-1';
   try{localStorage.setItem(CHOSEN,id);history.replaceState(null,'','#'+id)}catch{}
@@ -197,6 +206,8 @@ async function start(){
   for(const i of['keys','words'])$(i).onclick=e=>e.target.dataset.w&&put(e.target.dataset.w);
   for(const i of['faces','scene'])$(i).onclick=e=>{const g=e.target.closest('[data-id]');if(g){face=+g.dataset.id;show();keep()}};
   const sing=()=>{const s=$('song').value.trim();if(s&&me(now).sings)act({do:'sing',facing:face,song:s},s)};
+  $('feel').onclick=()=>act({do:'sing',facing:face,song:plain($('song').value)+' mi to mu mu'},plain($('song').value)+' mi to mu mu');
+  $('offer').onclick=()=>act({do:'sing',facing:face,song:plain($('song').value)+' mi te mu mu'},plain($('song').value)+' mi te mu mu');
   $('sing').onclick=sing;$('song').onkeydown=e=>{if(e.key==='Enter')sing()};$('song').oninput=()=>{cost();keep()};
   $('rest').onclick=()=>act({do:'rest'});
   $('back').onclick=()=>{$('song').value=$('song').value.trim().split(/\s+/).slice(0,-1).join(' ');cost();keep()};

@@ -1,0 +1,44 @@
+{
+"name": "Feel what a song will cost",
+"scene": "You hum a song under your breath and feel how much it would take. One is too big for you, and all you feel is that it is too big.",
+"space": {
+"title": "The low dark",
+"out": "The dark next door",
+"like": "throne.json",
+"calling": true,
+"things": [{"place": true, "breath": 4000}, {"in": 1, "form": 3, "breath": 100, "rest": 100, "sings": true}],
+"you": 2,
+"laws": [
+{"says": "When a song that isn't stone is still and short of breath, one breath goes from the room to it.", "song": "pi me la leip li la ti mu mu pi me pe ta mu mu la mu mo pe pa pa mu me pe pa pa mu pu mu mu mi mu"}
+],
+"names": {"1": "the dark", "2": "you"},
+"enter": "The dark is low here and smells of old smoke. Somebody burned a great fire in this place once, and the stone-cold air still leans toward where it stood.",
+"telling": {
+"failed": "The sound goes out a little way and comes back empty.",
+"quiet": "The note goes out and touches what is there, and you hear how close the dark is.",
+"new": "The dark knots, and where there was nothing there is {one}.",
+"way": "The dark tears along a seam you never saw, and there is more of it behind.",
+"shut": "The seam draws together, and the dark forgets it was ever two.",
+"left": "You step through the tear. This dark is younger, and it hasn't heard you yet.",
+"back": "You step back through, and the old dark knows your voice.",
+"gone": "{T} folds, and the dark rushes into the shape it left.",
+"broken": "A piece cracks off {t} and tumbles away, and you never hear it land.",
+"moved": "{T} drifts off, and the dark closes behind it.",
+"rest": ["You breathe, and some of the dark comes in with it.", "You sit still, and your breath creeps back to you.", "Your ribs open and close, and there is a little more each time."]
+},
+"kinds": [
+{"rune": "pe pa to pa ma le la mu", "noun": "great fire", "one": "a great fire", "new": "It goes up with a roar that empties your chest, and the low dark is gone, corner by corner, all the way up."}
+],
+"lines": {
+"peal": {"new": "A spark no bigger than a fingernail bites on nothing and holds. By it you can see your own breath."}
+}
+},
+"spells": [
+{"name": "Hum a little fire", "song": "ma la peal pu mi to mu mu", "says": "Nothing becomes fire, and I feel it without singing it. A hum costs a breath for every rune.", "felt": {"costs": 2, "enough": true}, "then": {"peal": 0}},
+{"name": "Sing the little fire", "song": "ma la peal pu", "says": "Nothing becomes fire.", "costs": 2, "then": {"peal": 1}},
+{"name": "Hum a great fire", "song": "ma la pe pa to pa ma le la mu pu mi to mu mu", "says": "Nothing becomes a fire of a hundred and fourteen breaths, and I feel it. It is more than you could ever hold, so you can't tell how much more.", "felt": null, "then": {"peal": 1}},
+{"name": "Offer your own room", "song": "ma la pe pa to pa ma le la mu pu mi te mu mu", "says": "The same hum, offering some of the room you keep your breath in. Now it tells you what it would take.", "felt": {"costs": 115, "capacity": 45}, "then": {"peal": 1}},
+{"name": "Give up room for breath", "song": "lo te pa mo pa ma mu lo pe pa mo pa ma mu pu", "says": "Fifty-seven of my room becomes fifty-seven of my breath. The room doesn't come back by itself.", "then": {"peal": 1}},
+{"name": "Sing the great fire", "song": "ma la pe pa to pa ma le la mu pu", "says": "Nothing becomes a fire of a hundred and fourteen breaths.", "costs": 115, "then": {"peal": 2}}
+]
+}

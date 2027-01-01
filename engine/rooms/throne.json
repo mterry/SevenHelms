@@ -276,6 +276,13 @@
     "quiet": "The last note hangs, hums in the stones, and whatever it touched keeps it to itself.",
     "failed": "The throne shivers.",
     "spent": "You open your mouth, and your chest clenches on nothing.",
+    "felt": "You hum it behind your teeth and feel {breaths} stir under your ribs, ready to go.",
+    "felt short": "You hum it behind your teeth and feel it reach for {breaths}, more than you are holding.",
+    "felt not": "You hum it behind your teeth, and it goes down past the bottom of you and keeps going.",
+    "felt room": "You hum it again and open yourself to it, and it reaches in for {breaths}: all you are holding, and {room} of the room you hold it in.",
+    "felt room not": "You hum it again and open yourself to it, and it reaches all the way to the back of you and comes out empty.",
+    "less room": "Your ribs draw in and stay there, and the breath that had the run of you crowds up into your throat.",
+    "more room": "Something behind your ribs gives, and the next breath goes further down than it ever has.",
     "dead": "The last note tears loose from you, and you have no other.",
     "rest": [
       "You wait, and your breath slows to the drip of the walls.",
