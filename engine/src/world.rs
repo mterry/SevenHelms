@@ -919,6 +919,7 @@ impl World {
     /// Someone sings. Each line sees what the lines before it did, and the work is paid for before it takes effect.
     /// If their breath runs out on the way, even on a law the song woke, all of it is undone and the breath is gone.
     pub fn sing(&mut self, me: Id, faced: Id, song: &str) -> Result<(), Why> {
+        self.felt = None;
         if !self.things.get(&me).is_some_and(|t| t.song && t.q[BREATH] > 0) { return Err(Why::NoSong) }
         let lines = self.read(song)?;
         self.sing_lines(me, faced, lines)
