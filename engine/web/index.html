@@ -118,7 +118,7 @@ function cost(){
   $('sing').textContent=n===null?'Sing, and it may end you':n?`Sing, for ${n} breath`:'Sing'}
 const keep=()=>{save.lines=lines.slice(-40);save.face=face;save.song=$('song').value;if(!store.set(save))$('said').textContent='This browser won’t keep the log, so the room is lost when you close the page.'};
 function act(q,song){
-  const a=now,r=ask(q),b=look(),T=room.telling;save.log+=r.add;save.turns=r.turns;save.state=r.state;
+  const a=now,r=ask({...q,now:Math.floor(Date.now()/1000)}),b=look(),T=room.telling;save.log+=r.add;save.turns=r.turns;save.state=r.state;
   const o=tell(a,b);now=b;
   if(r.why)o.unshift(r.why==='no song left'?T.spent:T.failed);
   if(!o.length)o.push(q.do==='rest'?T.rest[r.turns%T.rest.length]:T.quiet);

@@ -7,7 +7,7 @@ Nothing in the engine knows what fire, a wall or a death is. Those are songs, ke
 ## How it works
 
 1. **A founding** says what a space is made of: its things, its laws in runes, who sings there and who keeps the log. Its fingerprint is the space's name.
-2. **A turn** is a list of signed songs in order, then a moment of time. Keepers sign it, and it names the turn before it and the fingerprint of the world it starts from.
+2. **A turn** is a list of signed songs in order, then a moment of time. Keepers sign it, and it names the turn before it, the fingerprint of the world it starts from, and the time. Time never goes back, and songs never see it.
 3. **The state** is only what the turns lead to. Everyone who lives through the same log gets the same world, bit for bit, or finds out at the next turn.
 4. **A song** runs as a program on a tree machine with a step limit. It is shown what is near, and asks for changes. The engine applies all of them or none. 1,024 steps cost one breath.
 

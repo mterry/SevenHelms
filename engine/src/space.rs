@@ -80,6 +80,8 @@ pub enum No {
     Line(usize, Why),
     /// The turn is for another space, or for another moment in this one.
     OutOfPlace,
+    /// The turn says it happened before the one it follows.
+    BackInTime,
     /// The turn was made by someone whose state is not ours.
     OtherState,
     TooFewKeepers,
@@ -98,7 +100,9 @@ pub enum Deed { Sing { faced: Id, song: String }, Rest }
 pub struct Singer { pub id: Id, sung: u64 }
 
 #[derive(Clone)]
-pub struct Space { pub name: Hash, pub world: World, pub singers: BTreeMap<Key, Singer>, keepers: Vec<Key>, pub turns: u64, last: Hash }
+pub struct Space { pub name: Hash, pub world: World, pub singers: BTreeMap<Key, Singer>, keepers: Vec<Key>, pub turns: u64, last: Hash,
+    /// When the last turn happened, in seconds since 1970, as the keepers agreed. Songs are never shown it.
+    pub time: u64 }
 
 pub fn fingerprint(b: &[u8]) -> Hash { *blake3::hash(b).as_bytes() }
 
@@ -135,7 +139,7 @@ impl Space {
         }
         if f.keepers.is_empty() || f.keepers.iter().enumerate().any(|(i, k)| f.keepers[..i].contains(k)) { return Err(No::Founding("a space needs keepers, each of them once")) }
         let name = fingerprint(written);
-        Ok(Space { name, world: w, singers, keepers: f.keepers, turns: 0, last: name })
+        Ok(Space { name, world: w, singers, keepers: f.keepers, turns: 0, last: name, time: 0 })
     }
     /// How many keepers have to sign: more than two thirds.
     pub fn enough(&self) -> usize { self.keepers.len() * 2 / 3 + 1 }
@@ -143,7 +147,7 @@ impl Space {
     /// The fingerprint of everything that can make a difference later. Two who agree on it agree on the world.
     pub fn state(&self) -> Hash {
         let mut w = Writer::default();
-        w.list(2);
+        w.list(3).num(self.time);
         self.world.write(&mut w);
         w.list(self.singers.len());
         for (k, s) in &self.singers { w.list(3).bytes(k).num(s.id).num(s.sung); }
@@ -157,10 +161,10 @@ impl Space {
         match deed { Deed::Rest => w.list(0), Deed::Sing { faced, song } => w.list(2).num(*faced).text(song) };
         Some(sign::sign(key, SONG, &w.0))
     }
-    /// The next turn, with the deeds in the order they will happen.
-    pub fn write_turn(&self, deeds: &[Vec<u8>], keepers: &[&SigningKey]) -> Vec<u8> {
+    /// The next turn: when it happens, and the deeds in the order they will happen.
+    pub fn write_turn(&self, time: u64, deeds: &[Vec<u8>], keepers: &[&SigningKey]) -> Vec<u8> {
         let mut w = Writer::default();
-        w.list(5).bytes(&self.name).num(self.turns + 1).bytes(&self.last).bytes(&self.state()).list(deeds.len());
+        w.list(6).bytes(&self.name).num(self.turns + 1).bytes(&self.last).bytes(&self.state()).num(time).list(deeds.len());
         for d in deeds { w.bytes(d); }
         sign::sign_together(keepers, TURN, &w.0)
     }
@@ -170,9 +174,11 @@ impl Space {
         let (signed, payload) = sign::open_together(TURN, turn)?;
         if signed.iter().any(|k| !self.keepers.contains(k)) || signed.len() < self.enough() { return Err(No::TooFewKeepers) }
         let mut r = Reader::new(payload);
-        r.exactly(5)?;
+        r.exactly(6)?;
         if r.fixed::<32>()? != self.name || r.num()? != self.turns + 1 || r.fixed::<32>()? != self.last { return Err(No::OutOfPlace) }
         if r.fixed::<32>()? != self.state() { return Err(No::OtherState) }
+        let time = r.num()?;
+        if time < self.time { return Err(No::BackInTime) }
         let n = r.list()?;
         if n > MOST { return Err(No::TooMuch) }
         let (mut deeds, mut singers) = (vec![], self.singers.clone());
@@ -192,6 +198,7 @@ impl Space {
         if !r.done() { return Err(Bad::Wrong.into()) }
         // all of it is right, so it happens
         self.singers = singers;
+        self.time = time;
         let done = deeds.into_iter().map(|(id, deed)| {
             let end = match &deed { Deed::Rest => Ok(()), Deed::Sing { faced, song } => self.world.sing(id, *faced, song) };
             (id, deed, end)

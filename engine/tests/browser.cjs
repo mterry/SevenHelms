@@ -11,7 +11,7 @@ const PLAY = [[3, 'le lom mu peal mu'], [5, 'le lom mu leip pu'], null, [2, 'lo 
   const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: 390, height: 844 } }), wrong = [];
   page.on('pageerror', e => wrong.push(e.message));
   // a known key, so that the native engine can make the same world
-  await page.addInitScript(() => { crypto.getRandomValues = a => a.fill(7) });
+  await page.addInitScript(() => { crypto.getRandomValues = a => a.fill(7); Date.now = () => 0 });
   await page.goto(`http://localhost:${server.address().port}/`);
   await page.waitForSelector('#faces button');
   const state = () => page.evaluate(() => document.getElementById('state').textContent);

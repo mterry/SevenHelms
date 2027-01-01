@@ -63,10 +63,11 @@ impl Solo {
         Ok(Solo { key, space, log: log[..end].to_vec() })
     }
     pub fn me(&self) -> Id { self.space.singers[self.key.verifying_key().as_bytes()].id }
-    /// Does one thing, as a turn of its own. Says what went wrong, if it did, and what to add to the log.
-    pub fn act(&mut self, deed: Deed) -> Result<(Option<String>, Vec<u8>), String> {
+    /// Does one thing, as a turn of its own. `now` is the clock in seconds since 1970; one that was set back doesn't stop anything.
+    /// Says what went wrong, if it did, and what to add to the log.
+    pub fn act(&mut self, now: u64, deed: Deed) -> Result<(Option<String>, Vec<u8>), String> {
         let signed = self.space.sign(&self.key, &deed).expect("the key was checked when this began");
-        let turn = self.space.write_turn(&[signed], &[&self.key]);
+        let turn = self.space.write_turn(now.max(self.space.time), &[signed], &[&self.key]);
         let done = self.space.live(&turn).map_err(|e| format!("{e:?}"))?;
         let record = log::record(&turn);
         self.log.extend(&record);
@@ -92,7 +93,7 @@ fn one(at: &mut Option<Solo>, asked: &str) -> Result<Value, String> {
     Ok(match what {
         "sing" | "rest" => {
             let deed = if what == "rest" { Deed::Rest } else { Deed::Sing { faced, song: song.into() } };
-            let (why, record) = s.act(deed)?;
+            let (why, record) = s.act(num(&q, "now")?, deed)?;
             json!({ "why": why, "add": hex(&record), "turns": s.space.turns, "state": hex(&s.space.state()) })
         }
         "look" => {

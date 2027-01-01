@@ -6,7 +6,7 @@ fn main() {
     let mut s = Solo::begin(&room, ed25519_dalek::SigningKey::from_bytes(&[7; 32])).unwrap();
     for a in std::env::args().skip(1) {
         let deed = a.split_once(':').map_or(Deed::Rest, |(f, song)| Deed::Sing { faced: f.parse().unwrap(), song: song.into() });
-        s.act(deed).unwrap();
+        s.act(0, deed).unwrap();
     }
     println!("{}", hex(&s.space.state()));
 }
