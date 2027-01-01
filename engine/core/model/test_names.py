@@ -115,5 +115,8 @@ def a_law_is_read_once_when_it_is_taught():                     # whoever teache
     L_='pi me po la mu me la le la li leip li pu mu po po me po la mu me la le la li leip li pu mu pu mu mi mu'; read=World().read; c=World().core[1]
     w,r=room(); a=person(w,r); q=assemble(L_,w.words)[1][0]; b=w.t[a].q['pe']; assert w.sing(a,a,L_); k=read(c,q)[1]; assert b-w.t[a].q['pe']>=k//UNIT>5
     w.steps=0; w.wake(r,q,a,a,(2,a,(r,[3,200,200,0],True,[],[])),True); once=w.steps; w.steps=0; w.wake(r,q,a,a,(2,a,(r,[3,200,200,0],True,[],[])),False); assert w.steps==once+k and once<k//3,(once,k)
+@test
+def nobody_can_teach_a_law_too_long_to_read():                  # it would never be heard, so it is refused when it is taught, not silently deaf
+    w,r=room(); w.free=True; a=person(w,r); long=' '.join(['peal leip mu leal mu lem mu']+['le pe li la leal leip mu mu li']*400); assert not w.sing(a,a,f'pi {long} leal mu mu me la mu mi mu') and w.why=='too long to learn' and not w.t[r].rules,w.why
 if __name__=='__main__':
     for k in range(len(T)): n,r,s=one(k); print(r[:4],n,s,r[4:])

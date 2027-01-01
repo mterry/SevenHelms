@@ -94,7 +94,7 @@ impl Event {
 
 /// Why nothing happened.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Why { NoSong, Fizzled(crate::song::Fizzle), OutOfBreath, NoAnswer, CantBe, WordTaken, Refused, NothingThere, NotYours, NotEnough, NotEnoughBreath, HasBreath, NeverBecomes, NoneToGive, Itself, Nowhere, NoWay, Held, NoRefusingTime, NeverHappened, TooFar, NotAPlace, OnlyPlacesGuard, LawsHold, NoSuchWords, NobodyToGiveTo, NobodyToTell, PieceMissing, NothingBrings, OneSong }
+pub enum Why { NoSong, Fizzled(crate::song::Fizzle), OutOfBreath, NoAnswer, CantBe, WordTaken, Refused, NothingThere, NotYours, NotEnough, NotEnoughBreath, HasBreath, NeverBecomes, NoneToGive, Itself, Nowhere, NoWay, Held, TooLongToLearn, NoRefusingTime, NeverHappened, TooFar, NotAPlace, OnlyPlacesGuard, LawsHold, NoSuchWords, NobodyToGiveTo, NobodyToTell, PieceMissing, NothingBrings, OneSong }
 
 impl std::fmt::Display for Why {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
@@ -117,6 +117,7 @@ impl std::fmt::Display for Why {
             Why::Nowhere => "nowhere",
             Why::NoWay => "no way there",
             Why::Held => "held",
+            Why::TooLongToLearn => "too long to learn",
             Why::NoRefusingTime => "nobody can refuse time",
             Why::NeverHappened => "that never happened",
             Why::TooFar => "too far",
@@ -520,6 +521,8 @@ impl World {
             match r.op {
                 TEACH => {
                     let waits_for = self.waits_for(r.q, by);
+                    // it would never be heard
+                    if self.read_law(r.q).0.is_none() { return Err(Why::TooLongToLearn) }
                     if waits_for == 5 && self.refuses(r.q) { return Err(Why::NoRefusingTime) }
                     // or two lines that guard each other could never be broken
                     if waits_for == 8 && self.refuses(r.q) && !self.things[&i].place { return Err(Why::OnlyPlacesGuard) }

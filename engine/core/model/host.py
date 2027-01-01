@@ -206,6 +206,7 @@ class World:
                 v=op=='least'; own=t.sung if isinstance(t.sung,list) else says(t.sung); t.sung=own+([] if (k,v) in own else [(k,v)])
             if op=='teach':
                 k=s.key(q,by)
+                if s.read(s.core[1],q)[0] is None: return undo('too long to learn')
                 if k==5 and refuses(q): return undo('nobody can refuse time')
                 if k==8 and refuses(q) and not t.place: return undo('only a place can guard words')      # or two lines that guard each other could never be broken
                 if not law and s.barred(i,None,by,9,doer,q): s.why='held'; continue      # what a place's own law adds is not judged
