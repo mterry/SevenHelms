@@ -561,6 +561,23 @@ def the_law_that_says_more_wins():
     assert not burn(STONE,STAYS) and not burn(STAYS,STONE)          # careful wording beats a broad law
     assert burn(HARDENS,STAYS) and not burn(STAYS,HARDENS)          # and age settles the rest
 @test
+def a_refusal_that_says_more_holds_against_a_broader_law():
+    """A later, broader law can't get past an earlier one that says more, also when that one is a refusal. Nor can a broad refusal hold back a law that says more."""
+    STONE='pi le peal mu mu le leip pu mu mi mu'; STAYS='pi leal leip pu mu me la mu mi mu'
+    def burn(*laws):
+        w,r=room(*laws); a=person(w,r); x=w.add(r,le=3); w.add(r,pe=3); p=w.t[a].q['pe']; total=w.breath(); assert w.sing(a,x,'le lom mu peal mu'),w.why; assert w.breath()==total; return w.t[x].q['pi'],w.t[x].q['le'],p-w.t[a].q['pe']
+    assert burn(STONE)[0]==1 and burn(STAYS,STONE)[0]==0 and burn(STONE,STAYS)[0]==0
+    assert burn(STAYS,STONE)[2]>=burn(STONE)[2]                       # whoever's song it was pays for the asking
+    WHOLE='pi ma ma lu mu me la mu mi mu'                            # when anything breaks anything, refuse
+    for laws in((WHOLE,BURN),(BURN,WHOLE)): assert burn(*laws)[1]==2    # the law about fire says more, whichever was sung first
+    w,r=room(BURN,WHOLE); a=person(w,r); x=w.add(r,le=3); assert not w.sing(a,x,'le lom mu lo lu') and not w.sing(a,x,'lo le lom mu lu') and w.t[x].q['le']==3      # and a singer is still refused
+@test
+def a_flame_can_be_kept_by_law():
+    EVER='pi peal peal la pu mu me la mu mi mu'                       # when a fire becomes no fire, refuse
+    def left(*laws):
+        w,r=room(*laws); f=w.add(r,pe=3); total=w.breath(); [w.turn() for _ in range(9)]; assert w.breath()==total; return w.t[f].q['pe']
+    bare=lambda l:exact(assemble(l[:-6])); assert bare(EVER)==bare(FADE) and left(FADE)==0 and left(EVER,FADE)==1 and left(FADE,EVER)==0      # they say as much, so the older holds
+@test
 def or_lets_more_through_and_neither_does_not():
     x=lambda s:exact(assemble(f'pi {s} mu me la mu'))
     assert x('ma')==0<x('peal')<x('peal leip mu') and x('peal leal li')==x('peal') and x('le pe li la')>x('le pe mu la') and x('le la')==x('le')
