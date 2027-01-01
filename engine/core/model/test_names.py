@@ -99,5 +99,16 @@ def giving_breath_is_a_deed():
 def words_on_a_doer_can_hold_their_hand():                        # a charm: you can't raise a hand against me
     w,r=room(BURN); a=person(w,r); b=person(w,r); c=person(w,r); assert w.sing(a,b,'le lom mu pi to lo lu mu me la mu mu'),w.why
     assert not w.sing(b,a,'lo le lom mu lu') and w.t[a].q['le']==3 and w.sing(b,c,'lo le lom mu lu') and w.t[c].q['le']==2 and w.sing(c,a,'lo le lom mu lu'),w.why
+@test
+def what_the_world_takes_is_said_too():                          # a burnt tree is fire, a dead fire is air, and nobody had to sing it
+    w,r=room(BURN,FADE); a=person(w,r); x=[i for i in sung(w,a,r,'ma la leal leip mu pu') if w.t[i].at==r][0]
+    for s in('le lom mu pe mu','le lom mu pi mu'): w.t[a].q['pe']=200; assert w.sing(a,x,s)
+    f=w.add(r,pe=3); w.t[a].q['pe']=200; assert not w.ask(a,x,'peal') and w.ask(a,x,'lep') and w.sing(a,x,'le lom mu peal mu'),w.why
+    assert w.t[x].q['le']==0 and w.t[x].q['pe']==1 and w.ask(a,x,'peal') and w.ask(a,x,'peal leip mu') and not w.ask(a,x,'lep')          # fire, holding stone
+    for _ in range(3): w.turn()
+    assert w.t[x].q['pe']==0 and w.ask(a,x,'lial') and not w.ask(a,x,'peal')
+@test
+def a_body_is_not_water_or_stone():
+    w,r=room(DIE1); a=person(w,r); p,=sung(w,a,r,'ma la lem pu'); w.law(r,'pi lem pi mu mu lem pe pa pa mu mo pe pa pa mu pu mu mi mu'); w.turn(); assert w.t[p].q['pe']==0 and not any(w.ask(a,p,n) for n in('leal','leip','lem','lep','lial'))
 if __name__=='__main__':
     for k in range(len(T)): n,r,s=one(k); print(r[:4],n,s,r[4:])

@@ -175,7 +175,9 @@ pub struct Ways {
 }
 
 #[derive(Clone)]
-pub struct World { pub trees: Trees, pub core: Core, pub ways: Ways, pub things: BTreeMap<Id, Thing>, pub next: Id, pub words: Words, pub steps: u64, late: u64, answers: Vec<Answer>, answering: bool, singer: Option<Singer>, aim: Id, pub felt: Option<Felt> }
+pub struct World { pub trees: Trees, pub core: Core, pub ways: Ways, pub things: BTreeMap<Id, Thing>, pub next: Id, pub words: Words, pub steps: u64, late: u64, answers: Vec<Answer>, answering: bool, singer: Option<Singer>, aim: Id, 
+    /// What the last song was felt to take, if it was one that is felt and not sung. Nothing inside that if it is more than the singer could ever hold.
+    pub felt: Option<Option<Felt>> }
 
 /// Nothing if the run was cut short or had nothing to say, and nothing inside that if what it asked for makes no sense.
 type Asked = Option<Option<Vec<Request>>>;
@@ -525,8 +527,8 @@ impl World {
                         let has = self.things[&i].q[k];
                         if has < n {
                             if k == BREATH {
-                                let b = self.thing(by);
-                                b.q[BREATH] = b.q[BREATH].checked_sub(n - has).ok_or(Why::NotEnoughBreath)?;
+                                let left = self.things[&by].q[BREATH].checked_sub(n - has).ok_or(Why::NotEnoughBreath)?;
+                                self.shift(by, BREATH, left);
                             }
                             self.thing(i).q[k] = n;
                             ev.push(Event::changed(i));
@@ -554,8 +556,7 @@ impl World {
                     if k == FORM && a != i && self.barred(Event::Broke { by: a, x: i }, i, b) { *held = true; continue }
                     if n == 0 { continue }
                     if k == FORM { self.piece(i, a, n) }
-                    let t = self.thing(i);
-                    t.q[k] = t.q[k].saturating_sub(n);
+                    self.shift(i, k, self.things[&i].q[k].saturating_sub(n));
                     if k == BREATH { self.thing(here).q[BREATH] += n }
                     ev.extend([Event::Broke { by: a, x: i }, Event::changed(i)]);
                 }
@@ -571,8 +572,8 @@ impl World {
                         let p = self.thing(here);
                         p.q[BREATH] = p.q[BREATH].checked_sub(n).ok_or(Why::NoneToGive)?;
                     }
-                    self.thing(i).q[k] -= n;
-                    self.thing(j).q[k2] += n;
+                    self.shift(i, k, self.things[&i].q[k] - n);
+                    self.shift(j, k2, self.things[&j].q[k2] + n);
                     ev.extend([Event::changed(i), Event::changed(j)]);
                     if i != j { ev.push(Event::Gave { x: i, to: j, n }) }
                 }
@@ -615,8 +616,8 @@ impl World {
                     let e = Event::Rubbed { by: j, x: i, words: r.q };
                     if self.barred(e.clone(), i, b) { *held = true; continue }
                     let n = self.core.signs.length(&self.trees, r.q);
-                    let t = self.thing(by);
-                    t.q[BREATH] = t.q[BREATH].checked_sub(n).ok_or(Why::NotEnoughBreath)?;
+                    let left = self.things[&by].q[BREATH].checked_sub(n).ok_or(Why::NotEnoughBreath)?;
+                    self.shift(by, BREATH, left);
                     self.thing(here).q[BREATH] += n;
                     if let Some(s) = self.singer.as_mut().filter(|s| s.id == by) { s.spent += n * UNIT }
                     self.thing(i).rules.remove(at);
@@ -643,6 +644,13 @@ impl World {
             if asked.flatten().is_some_and(|q| q.iter().any(|q| q.op == MAKE)) { return true }
         }
         false
+    }
+    /// Some of an amount comes or goes. When the last of it leaves, or the first arrives, that is said of the thing too: the world did it, and nobody had to sing it.
+    fn shift(&mut self, i: Id, k: usize, n: u64) {
+        let had = std::mem::replace(&mut self.thing(i).q[k], n) > 0;
+        let Some(s) = self.things[&i].sung.clone().filter(|_| had != (n > 0)) else { return };
+        let mut own = match s { Sung::As(d) => self.core.signs.says(&self.trees, d), Sung::Left(l) => l };
+        if !own.contains(&(k, n > 0)) { own.push((k, n > 0)); self.thing(i).sung = Some(Sung::Left(own)) }
     }
     /// What breaks off lies where it fell, and knows what it came from and what broke it, as both were then.
     fn piece(&mut self, i: Id, by: Id, n: u64) {
@@ -865,7 +873,8 @@ impl World {
         let n = t.owe / UNIT;
         t.owe %= UNIT;
         let got = n.min(t.q[BREATH]);
-        t.q[BREATH] -= got;
+        let left = t.q[BREATH] - got;
+        self.shift(by, BREATH, left);
         self.thing(place).q[BREATH] += got;
         got == n
     }
@@ -934,7 +943,7 @@ impl World {
                 let here = self.scope(me)[0];
                 self.thing(me).q[BREATH] -= n;
                 self.thing(here).q[BREATH] += n;
-                self.felt = self.feel(me, faced, song, offer);
+                self.felt = Some(self.feel(me, faced, song, offer));
                 return Ok(());
             }
             if self.words.iter().any(|w| w.1 == *line) && signs.a_name_alone(&self.trees, *line) { *line = signs.mu(&mut self.trees, *line, signs.rune("lo").unwrap()) }

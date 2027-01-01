@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), assert = require('assert');
 const dist = path.join(__dirname, '../web/dist'), TYPES = { '.html': 'text/html', '.json': 'application/json', '.wasm': 'application/wasm' };
 const told = JSON.parse(fs.readFileSync(path.join(__dirname, '../rooms/throne.json'))).telling;
-const PLAY = [[3, 'le lom mu peal mu'], [5, 'le lom mu leip pu'], null, [2, 'lo peal tu'], [2, 'pu pu'], [2, 'le lom mu leal pu'], null, [2, 'lo mom pu']];
+const PLAY = [[5, 'le lom mu leip pu'], null, [2, 'lo peal tu'], [2, 'pu pu'], [2, 'le lom mu leal pu'], null, [2, 'lo mom pu']];
 (async () => {
   const server = http.createServer((q, r) => {
     const f = path.join(dist, q.url === '/' ? 'index.html' : path.basename(q.url));

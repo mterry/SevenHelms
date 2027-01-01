@@ -87,7 +87,7 @@ fn replay(name: &str) {
             "price" => (w.price(n(&a[0]), n(&a[1]), s(2)).into(), String::new()),
             _ => { w.turn(); (Value::Null, String::new()) }
         };
-        let felt = w.felt.as_ref().map_or(Value::Null, |f| match f.capacity { None => serde_json::json!({ "costs": f.costs, "enough": f.enough }), Some(c) => serde_json::json!({ "costs": f.costs, "capacity": c }) });
+        let felt = w.felt.clone().flatten().map_or(Value::Null, |f| match f.capacity { None => serde_json::json!({ "costs": f.costs, "enough": f.enough }), Some(c) => serde_json::json!({ "costs": f.costs, "capacity": c }) });
         if o["op"] == "sing" && felt != o["felt"] { wrong.push(format!("{name} {i}: {a}\n  wanted to feel {}\n  felt {felt}", o["felt"])) }
         let same_why = o["result"] != Value::Bool(false) || o["why"] == why.as_str();
         if ok != o["result"] || !same_why || w.steps != n(&o["steps"]) && o["op"] != "price" || w.things != remap(&want, &w) || w.fingerprint() != want.fingerprint() {

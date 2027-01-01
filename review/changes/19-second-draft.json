@@ -1,0 +1,23 @@
+{
+ "pulls": [
+  19
+ ],
+ "title": "Try the language's second draft (waits for your yes to the draft)",
+ "says": "The engine runs the language as the second draft has it. Naming a thing makes it. A thing stays what it was sung as, so a ring is not a pool of water. Calling for something only works where a law brings it. You can hum a song to feel what it takes. What breaks leaves pieces. You can tell someone something that isn't so, and they can find out by looking, and the one who knew it was a lie is the one remembered for it.",
+ "principles": {
+  "songs": "All of it is done with the same twenty runes. Nothing new was given to the engine that a song can't reach.",
+  "cost": "Humming costs a breath for every rune. Looking around and being told cost what the work costs.",
+  "simple": "The language's own model and the engine give the same answer, in the same number of steps, on 4,416 recorded songs, turns and laws."
+ },
+ "scenes": [],
+ "tests": [
+  "every_test_of_the_language_comes_out_the_same",
+  "so_do_random_songs_in_random_rooms",
+  "the_first_song_proves_what_it_says"
+ ],
+ "unsure": [
+  "This is an experiment until you say the second draft is the language. Nothing should be merged before that.",
+  "Songs take about a fifth to a third more breath in the throne room, because things now remember more. Turning the torch to water costs 72 breath, and it was 55.",
+  "Of the First Song's steps that the engine checks, 9, 13, 16, 24, 28 and 43 hold as it is sung. 22 doesn't, because the water it speaks of has already burnt in 7."
+ ]
+}

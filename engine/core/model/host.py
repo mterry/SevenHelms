@@ -77,6 +77,12 @@ class World:
     def join(s,a,b):
         for x,y in((a,b),(b,a)):
             if x!=y and y not in s.t[x].joined: s.t[x].joined.append(y)
+    def shift(s,i,k,n):
+        """Some of an amount comes or goes. When the last of it leaves, or the first arrives, that is said of the thing too: the world did it, and nobody had to sing it."""
+        t=s.t[i]; had=t.q[k]>0; t.q[k]+=n; has=t.q[k]>0
+        if had!=has and t.sung is not None:
+            own=t.sung if isinstance(t.sung,list) else says(t.sung)
+            if (k,has) not in own: t.sung=own+[(k,has)]
     def piece(s,i,by,n):
         """What breaks off lies where it fell, and knows what it came from and what broke it, as both were then."""
         t=s.t[i]; at=s.home(i)
@@ -205,7 +211,7 @@ class World:
                     d=n-t.q[k]
                     if k=='pe':
                         if s.t[by].q['pe']<d: return undo('not enough breath')
-                        s.t[by].q['pe']-=d
+                        s.shift(by,'pe',-d)
                     t.q[k]=n; ev.append((2,i,0))
             elif op=='none':
                 if not (t.song if k=='me' else t.q[k]): continue
@@ -223,7 +229,7 @@ class World:
                 if k=='le' and a!=i and s.barred(i,a,by,3,doer): s.why='held'; continue
                 if not n: continue
                 if k=='le': s.piece(i,a,n)
-                t.q[k]-=n
+                s.shift(i,k,-n)
                 if k=='pe': s.t[here].q['pe']+=n
                 ev+=[(3,a,i),(2,i,0)]
             elif op=='mend':
@@ -248,7 +254,7 @@ class World:
                 if k=='te': 
                     if s.t[here].q['pe']<n: return undo('the place has none to give')
                     s.t[here].q['pe']-=n                # what capacity held was the place's breath once, and comes back as breath
-                t.q[k]-=n; s.t[j].q[k2]+=n; ev+=[(2,i,0),(2,j,0)]+([(12,i,(j,n))] if i!=j else [])
+                s.shift(i,k,-n); s.shift(j,k2,n); ev+=[(2,i,0),(2,j,0)]+([(12,i,(j,n))] if i!=j else [])
             elif op=='join':
                 if i==here: return undo('a place is already itself')
                 if i in snap[0] and not t.place: return undo('only places can be joined')
@@ -272,7 +278,7 @@ class World:
                 n=runes(q)
                 if s.t[by].q['pe']<n: return undo('not enough breath')
                 if by==s.singer: s.spent+=n*UNIT
-                s.t[by].q['pe']-=n; s.t[here].q['pe']+=n; del t.rules[k]; ev+=[(8,a,(i,q)),(2,i,0)]
+                s.shift(by,'pe',-n); s.t[here].q['pe']+=n; del t.rules[k]; ev+=[(8,a,(i,q)),(2,i,0)]
             elif op=='touch':
                 j=who(y)
                 if s.barred(i,j,by,1,doer): s.why='held'; continue
@@ -347,7 +353,7 @@ class World:
         """Steps are breath: it goes from the one whose run it is to the place."""
         if s.free or by is None: return True
         if by==s.singer: s.spent+=steps
-        t=s.t[by]; t.owe=getattr(t,'owe',0)+steps; n=t.owe//UNIT; t.owe-=n*UNIT; got=min(n,t.q['pe']); t.q['pe']-=got; s.t[s.scope(by)[0]].q['pe']+=got; return got==n
+        t=s.t[by]; t.owe=getattr(t,'owe',0)+steps; n=t.owe//UNIT; t.owe-=n*UNIT; got=min(n,t.q['pe']); s.shift(by,'pe',-got); s.t[s.scope(by)[0]].q['pe']+=got; return got==n
     def settle(s,ev,by,doer=None,limit=400):
         """by pays. doer is who did it: a place's law passes the blame on, anything else that wakes is the doing of its maker, or of its carrier if that has a song."""
         ev=[(e,doer) for e in ev]
@@ -397,7 +403,7 @@ class World:
     def strike(s,me,x,n=1):
         """A blade, not a song: nobody sings, so nobody is its doer in a law."""
         t=s.t[x]; o=(t.at,[t.q[k] for k in Q],t.song,list(t.did),list(t.joined)); n=min(n,t.q['le'])
-        if n: s.piece(x,me,n); t.q['le']-=n; s.settle([(3,me,x),(2,x,o)],None); s.answer()
+        if n: s.piece(x,me,n); s.shift(x,'le',-n); s.settle([(3,me,x),(2,x,o)],None); s.answer()
     def key(s,q,by):
         r,n=run(KEYOF,q,1<<20); s.steps+=n; s.pay(by if s.t[by].song else None,n); return unnat(r)
     def price(s,me,faced,song):
