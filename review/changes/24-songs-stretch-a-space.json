@@ -1,0 +1,30 @@
+{
+ "pulls": [
+  24
+ ],
+ "title": "Laws bring their own room, and songs stretch a space",
+ "says": "Every law costs a breath for each of its runes, and the space keeps that breath and grows by as much room, so a space is never full. The room a space opens with is for songs: that many breaths of song in one turn. A greater song still works. It stretches the space for good, and its singer gives the space a breath for each breath of room it was missing.",
+ "principles": {
+  "cost": "A law is kept by everyone who keeps the space, for as long as the space lasts. Now whoever sings it pays for its length. A song the space wasn't made for costs more the first time.",
+  "unsung": "No law is pushed out, and no song is refused for its size. A song that can't pay does nothing, and stretches nothing.",
+  "nocap": "A space can be sung as wide as anyone has breath for."
+ },
+ "scenes": [],
+ "tests": [
+  "every_law_pays_for_its_own_room",
+  "who_cannot_pay_for_a_law_adds_none",
+  "a_song_too_great_for_a_space_stretches_it",
+  "who_cannot_pay_to_stretch_a_space_sings_nothing",
+  "laws_and_whole_breaths_take_no_song_from_a_space",
+  "every_use_case_plays_as_it_is_written",
+  "every_test_of_the_language_comes_out_the_same",
+  "so_do_random_songs_in_random_rooms"
+ ],
+ "unsure": [
+  "A space that is opened has room for 128 breaths of song a turn, and one singer with 200 breath hardly ever sings that much. It matters for crowds and great singers. The empty dark begins with room for one, so that stretching can be seen.",
+  "A song that gives away all its singer's breath, such as a death song, fails where it would have to stretch the space, because nothing is left to pay with.",
+  "Nobody is told when a space grows. A law can't listen for it.",
+  "What a space's laws do as time passes is free, and takes none of the room for songs.",
+  "Logs from before this change belong to the older engine, and the page sets them aside."
+ ]
+}

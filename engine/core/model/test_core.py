@@ -599,15 +599,33 @@ def opening_a_space_has_one_price_and_it_is_the_new_space_s_room():
 @test
 def a_law_that_opens_a_way_has_the_space_pay():
     for air in(4000,50):
-        w=World(); r=w.place(air); assert w.law(r,'pi peal leal pu mu ma la mom pu mu mi mu'); w.opening=128; a=person(w,r); f=w.add(r,pe=1); tot=w.breath(); assert w.sing(a,f,'peal leal pu') and w.t[a].q['pe']>160 and w.breath()==tot
+        w=World(); r=w.place(air); assert w.law(r,'pi peal leal pu mu ma la mom pu mu mi mu'); w.opening=128; w.t[r].q['te']=500; a=person(w,r); f=w.add(r,pe=1); tot=w.breath(); assert w.sing(a,f,'peal leal pu') and w.t[a].q['pe']>160 and w.breath()==tot
         assert bool(w.t[r].joined)==(air==4000)
 @test
-def laws_take_up_room():
-    w,r=room(); w.opening=128; w.free=False; w.t[r].q['te']=40; a=person(w,r); L1='pi le peal mu mu peal le le pa pa mu lu mu mi mu'; n=runes(assemble(L1[:-6])); assert n==19
-    assert w.law(r,L1) and w.sing(a,a,'pi peal leal pu mu me la mu mi mu'); left=40-sum(runes(x[0]) for x in w.t[r].rules); assert 0<left<19
-    p=len(w.t[r].rules); assert not w.sing(a,a,L1.replace('pa pa','pa ta')) and w.why=='no room for more laws' and not w.law(r,L1.replace('pa pa','pa ta')) and len(w.t[r].rules)==p
-    assert w.sing(a,a,'lo '+L1[:-6]+' mu'),w.why                            # a person carries words as before
-    w.t[r].q['te']+=19-left; assert w.sing(a,a,L1.replace('pa pa','pa ta'))
+def a_law_makes_its_own_room():
+    L1='pi le peal mu mu peal le le pa pa mu lu mu mi mu'; n=runes(assemble(L1[:-6])); assert n==19
+    w,r=room(); w.opening=128; w.free=False; w.t[r].q['te']=500; a=person(w,r); tot=w.breath(); te=w.t[r].q['te']
+    assert w.law(r,L1) and w.t[r].q['te']==te+n and w.breath()==tot                                        # a founder pays nothing
+    b=w.t[a].q['pe']; s=w.spent; assert w.sing(a,a,L1.replace('pa pa','pa ta')) and w.t[r].q['te']==te+2*n and b-w.t[a].q['pe'] in range(n,n+8) and w.breath()==tot and w.spent>n*1024
+    w.t[r].q['te']=1000; b=w.t[a].q['pe']; assert w.sing(a,a,L1.replace('pa pa','pa mo')) and b-w.t[a].q['pe']>=n and w.t[r].q['te']==1000+n      # also where there is room already
+    w.t[a].q['pe']=n; tot=w.breath(); k=len(w.t[r].rules); assert not w.sing(a,a,L1.replace('pa pa','pa lo')) and w.why=='not enough breath' and len(w.t[r].rules)==k and w.t[r].q['te']==1000+n and w.t[a].q['pe']>n-8 and w.breath()==tot
+    assert w.sing(a,a,'lo '+L1[:-6]+' mu'),w.why                                                           # words on a person cost no room
+@test
+def a_law_that_is_held_back_buys_nothing():
+    w,r=room('pi ma mi pu mu me la mu mi mu'); w.opening=128; w.free=False; te=w.t[r].q['te']=500; a=person(w,r); b=w.t[a].q['pe']; tot=w.breath()
+    w.sing(a,a,'pi le peal mu mu peal le le pa pa mu lu mu mi mu'); assert len(w.t[r].rules)==1 and w.t[r].q['te']==te and b-w.t[a].q['pe']<12 and w.breath()==tot,(w.why,w.t[r].q)
+@test
+def a_song_too_great_for_a_space_stretches_it():
+    def at(te,pe=200,laws=()):
+        w,r=room(*laws); w.opening=128; w.free=False; w.t[r].q['te']=te; a=person(w,r,pe=pe); return w,r,a,w.breath()
+    w,r,a,tot=at(1000); assert w.sing(a,a,'ma la leal pu') and w.t[r].q['te']==1000; work=w.spent; cost=200-w.t[a].q['pe']; assert work>1024 and w.t[r].used==work and w.breath()==tot       # room enough: nothing more is paid
+    w.turn(); assert w.t[r].used==0
+    w,r,a,tot=at(0); more=-(-work//1024); assert w.sing(a,a,'ma la leal pu') and w.t[r].q['te']==more and 200-w.t[a].q['pe'] in(cost+more,cost+more+1) and w.breath()==tot,(more,w.t[r].q,w.t[a].q)       # no room at all: all of it is stretched
+    w,r,a,tot=at(1); assert w.sing(a,a,'ma la leal pu') and w.t[r].q['te']==1+-(-(work-1024)//1024)
+    te=w.t[r].q['te']; assert w.sing(a,a,'ma la leal pu') and w.t[r].q['te']>te; w.turn(); te=w.t[r].q['te']                                               # the second song of a turn finds the room taken
+    w,r,a,tot=at(0,cost+more-1); assert not w.sing(a,a,'ma la leal pu') and w.why=='out of breath' and w.t[r].q['te']==0 and w.breath()==tot and w.t[r].used>0       # not enough for both the song and its room
+    L1='pi le peal mu mu peal le le pa pa mu lu mu mi mu'; w,r,a,tot=at(0); assert w.law(r,L1) and w.t[r].q['te']==19 and w.sing(a,a,'ma la leal pu') and w.t[r].q['te']==19+-(-w.spent//1024)       # the room of its laws is theirs
+    w,r,a,tot=at(0); w.opening=0; assert w.sing(a,a,'ma la leal pu') and w.t[r].q['te']==0==w.t[r].used
 @test
 def more_room_costs_a_breath_each():
     for on,song in(('a','lo te pa ti pa ti mu'),('r','mo te pa ti mu')):

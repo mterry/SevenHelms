@@ -22,7 +22,7 @@ class Book:
         return s.at[k]
     def state(s,w):
         return dict(calls=w.core[0] is SING_CALLS,free=w.free,guard=w.guard,opening=w.opening,grows=w.grows,grown=w.grown,next=w.next,words=[[n,s.tree(t)] for n,t in sorted(w.words.items())],
-            things=[[i,t.at or 0,[t.q[k] for k in Q],t.song,[[s.tree(r),by,k] for r,by,k in t.rules],t.busy,list(t.joined),getattr(t,'owe',0),[s.tree(d) for d in t.did],[[s.tree(d),i] for d,i in t.borne],t.place] for i,t in sorted(w.t.items())])
+            things=[[i,t.at or 0,[t.q[k] for k in Q],t.song,[[s.tree(r),by,k] for r,by,k in t.rules],t.busy,list(t.joined),getattr(t,'owe',0),[s.tree(d) for d in t.did],[[s.tree(d),i] for d,i in t.borne],t.place,getattr(t,'used',0)] for i,t in sorted(w.t.items())])
 B=Book()
 def watch(name):
     real=getattr(World,name)
@@ -53,7 +53,7 @@ def wild(n,seed):
     while n>0:
         w=World(R.random()<.3); r=w.place(R.choice([0,50,4000])); w.guard=R.random()<.3
         if R.random()<.5: w.join(r,w.place(100))
-        if R.random()<.5: w.opening,w.grows,w.t[r].q['te']=R.choice([5,40,128]),R.choice([0,1,3]),R.choice([0,40,300])      # spaces that cost something, hold so many laws, and grow
+        if R.random()<.5: w.opening,w.grows,w.t[r].q['te']=R.choice([5,40,128]),R.choice([0,1,3]),R.choice([0,1,3,12,300])      # spaces that cost something, have room for so much song, and grow
         for l in R.sample([test_core.BURN,test_core.FADE,test_core.DIE1,test_core.DIE2,test_core.DIE3,test_core.REST,'pi lep mom pu mu me la mu mi mu','pi lep me lu mu me la mu mi mu',test_core.NOWAY,test_core.NOTE,test_core.MARK2,test_core.UNRUB,'pi ma ma mi mu lu mu po po ma ma mi mu lu mu pu mu mi mu',test_core.FROZEN,test_core.WITNESS,'pi lep ma to mu pu mu me la mu mi mu','pi ma mi pu mu me la mu mi mu','pi mo mi pu me la mu mu po po mo mi pu me la mu mu pu mu mi mu'],R.randrange(6)): w.law(r,l)
         who=[test_core.person(w,r,le=R.choice([1,3]),pe=R.choice([5,60,200])) for _ in range(2)]
         for _ in range(R.randrange(5)): w.add(r,le=R.choice([0,1,5]),pe=R.choice([0,0,9]),pi=R.choice([0,1]))
@@ -70,6 +70,11 @@ def corners():
         w=World(); r=w.place(4000); q=w.place(100); w.join(r,q); a=test_core.person(w,r)
         for p in(r,q): w.law(p,'pi lep me lu mu me la mu mi mu'); w.law(p,test_core.BURN)
         w.sing(a,q,song)
+    for room in(0,1,2,5):                                          # laws that bring their room and songs that stretch a space, for singers who can only just pay, or can't
+        for breath in(1,2,3,4,6,12,30):
+            w=World(); w.opening,w.grows=8,2; r=w.place(50); w.t[r].q['te']=room; w.law(r,test_core.FADE); a=test_core.person(w,r,pe=breath); b=test_core.person(w,r,pe=breath)
+            for who,song in((a,'ma la leal pu'),(b,'ma la leal pu . ma la peal pu'),(a,'pi leal ti mu mu leal leip pu mu mi mu'),(b,'le lom mu pe pa ta mu pu'),(a,'ma la mom pu'),(a,'lo mom pu'),(b,'lo pe la pu')): w.sing(who,b if who==a else a,song)
+            w.turn(); w.sing(a,a,'ma la leip pu'); w.sing(b,b,'lo mom pu')
     WORDS='pi to mi pu mu me la mu'                                # the thing takes no more words
     for laws in((),(test_core.UNRUB,),('pi ma ma mi mu lu mu po po ma ma mi mu lu mu pu mu mi mu',),('pi ma mi pu mu me la mu mi mu',)):   # words go on and come off, for singers with little breath and much still to pay
         for pe in(3,12,20,30,200):

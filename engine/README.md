@@ -28,7 +28,9 @@ Materials are the same. Mud is water that holds a stone (`leal leip mu`), a plan
 
 ## What a space costs
 
-Opening a space takes one price, `opening` in the room's file: 128 breath here, out of a new singer's 200. All of it goes into the new space, as its breath and as its room for laws. Every rune of a law takes one of that room. The price is meant to hold the laws a new space needs in a world without any (rest, burning, no new laws, no new ways: about 90 runes) and one or two more. More room can be bought, one breath for one, and every `grows` turns each space gains one by itself. Halls that people built on for generations gained about 50 runes of law a generation, so an old place has room for its layers. When a space's own law opens a way, that space pays.
+Opening a space takes one price, `opening` in the room's file: 128 breath here, out of a new singer's 200. All of it goes into the new space, as its breath and as its room. That room is for songs: a space holds that many breaths of song between one turn and the next. A song too great for what is left still works, and stretches the space for good. Its singer gives the space one breath more for each breath of room that was missing. Whole breaths a song gives away, such as the price of a space or of a law, take no room, and neither do laws that answer to time.
+
+Every law costs a breath for each of its runes, in any space. The space keeps that breath, and its room grows by as much, so laws bring their own room, take none from songs, and always fit. Founders pay nothing. Room can also be bought, one breath for one, and every `grows` turns each space gains one by itself. When a space's own law opens a way or adds a law, that space pays. `used` on a space is the steps of song it has held this turn.
 
 Where `opening` is 0, spaces are free and hold any number of laws.
 

@@ -8,7 +8,7 @@
 "calling": true,
 "opening": 128,
 "grows": 10,
-"things": [{"place": true, "rest": 128}, {"in": 1, "form": 3, "breath": 200, "rest": 200, "sings": true}],
+"things": [{"place": true, "rest": 1}, {"in": 1, "form": 3, "breath": 300, "rest": 300, "sings": true}],
 "you": 2,
 "laws": [],
 "names": {"1": "the dark", "2": "you"},
@@ -33,12 +33,12 @@
 }
 },
 "spells": [
-{"name": "Call water", "song": "ma la leal pu", "says": "Nothing becomes water.", "costs": 2, "then": {"leal": 1}},
-{"name": "Call stone", "song": "ma la leip pu", "says": "Nothing becomes stone.", "costs": 2, "then": {"leip": 1, "leal": 1}},
-{"name": "Find it again", "song": "leal", "says": "Water. It answers to its name, and no second one comes.", "then": {"leal": 1}},
+{"name": "Call water", "song": "ma la leal pu", "says": "Nothing becomes water. The dark is too small for the song, so the song stretches it, and that costs breath too.", "costs": 4, "room": 3, "then": {"leal": 1}},
+{"name": "Call stone", "song": "ma la leip pu", "says": "Nothing becomes stone. By now the song fits.", "costs": 2, "room": 3, "then": {"leip": 1, "leal": 1}},
+{"name": "Find it again", "song": "leal", "says": "Water. It answers to its name, and no second one comes. Looking takes more breath than calling, and the dark stretches again.", "costs": 12, "room": 8, "then": {"leal": 1}},
 {"name": "Light a fire", "song": "ma la peal pu", "says": "Nothing becomes fire.", "then": {"peal": 1}},
 {"name": "Turn water to stone", "song": "le lom mu leip pu", "facing": "leal", "says": "What I face becomes stone.", "then": {"leip": 2, "leal": 0}},
-{"name": "Open a way", "song": "ma la mom pu", "says": "Nothing becomes a space beside this one. The breath it takes stays in the new space, and is its room for laws.", "costs": 128, "then": {"leip": 2}},
-{"name": "Go through", "song": "lo mom pu", "says": "I become in the space beside.", "then": {"leip": 0, "peal": 0}}
+{"name": "Open a way", "song": "ma la mom pu", "says": "Nothing becomes a space beside this one. The breath it takes stays in the new space, and is its room for songs.", "costs": 128, "then": {"leip": 2}},
+{"name": "Go through", "song": "lo mom pu", "says": "I become in the space beside. Everything you leave behind you hears it, so it is the greatest song here.", "costs": 16, "then": {"leip": 0, "peal": 0}}
 ]
 }

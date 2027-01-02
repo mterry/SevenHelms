@@ -3,24 +3,24 @@
   23
  ],
  "title": "A new space costs what it needs",
- "says": "Opening a space takes 128 breath, once. The new space keeps all of it, as its own breath and as its room for laws. Every rune of a law takes one of that room, and a space that is full takes no more. Room grows with time, one every ten turns, and can be bought, one breath for one. Any space can begin with other numbers.",
+ "says": "Opening a space takes 128 breath, once. The new space keeps all of it, as its own breath and as its room. Room grows with time, one every ten turns, and can be bought, one breath for one. Any space can begin with other numbers.",
  "principles": {
-  "cost": "A new space was the cheapest thing in the world, a third of a breath, though its laws are work for everyone who keeps it. Now its price pays for the laws it can hold.",
-  "unsung": "A song that can't pay opens nothing, and keeps its price. No law is ever pushed out to make room.",
+  "cost": "A new space was the cheapest thing in the world, a third of a breath, though its laws are work for everyone who keeps it. Now its price pays for what it can hold.",
+  "unsung": "A song that can't pay opens nothing, and keeps its price.",
   "nocap": "Room can grow without end, by time or by breath. Only how fast is set."
  },
  "scenes": [],
  "tests": [
   "a_new_space_costs_its_price_and_keeps_it",
   "a_thing_that_is_a_space_costs_the_same",
-  "laws_take_up_room_and_time_makes_more",
+  "room_grows_with_time_alone",
   "more_room_is_bought_one_breath_for_one",
   "the_price_can_be_rested_back",
   "every_test_of_the_language_comes_out_the_same",
   "so_do_random_songs_in_random_rooms"
  ],
  "unsure": [
-  "The price covers how many laws a space holds, and not how many things they have to look after. Under the throne room's laws every extra stone still adds about 6,000 steps to each turn, and nobody pays for those.",
+  "Nobody pays for how many things a space has to look after. Under the throne room's laws every extra stone still adds about 6,000 steps to each turn.",
   "Someone whose breath never reaches 129 can't open a space at all.",
   "One room every ten turns is a pace for playing alone. In a shared world, a turn will mean something else, and the number has to be chosen again.",
   "Logs from before this change belong to the older engine, and the page sets them aside."

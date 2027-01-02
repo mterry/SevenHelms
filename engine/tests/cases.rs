@@ -32,6 +32,7 @@ fn every_use_case_plays_as_it_is_written() {
             let (why, _) = s.act(1, Deed::Sing { faced, song: song.into() }).unwrap();
             assert_eq!(why, None, "{at}");
             if let Some(costs) = spell["costs"].as_u64() { assert_eq!(had - s.space.world.things[&me].q[1], costs, "{at}: the cost") }
+            if let Some(room) = spell["room"].as_u64() { let w = &s.space.world; assert_eq!(w.things[&w.scope(me)[0]].q[2], room, "{at}: the room for songs") }
             for (phrase, many) in spell["then"].as_object().unwrap() { assert_eq!(fits(&mut s, phrase).len() as u64, many.as_u64().unwrap(), "{at}: how many are {phrase}") }
         }
         let (again, end) = replay(&s.log).unwrap();

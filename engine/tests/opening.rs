@@ -1,16 +1,21 @@
-//! A new space costs its price once, holds the laws it has room for, and its room grows with time.
+//! A new space costs its price once, and its room is for songs. Every law pays for the room that holds it, and room grows with time.
 
 use sevenhelms_engine::world::{Id, Ways, Why, World};
 
 const BREATH: usize = 1;
 const ROOM: usize = 2;
 const PRICE: u64 = 128;
+const HOLD: u64 = 100;
+const UNIT: u64 = 1024;
+const WATER: &str = "ma la leal pu";
+const HARD: &str = "pi leal ti mu mu leal leip pu mu mi mu";
 const REST: &str = "pi me ti mu mu pi me pe ta mu mu la mu mo pe pa pa mu me pe pa pa mu pu mu mu mi mu";
 
 /// A world with one space in it, and someone in there.
 fn world(breath: u64) -> (World, Id, Id) {
     let mut w = World::new(Ways { opening: PRICE, grows: 10, ..Ways::default() });
     let r = w.place(0, 0);
+    w.things.get_mut(&r).unwrap().q[ROOM] = HOLD;
     let me = w.add(r, true, [3, breath, 200, 0]);
     (w, r, me)
 }
@@ -41,34 +46,110 @@ fn a_thing_that_is_a_space_costs_the_same() {
 }
 
 #[test]
-fn laws_take_up_room_and_time_makes_more() {
-    let (mut w, r, me) = world(10_000);
+fn every_law_pays_for_its_own_room() {
+    let (mut w, _, me) = world(10_000);
     w.sing(me, me, "ma la mom pu . lo mom pu").unwrap();
     let here = w.scope(me)[0];
-    assert_ne!(here, r);
-    // what a new space needs fits, and then some
-    for law in [REST, "pi le peal mu mu peal le le pa pa mu lu mu mi mu", "pi peal ti mu mu peal pe pa pa mu mo pe pa pa mu pu mu mi mu", "pi ma la mom pu mu me la mu mi mu"] {
+    for law in [REST, "pi le peal mu mu peal le le pa pa mu lu mu mi mu", "pi ma la mom pu mu me la mu mi mu", HARD, HARD] {
+        let (all, full, air, room, mine) = (w.breath(), w.filled(here), w.things[&here].q[BREATH], w.things[&here].q[ROOM], w.things[&me].q[BREATH]);
         w.sing(me, me, law).unwrap();
+        let (size, gone) = (w.filled(here) - full, mine - w.things[&me].q[BREATH]);
+        assert!(size > 5 && gone >= size && gone < size + 40, "{law}: {gone} breath for {size} runes");
+        assert_eq!((w.breath(), w.things[&here].q[BREATH], w.things[&here].q[ROOM]), (all, air + gone, room + size), "{law}");
     }
-    let filled = w.filled(here);
-    assert!(filled > 70 && filled <= PRICE, "{filled}");
-    // sooner or later one doesn't
-    let more = (1..20).map(|_| w.sing(me, me, "pi leal ti mu mu leal leip pu mu mi mu")).find(|r| r.is_err());
-    assert_eq!(more, Some(Err(Why::NoRoom)));
-    let (full, had) = (w.filled(here), w.things[&here].q[ROOM]);
-    assert!(full <= had);
+    assert_eq!(w.things[&here].q[ROOM], PRICE + w.filled(here));
+}
+
+#[test]
+fn who_cannot_pay_for_a_law_adds_none() {
+    let (mut w, r, me) = world(20);
+    let all = w.breath();
+    assert_eq!(w.sing(me, me, REST), Err(Why::NotEnoughBreath));
+    assert_eq!((w.things[&r].rules.len(), w.things[&r].q[ROOM], w.breath()), (0, HOLD, all));
+    // a founder pays nothing, and a law that is refused makes no room
+    w.things.get_mut(&me).unwrap().q[BREATH] = 200;
+    w.found(r, r, "pi mo mi pu mu me la mu mi mu").unwrap();
+    assert_eq!(w.things[&r].q[ROOM], HOLD + w.filled(r));
+    assert_eq!(w.sing(me, me, REST), Err(Why::Held));
+    assert_eq!(w.things[&r].q[ROOM], HOLD + w.filled(r));
+    assert!(200 - w.things[&me].q[BREATH] < 10);
+}
+
+#[test]
+fn a_song_too_great_for_a_space_stretches_it() {
+    let (mut w, r, me) = world(200);
+    w.things.get_mut(&r).unwrap().q[ROOM] = 3;
+    assert_eq!(w.hold(me), 3 * UNIT);
+    let all = w.breath();
+    // the first songs fit, and each leaves less room for the next
+    let (mut fit, mut left, mut room) = (0, w.hold(me), 3);
+    while w.things[&r].q[ROOM] == 3 {
+        let mine = w.things[&me].q[BREATH];
+        w.sing(me, me, WATER).unwrap();
+        let wide = w.things[&r].q[ROOM] - 3;
+        if wide == 0 { fit += 1; assert!(w.hold(me) < left); left = w.hold(me) }
+        // the song that doesn't fit is paid as ever, and its singer pays the room on top
+        else { assert!(mine - w.things[&me].q[BREATH] > wide); room += wide }
+        assert_eq!(w.breath(), all);
+    }
+    assert!(fit == 1 && room > 3, "{fit} fit, then {room}");
+    // the space stays as wide as it was sung
+    w.turn();
+    assert_eq!((w.hold(me), w.things[&r].q[ROOM]), (room * UNIT, room));
+    // the same song costs less once it fits
+    let (mut small, mut wide) = (w.clone(), w.clone());
+    small.things.get_mut(&r).unwrap().q[ROOM] = 0;
+    wide.things.get_mut(&r).unwrap().q[ROOM] = 50;
+    let paid = [&mut small, &mut wide].map(|w| { let had = w.things[&me].q[BREATH]; w.sing(me, me, WATER).unwrap(); (had - w.things[&me].q[BREATH], w.things[&r].q[ROOM]) });
+    assert_eq!((paid[0].0 - paid[1].0, paid[1].1), (paid[0].1, 50));
+}
+
+#[test]
+fn who_cannot_pay_to_stretch_a_space_sings_nothing() {
+    for breath in 1..12 {
+        let (mut w, r, me) = world(breath);
+        w.things.get_mut(&r).unwrap().q[ROOM] = 1;
+        let (count, sung) = (w.things.len(), w.sing(me, me, WATER));
+        assert_eq!(w.breath(), breath);
+        match sung {
+            Ok(()) => assert!(w.things.len() > count && w.things[&r].q[ROOM] > 1 && w.hold(me) < UNIT),
+            Err(ref why) => assert_eq!((why, w.things.len(), w.things[&r].q[ROOM], w.things[&me].q[BREATH]), (&Why::OutOfBreath, count, 1, 0), "with {breath} breath"),
+        }
+        assert_eq!(sung.is_ok(), breath > 3, "with {breath} breath");
+    }
+}
+
+#[test]
+fn laws_and_whole_breaths_take_no_song_from_a_space() {
+    let (mut w, r, me) = world(1_000);
+    let fresh = w.hold(me);
+    // a space costs 128 breath, but singing it is short
+    w.sing(me, me, "ma la mom pu").unwrap();
+    assert!(fresh - w.hold(me) < UNIT);
+    // a law brings its own room, so the next turn has as much room for songs as before
+    w.sing(me, me, HARD).unwrap();
+    w.turn();
+    assert_eq!((w.hold(me), w.things[&r].rules.len()), (fresh, 1));
+}
+
+#[test]
+fn room_grows_with_time_alone() {
+    let (mut w, r, me) = world(200);
+    w.sing(me, me, "ma la mom pu").unwrap();
+    let new = w.things[&r].joined[0];
+    let all = w.breath();
     for _ in 0..200 { w.turn() }
-    assert_eq!(w.things[&here].q[ROOM], had + 20);
-    w.sing(me, me, "pi leal ti mu mu leal leip pu mu mi mu").unwrap();
+    assert_eq!((w.things[&new].q[ROOM], w.things[&r].q[ROOM], w.things[&me].q[ROOM], w.breath()), (PRICE + 20, HOLD + 20, 200, all));
 }
 
 #[test]
 fn more_room_is_bought_one_breath_for_one() {
     let (mut w, r, me) = world(200);
+    w.things.get_mut(&r).unwrap().q[ROOM] = 9;
     let all = w.breath();
     w.sing(me, r, "mo te pa pa pa ma mu").unwrap();      // nineteen
     assert_eq!(w.things[&r].q[ROOM], 19);
-    assert!(200 - w.things[&me].q[BREATH] >= 19);
+    assert!(200 - w.things[&me].q[BREATH] >= 10);
     assert_eq!(w.breath(), all);
 }
 
