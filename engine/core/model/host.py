@@ -39,13 +39,15 @@ DIGIT={r:i for i,r in enumerate(r for r in 'ma pa ta mo lo po to me le pe te mu 
 def run(f,x,fuel):
     m=Machine(f,x,fuel); return (m.now[1] if m.run()=='done' else None),m.steps
 class Thing:
+    used=0                                              # of a space: the steps of songs its room has held this turn
     def __init__(s,at,song=False,**q): s.at=at; s.q={k:q.get(k,0) for k in Q}; s.song=song; s.rules=[]; s.busy=True; s.joined=[]; s.did=[]; s.borne=[]; s.place=False
 CALLING='calls' in sys.argv
 class World:
-    opening=0                                           # what opening a space costs, in breath. All of it goes into the new space, and is its room. At 0 spaces are free, and hold any number of laws
+    opening=0                                           # what opening a space costs, in breath. All of it goes into the new space, and is its room. At 0 spaces are free, and so are their laws
     grows=0                                             # every so many turns each space gains one more room. At 0 none does
     grown=0                                             # turns since they last did
     founding=False
+    hold=None; gave=0                                   # the steps a space has room for when a song begins, and the steps' worth of whole breaths the song gave away, which are no work
     def __init__(s,calls=CALLING): s.core=(SING_CALLS,RULE_CALLS) if calls else (SING,RULE); s.t={}; s.next=1; s.words={w:assemble(d) for w,d in WORDS.items()}; s.steps=0; s.why=''; s.free=False; s.guard=False; s.late=0; s.tries=[]; s.answering=False; s.singer=None; s.spent=0; s.purse=float('inf'); s.check=False; s.root=None; s.log=[]; s.heard=0
     def add(s,at,song=False,did=(),**q):
         """did is what it is born remembering. Only whoever keeps the space can give that: no request a song makes reaches it."""
@@ -58,7 +60,7 @@ class World:
         """Room for breath costs as much breath as it holds. For a space the breath goes into it, and for anything else to the space the song is in."""
         if not n or s.founding: return True
         if s.t[by].q['pe']<n: return False
-        if by==s.singer: s.spent+=n*UNIT
+        if by==s.singer: s.spent+=n*UNIT; s.gave+=n*UNIT
         s.t[by].q['pe']-=n; s.t[i if s.t[i].place else here].q['pe']+=n; return True
     def open(s,by,i,here):
         """A new way, or a space inside this one: one price."""
@@ -68,7 +70,16 @@ class World:
         if s.founding: return True
         if not s.buy(by,i,s.opening,here): return False
         t.q['te']+=s.opening; return True
-    def full(s,i,q): return bool(s.opening) and sum(runes(r[0]) for r in s.t[i].rules)+runes(q)>s.t[i].q['te']      # a law takes up room, one for each of its runes
+    def fit(s,by,i,q,here):
+        """A law makes its own room in the space that keeps it: one breath for each of its runes. A founder pays nothing."""
+        n=runes(q)
+        if not s.opening or not s.t[i].place: return True
+        if not s.buy(by,i,n,here): return False
+        s.t[i].q['te']+=n; return True
+    def stretch(s):
+        """How many breaths this song goes beyond the room its space has for songs. Nothing is beyond it where spaces are free."""
+        return 0 if s.hold is None else max(0,-((s.hold-s.spent+s.gave)//UNIT))
+    def over(s): return s.spent+s.stretch()*UNIT>s.purse
     def breath(s): return sum(t.q['pe'] for t in s.t.values())
     def alive(s,i): return bool(s.t[i].song)            # it can sing. Why it can't is a law's business
     def state(s): return repr([(i,t.at,sorted(t.q.items()),t.song,len(t.rules)) for i,t in s.t.items()])
@@ -147,8 +158,8 @@ class World:
                 k=s.key(q,by)
                 if k==5 and refuses(q): return undo('nobody can refuse time')
                 if k==8 and refuses(q) and not t.place: return undo('only a place can guard words')      # or two lines that guard each other could never be broken
-                if t.place and s.full(i,q): return undo('no room for more laws')
                 if (rule or not law) and s.barred(i,None,by,9,doer,q,rule=rule): s.why='held'; continue      # what a place's founder adds is not judged
+                if not s.fit(by,i,q,here): return undo('not enough breath')
                 t.rules.append((q,doer if doer in s.t else by,k)); ev+=[(9,i,q),(2,i,0)]
             elif op=='least':
                 if k=='ti': t.busy=False; continue
@@ -214,7 +225,7 @@ class World:
                 if s.barred(i,a,by,8,doer,q,rule=rule): s.why='held'; continue
                 n=runes(q)
                 if s.t[by].q['pe']<n: return undo('not enough breath')
-                if by==s.singer: s.spent+=n*UNIT
+                if by==s.singer: s.spent+=n*UNIT; s.gave+=n*UNIT
                 s.t[by].q['pe']-=n; s.t[here].q['pe']+=n; del t.rules[k]; ev+=[(8,a,(i,q)),(2,i,0)]
             elif op=='touch':
                 j=who(y)
@@ -301,12 +312,12 @@ class World:
                 law=g in s.round(e); payer=by if by is not None else (None if law else g)
                 if payer is not None and payer!=s.singer and s.t[payer].q['pe']<=0: continue
                 r,n=s.wake(g,rule,maker,doer if doer is not None or law else g,e); s.pay(payer,n)
-                if s.spent>s.purse: return False
+                if s.over(): return False
                 if r:
                     did=doer if law else g if s.t[g].song else maker; asked=s.requests(r); sets=settles(asked)
                     if any(made.get(k,v)!=v for k,v in sets): continue
                     s.heard=0; more=s.apply(asked,payer if payer is not None and not law else g,law,did,(e,doer),(g,rule,maker) if law else None); s.pay(payer,s.heard)
-                    if s.spent>s.purse: return False
+                    if s.over(): return False
                     if more is not None: made.update(sets)
                     if more: ev+=[(x,did) for x in more]
         return True
@@ -320,8 +331,8 @@ class World:
     def key(s,q,by):
         r,n=run(KEYOF,q,1<<20); s.steps+=n; s.pay(by if s.t[by].song else None,n); return unnat(r)
     def price(s,me,faced,song):
-        snap=s.snapshot(); keep={i:getattr(t,'owe',0) for i,t in s.t.items()}; st,why,b=s.steps,s.why,s.t[me].q['pe']; s.sing(me,faced,song); p=b-s.t[me].q['pe'] if s.t[me].song else None; s.restore(snap); s.steps,s.why=st,why
-        for i,o in keep.items(): s.t[i].owe=o
+        snap=s.snapshot(); keep={i:(getattr(t,'owe',0),t.used) for i,t in s.t.items()}; st,why,b=s.steps,s.why,s.t[me].q['pe']; s.sing(me,faced,song); p=b-s.t[me].q['pe'] if s.t[me].song else None; s.restore(snap); s.steps,s.why=st,why
+        for i,o in keep.items(): s.t[i].owe,s.t[i].used=o
         return p
     # ---- what the outside may do
     def sing(s,me,faced,song):
@@ -330,20 +341,26 @@ class World:
         try: trees=[assemble(l,s.words) for l in song.split('.') if l.strip()]
         except Fizzle as e: s.why=str(e); return False
         snap=s.snapshot(); ev=[]; owed=0; owe=getattr(t,'owe',0)
-        s.late=0; s.tries=[]; s.singer=me; s.spent=0; s.purse=float('inf') if s.free else (t.q['pe']+1)*UNIT-owe-1      # a song is paid whole, with every law it wakes, or it doesn't happen
+        s.late=0; s.tries=[]; s.singer=me; s.spent=s.gave=0; home=s.scope(me)[0]; s.hold=None if s.free or not s.opening else max(0,(s.t[home].q['te']-sum(runes(r[0]) for r in s.t[home].rules))*UNIT-s.t[home].used); s.purse=float('inf') if s.free else (t.q['pe']+1)*UNIT-owe-1      # a song is paid whole, with every law it wakes, or it doesn't happen
         def undo(why):
-            over=s.spent>s.purse; s.singer=None; s.purse,purse=float('inf'),s.purse; s.restore(snap); s.t[me].owe=owe; s.pay(me,purse if over else owed+s.late); s.t[me].busy=True; s.answer(); s.why='out of breath' if over else why; return False
+            over=s.over(); charged=s.purse if over else owed+s.late; s.singer=None; s.purse=float('inf'); s.restore(snap); s.t[me].owe=owe; s.pay(me,charged); s.t[me].busy=True; s.t[home].used+=charged*(s.hold is not None); s.answer(); s.why='out of breath' if over else why; return False
         for tree in trees:                              # each line sees what the lines before it did. The work is paid before it takes effect
             r,n=s.go(s.core[0],tree,s.view(me,me,me,faced,s.scope(me)[0]),(1<<20) if s.free else t.q['pe']*UNIT); owed+=n
             if not s.pay(me,n) or r is None: return undo('out of breath')
             if r==L: return undo('nothing here answers')
             more=s.apply(s.requests(r),me,False)
-            if more is None or s.spent>s.purse: return undo(s.why)
+            if more is None or s.over(): return undo(s.why)
             ev+=more
         t.busy=True
         for e in ev: s.t[e[1]].busy=True
         held=s.why=='held'
         if not s.settle(ev,me,me): return undo('out of breath')
+        if home in s.t:                                 # a song too great for its space stretches it, and the one who sings it pays for the room
+            n=s.stretch()
+            if n and me in s.t:
+                if t.q['pe']<n: return undo('out of breath')
+                t.q['pe']-=n; s.t[home].q['pe']+=n; s.t[home].q['te']+=n
+            if s.hold is not None: s.t[home].used+=s.spent-s.gave
         s.singer=None; s.purse=float('inf'); s.answer(); return not held
     def snapshot(s): return {i:(t,t.at,dict(t.q),t.song,list(t.rules),t.busy,list(t.joined),list(t.did),list(t.borne),t.place) for i,t in s.t.items()},s.next,dict(s.words)
     def restore(s,snap):
@@ -357,6 +374,7 @@ class World:
     def ask(s,me,faced,line):
         r,n=s.go(ASK,assemble(line,s.words),s.view(me,me,me,faced,s.scope(me)[0]),1<<24); return r==L
     def turn(s):
+        for t in s.t.values(): t.used=0
         if s.grows:
             s.grown+=1
             if s.grown>=s.grows:                       # no law hears it, or every space would wake everything in it at once

@@ -70,6 +70,11 @@ def corners():
         w=World(); r=w.place(4000); q=w.place(100); w.join(r,q); a=test_core.person(w,r)
         for p in(r,q): w.law(p,'pi lep me lu mu me la mu mi mu'); w.law(p,test_core.BURN)
         w.sing(a,q,song)
+    for room in(0,1,2,5):                                          # laws that bring their room and songs that stretch a space, for singers who can only just pay, or can't
+        for breath in(1,2,3,4,6,12,30):
+            w=World(); w.opening,w.grows=8,2; r=w.place(50); w.t[r].q['te']=room; w.law(r,test_core.FADE); a=test_core.person(w,r,pe=breath); b=test_core.person(w,r,pe=breath)
+            for who,song in((a,'ma la leal pu'),(b,'ma la leal pu . ma la peal pu'),(a,'pi leal ti mu mu leal leip pu mu mi mu'),(b,'le lom mu pe pa ta mu pu'),(a,'ma la mom pu'),(a,'lo mom pu'),(b,'lo pe la pu')): w.sing(who,b if who==a else a,song)
+            w.turn(); w.sing(a,a,'ma la leip pu'); w.sing(b,b,'lo mom pu')
     WORDS='pi to mi pu mu me la mu'                                # the thing takes no more words
     for laws in((),(test_core.UNRUB,),('pi ma ma mi mu lu mu po po ma ma mi mu lu mu pu mu mi mu',),('pi ma mi pu mu me la mu mi mu',)):   # words go on and come off, for singers with little breath and much still to pay
         for pe in(3,12,20,30,200):
