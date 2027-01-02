@@ -71,6 +71,17 @@ const PLAY = [[3, 'le lom mu peal mu'], [5, 'le lom mu leip pu'], null, [2, 'lo 
     assert.strictEqual((await state()).slice(0, 16), foretold);
     assert.strictEqual(await page.locator('#came').innerText(), came);
   }
+  // the first song in the dark is too great for it, and the page says what stretching costs before and after
+  await page.click('[data-go="case-1"]');
+  await fresh();
+  assert.match(await page.innerText('#room'), /room for 1 breath of song a turn/);
+  await page.fill('#song', 'ma la leal pu');
+  assert.match(await page.innerText('#sing'), /^Sing, for 4 breath, 2 of it to stretch the space$/);
+  await page.click('#sing');
+  assert.match(await page.innerText('#room'), /room for 3 breath of song a turn/);
+  await page.waitForFunction(() => /stretched the space for good, by 2/.test(document.getElementById('inside').innerText));
+  await page.fill('#song', 'pi peal ti mu mu leal leip pu mu mi mu');
+  assert.match(await page.innerText('#sing'), /to stretch|^Sing, for \d+ breath$/);
   // every rune, every law and every step can be looked at
   await fresh();
   await page.click('[data-go="throne"]');

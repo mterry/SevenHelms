@@ -116,7 +116,10 @@ fn one(at: &mut Option<Solo>, asked: &str) -> Result<Value, String> {
         "look" => {
             facts(&mut s.space.world, me, &all("kinds"))
         }
-        "price" => json!({ "breath": s.space.world.price(me, faced, song) }),
+        "price" => {
+            let cost = s.space.world.foresee(me, faced, song);
+            json!({ "breath": cost.map(|c| c.0), "stretch": cost.map_or(0, |c| c.1) })
+        }
         // the same song in a copy of this world, so nothing here changes
         "try" => {
             let mut copy = Solo { key: s.key.clone(), space: s.space.clone(), log: vec![], seen: None, tried: None };

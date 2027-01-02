@@ -49,7 +49,7 @@ fn world(v: &Value, trees: &[Lines]) -> World {
     for x in all(&v["words"]) { w.list(2).text(x[0].as_str().unwrap()); trees[n(&x[1]) as usize].write(&mut w) }
     w.list(all(&v["things"]).len());
     for t in all(&v["things"]) {
-        w.list(11).num(n(&t[0])).num(n(&t[1])).list(4);
+        w.list(12).num(n(&t[0])).num(n(&t[1])).list(4);
         for q in all(&t[2]) { w.num(n(q)); }
         w.yes(t[3].as_bool().unwrap()).yes(t[10].as_bool().unwrap()).yes(t[5].as_bool().unwrap()).num(n(&t[7])).list(all(&t[6]).len());
         for j in all(&t[6]) { w.num(n(j)); }
@@ -59,6 +59,7 @@ fn world(v: &Value, trees: &[Lines]) -> World {
         for d in all(&t[8]) { trees[n(d) as usize].write(&mut w) }
         w.list(all(&t[9]).len());
         for d in all(&t[9]) { w.list(2).num(n(&d[1])); trees[n(&d[0]) as usize].write(&mut w) }
+        w.num(n(&t[11]));
     }
     World::from(&mut sevenhelms_engine::cbor::Reader::new(&w.0)).unwrap()
 }

@@ -104,7 +104,7 @@ impl Seen {
                 Note::Done { law: l, why, held, .. } => json!({ "note": "done", "law": l.map(|(at, song)| law(self, at, song)), "before": before, "after": after, "why": why.as_ref().map(Why::to_string), "held": held }),
                 Note::Late { at, song } => json!({ "note": "late", "law": law(self, *at, *song) }),
                 Note::Checked { steps } => json!({ "note": "checked", "steps": steps }),
-                Note::Paid { steps, given, why, .. } => json!({ "note": "paid", "steps": steps, "given": given, "why": why.as_ref().map(Why::to_string), "after": after }),
+                Note::Paid { steps, given, stretch, why, .. } => json!({ "note": "paid", "steps": steps, "given": given, "stretch": stretch, "why": why.as_ref().map(Why::to_string), "after": after }),
                 Note::Time => json!({ "note": "time" }),
             }
         }).collect();
