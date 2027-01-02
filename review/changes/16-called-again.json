@@ -1,0 +1,19 @@
+{
+ "pulls": [
+  16
+ ],
+ "title": "Call three, and three come whole",
+ "says": "When one song called up several things alike, all their parts went into the first one and the rest came empty. Now each one gets its own parts.",
+ "principles": {
+  "simple": "A fault in the engine and in the language's model, mended in both.",
+  "songs": "The First Song calls three helms at step 37, and now there are three."
+ },
+ "scenes": [],
+ "tests": [
+  "each_call_fills_its_own_thing",
+  "the_first_song_comes_out_the_same"
+ ],
+ "unsure": [
+  "Nothing to play here: the throne room doesn't let a song call up what it names."
+ ]
+}

@@ -1,0 +1,2411 @@
+{
+ "assumes": [
+  "The 20 runes and what each one does.",
+  "The grammar: the act comes last, and a word is exactly the runes it was named with.",
+  "One empty place, holding 100,000 breath.",
+  "One singer in it, with a song, 3 form, 100,000 breath and room for 100,000.",
+  "Work costs breath: one breath for every 1,024 steps of the tree machine. A line that can't be paid for doesn't happen.",
+  "A song may call up a thing it names that isn't there, paid by the singer. This one isn't decided yet.",
+  "Who is faced isn't in the song: this run always faces the last thing made.",
+  "When the Singer gives up their song in beat 28, a second singer just like them sings on."
+ ],
+ "beats": [
+  {
+   "n": 1,
+   "state": "in part",
+   "says": "There is an empty place and a singer, and nothing else. They had to be there before the song, because someone has to sing it.",
+   "from": [],
+   "needs": [
+    "first-breath",
+    "bare-words"
+   ],
+   "lines": [
+    {
+     "song": "Ma la",
+     "gloss": "Nothing",
+     "role": "",
+     "ok": false,
+     "why": "nothing here answers",
+     "made": "",
+     "face": 1
+    }
+   ],
+   "part": "The First Song"
+  },
+  {
+   "n": 2,
+   "state": "in part",
+   "says": "The Singer has a song, and time passes turn by turn. Both were so already, and saying it adds nothing.",
+   "from": [],
+   "needs": [
+    "bare-words",
+    "statements"
+   ],
+   "lines": [
+    {
+     "song": "Lo",
+     "gloss": "The Singer",
+     "role": "",
+     "ok": false,
+     "why": "nothing here answers",
+     "made": "",
+     "face": 1
+    },
+    {
+     "song": "Me",
+     "gloss": "A song",
+     "role": "",
+     "ok": false,
+     "why": "nothing here answers",
+     "made": "",
+     "face": 1
+    },
+    {
+     "song": "Lo me mu",
+     "gloss": "The Singer is with song",
+     "role": "claim",
+     "ok": true,
+     "why": "",
+     "made": "already so, nothing new",
+     "face": 1
+    },
+    {
+     "song": "Pi",
+     "gloss": "Time",
+     "role": "",
+     "ok": false,
+     "why": "nothing here answers",
+     "made": "",
+     "face": 1
+    },
+    {
+     "song": "Me pi mu",
+     "gloss": "A song is bound to time",
+     "role": "",
+     "ok": false,
+     "why": "nothing here answers",
+     "made": "",
+     "face": 1
+    },
+    {
+     "song": "Pi ma la mu lo me mu mu",
+     "gloss": "At the time of nothing, the Singer is with song",
+     "role": "law",
+     "ok": true,
+     "why": "",
+     "made": "a law of the place",
+     "face": 1
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "state": "gap",
+   "says": "Nothing is new. A count with nothing to do asks for nothing.",
+   "from": [],
+   "needs": [
+    "bare-words"
+   ],
+   "lines": [
+    {
+     "song": "Me pa pa",
+     "gloss": "A song, once",
+     "role": "",
+     "ok": false,
+     "why": "nothing here answers",
+     "made": "",
+     "face": 1
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "state": "in part",
+   "says": "The world has two words, soul and life. Nothing is alive yet besides the Singer.",
+   "from": [],
+   "needs": [
+    "naming",
+    "bare-words"
+   ],
+   "lines": [
+    {
+     "song": "Le",
+     "gloss": "Form",
+     "role": "",
+     "ok": false,
+     "why": "nothing here answers",
+     "made": "",
+     "face": 1
+    },
+    {
+     "song": "Pe",
+     "gloss": "Breath",
+     "role": "",
+     "ok": false,
+     "why": "nothing here answers",
+     "made": "",
+     "face": 1
+    },
+    {
+     "song": "Me pe mu mep me mu mu",
+     "gloss": "Song with breath is the song of soul",
+     "role": "definition",
+     "ok": true,
+     "why": "",
+     "made": "names mep (soul)",
+     "face": 1
+    },
+    {
+     "song": "Le pe mu lep mep mu mu",
+     "gloss": "Form with breath is the soul of life",
+     "role": "definition",
+     "ok": true,
+     "why": "",
+     "made": "names lep (life)",
+     "face": 1
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "state": "in part",
+   "says": "The world has three words, before, after and now. Nothing uses them yet.",
+   "from": [
+    4
+   ],
+   "needs": [
+    "statements"
+   ],
+   "lines": [
+    {
+     "song": "Pi le mu piel mep mu mu",
+     "gloss": "Time with form is the soul of before",
+     "role": "definition",
+     "ok": true,
+     "why": "",
+     "made": "names piel (before)",
+     "face": 1
+    },
+    {
+     "song": "Pi le la mu pial mep mu mu",
+     "gloss": "Time without form is the soul of after",
+     "role": "definition",
+     "ok": true,
+     "why": "",
+     "made": "names pial (after)",
+     "face": 1
+    },
+    {
+     "song": "Pi pe mu piep mep mu mu",
+     "gloss": "Time with breath is the soul of now",
+     "role": "definition",
+     "ok": true,
+     "why": "",
+     "made": "names piep (now)",
+     "face": 1
+    },
+    {
+     "song": "Piel piep mu pial mu",
+     "gloss": "Before, bound to now, bound to after",
+     "role": "",
+     "ok": false,
+     "why": "nothing here answers",
+     "made": "",
+     "face": 1
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "state": "in part",
+   "says": "The world has the words water and path. There is no water and no path.",
+   "from": [
+    4
+   ],
+   "needs": [
+    "naming",
+    "path"
+   ],
+   "lines": [
+    {
+     "song": "Le pi la mu pe la mu leal mep mu mu",
+     "gloss": "Form that doesn't last, without breath, is the soul of water",
+     "role": "definition",
+     "ok": true,
+     "why": "",
+     "made": "names leal (water)",
+     "face": 1
+    },
+    {
+     "song": "Mo",
+     "gloss": "The world",
+     "role": "",
+     "ok": false,
+     "why": "nothing here answers",
+     "made": "",
+     "face": 1
+    },
+    {
+     "song": "Mo mo mu mom mep mu mu",
+     "gloss": "World joined to world is the soul of path",
+     "role": "definition",
+     "ok": true,
+     "why": "",
+     "made": "names mom (path)",
+     "face": 1
+    },
+    {
+     "song": "Leal mom mu",
+     "gloss": "Water is on the path",
+     "role": "",
+     "ok": false,
+     "why": "nothing here answers",
+     "made": "",
+     "face": 1
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "state": "in part",
+   "says": "The world has the word fire. Nothing burns.",
+   "from": [
+    4
+   ],
+   "needs": [
+    "naming"
+   ],
+   "lines": [
+    {
+     "song": "Pe le la mu peal mep mu mu",
+     "gloss": "Breath without form is the soul of fire",
+     "role": "definition",
+     "ok": true,
+     "why": "",
+     "made": "names peal (fire)",
+     "face": 1
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "state": "in part",
+   "says": "The world has the words air, light and dark. None of them is there.",
+   "from": [
+    4,
+    7
+   ],
+   "needs": [
+    "naming"
+   ],
+   "lines": [
+    {
+     "song": "Le pe li la lial mep mu mu",
+     "gloss": "Neither form nor breath is the soul of air",
+     "role": "definition",
+     "ok": true,
+     "why": "",
+     "made": "names lial (air)",
+     "face": 1
+    },
+    {
+     "song": "Peal lial mu peil mep mu mu",
+     "gloss": "Fire with air is the soul of light",
+     "role": "definition",
+     "ok": true,
+     "why": "",
+     "made": "names peil (light)",
+     "face": 1
+    },
+    {
+     "song": "Lial peal la mu lal mep mu mu",
+     "gloss": "Air without fire is the soul of dark",
+     "role": "definition",
+     "ok": true,
+     "why": "",
+     "made": "names lal (dark)",
+     "face": 1
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "state": "proved",
+   "says": "A stone lies still in the world, and the Singer is here with it. The stone is there only because a song may call up what it names.",
+   "from": [
+    2,
+    4
+   ],
+   "needs": [],
+   "lines": [
+    {
+     "song": "Le pi mu pe la mu leip mep mu mu",
+     "gloss": "Form that lasts, without breath, is the soul of stone",
+     "role": "definition",
+     "ok": true,
+     "why": "",
+     "made": "names leip (stone)",
+     "face": 1
+    },
+    {
+     "song": "Leip ti mu",
+     "gloss": "Stone is still",
+     "role": "making",
+     "ok": true,
+     "why": "",
+     "made": "1 new thing",
+     "face": 1
+    },
+    {
+     "song": "Lo mo mu lom mep mu mu",
+     "gloss": "The Singer in the world is the soul of here",
+     "role": "definition",
+     "ok": true,
+     "why": "",
+     "made": "names lom (here)",
+     "face": 3
+    },
+    {
+     "song": "Leip lom mu",
+     "gloss": "Stone is here",
+     "role": "claim",
+     "ok": true,
+     "why": "",
+     "made": "already so, nothing new",
+     "face": 3
+    }
+   ],
+   "claim": {
+    "phrase": "leip",
+    "on": "whether anything in the world is stone",
+    "before": false,
+    "after": true,
+    "withoutCalling": false
+   }
+  },
+  {
+   "n": 10,
+   "state": "in part",
+   "says": "A new, empty world lies inside the first one. Nobody can say whether it is enough, or that water covers most of it.",
+   "from": [
+    2,
+    4,
+    6
+   ],
+   "needs": [
+    "most"
+   ],
+   "lines": [
+    {
+     "song": "Lo ma la mo pu mu",
+     "gloss": "With the Singer, nothing becomes the world",
+     "role": "making",
+     "ok": true,
+     "why": "",
+     "made": "1 new thing",
+     "face": 3
+    },
+    {
+     "song": "Mo ta mu",
+     "gloss": "The world is enough",
+     "role": "",
+     "ok": false,
+     "why": "nothing here answers",
+     "made": "",
+     "face": 4
+    },
+    {
+     "song": "Le pa ma pa pa pa ta pam mep mu mu",
+     "gloss": "A thing, more than one part in two, is the soul of most",
+     "role": "definition",
+     "ok": true,
+     "why": "",
+     "made": "names pam (most)",
+     "face": 4
+    },
+    {
+     "song": "Leal mo mu pam mu",
+     "gloss": "Water is on the world, mostly",
+     "role": "",
+     "ok": false,
+     "why": "nothing here answers",
+     "made": "",
+     "face": 4
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "state": "in part",
+   "says": "There is water, fire and air. The stone holds against water, and the fire breaks the stone. But the water never lets go of the fire or the air.",
+   "from": [
+    4,
+    6,
+    7,
+    8,
+    9
+   ],
+   "needs": [
+    "leaving"
+   ],
+   "lines": [
+    {
+     "song": "Leal peal mu leal lial mu pu",
+     "gloss": "Water with fire changes to water with air",
+     "role": "making",
+     "ok": true,
+     "why": "",
+     "made": "3 new things",
+     "face": 4
+    },
+    {
+     "song": "Leal lial mu leal pu",
+     "gloss": "Water with air changes to water",
+     "role": "claim",
+     "ok": true,
+     "why": "",
+     "made": "already so, nothing new",
+     "face": 5
+    },
+    {
+     "song": "Leip leal tu",
+     "gloss": "Stone holds against water",
+     "role": "law",
+     "ok": true,
+     "why": "",
+     "made": "a when given to thing 3 only",
+     "face": 5
+    },
+    {
+     "song": "Peal leip lu",
+     "gloss": "Fire breaks stone",
+     "role": "change",
+     "ok": true,
+     "why": "",
+     "made": "changed: thing 3",
+     "face": 5
+    },
+    {
+     "song": "Leal peal mu",
+     "gloss": "Water touches fire",
+     "role": "claim",
+     "ok": true,
+     "why": "",
+     "made": "already so, nothing new",
+     "face": 5
+    },
+    {
+     "song": "Pi peal leip lu mu po peal mep mu mu mu",
+     "gloss": "When fire breaks stone, the one who did it is fire",
+     "role": "law",
+     "ok": true,
+     "why": "",
+     "made": "a when given to thing 5 only",
+     "face": 5
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "state": "gap",
+   "says": "The stone stays broken. The word whole has no meaning the world can act on.",
+   "from": [
+    2,
+    4,
+    9
+   ],
+   "needs": [
+    "whole"
+   ],
+   "lines": [
+    {
+     "song": "Le ma mu leam mep mu mu",
+     "gloss": "Form with all of it is the soul of whole",
+     "role": "definition",
+     "ok": true,
+     "why": "",
+     "made": "names leam (whole)",
+     "face": 5
+    },
+    {
+     "song": "Lo leip leam pu mu",
+     "gloss": "With the Singer, stone becomes whole",
+     "role": "",
+     "ok": false,
+     "why": "the engine has no way to do that",
+     "made": "",
+     "face": 5
+    },
+    {
+     "song": "Lo te mu",
+     "gloss": "The Singer rests",
+     "role": "claim",
+     "ok": true,
+     "why": "",
+     "made": "already so, nothing new",
+     "face": 5
+    }
+   ]
+  },
+  {
+   "n": 13,
+   "state": "proved",
+   "says": "The first law holds: no living thing here can break anyone who has a song, and nobody can take the law away.",
+   "from": [
+    4
+   ],
+   "needs": [],
+   "lines": [
+    {
+     "song": "Pi lep me lu mu me la mu mi mu",
+     "gloss": "When anyone breaks a song, refuse, and this is bound to law",
+     "role": "law",
+     "ok": true,
+     "why": "",
+     "made": "a law of the place",
+     "face": 5
+    }
+   ],
+   "claim": {
+    "phrase": "lo le lom mu lu",
+    "on": "whether someone with a song is safe from being broken",
+    "before": false,
+    "after": true,
+    "withoutCalling": true
+   }
+  },
+  {
+   "n": 14,
+   "state": "gap",
+   "says": "Nothing changes. The Singer was already here with a song, and being the watcher isn't something the world can hold.",
+   "from": [
+    2
+   ],
+   "needs": [
+    "statements"
+   ],
+   "lines": [
+    {
+     "song": "Lo to mu",
+     "gloss": "The Singer is the watcher",
+     "role": "claim",
+     "ok": true,
+     "why": "",
+     "made": "already so, nothing new",
+     "face": 5
+    },
+    {
+     "song": "Lo me mu mo mu",
+     "gloss": "The Singer, with song, is bound to the world",
+     "role": "claim",
+     "ok": true,
+     "why": "",
+     "made": "already so, nothing new",
+     "face": 5
+    }
+   ]
+  },
+  {
+   "n": 15,
+   "state": "in part",
+   "says": "The world has the word person. Nobody new is there.",
+   "from": [
+    4
+   ],
+   "needs": [
+    "naming"
+   ],
+   "lines": [
+    {
+     "song": "Le mep mu lem mep mu mu",
+     "gloss": "Form with soul is the soul of a person",
+     "role": "definition",
+     "ok": true,
+     "why": "",
+     "made": "names lem (person)",
+     "face": 5
+    }
+   ],
+   "part": "The Seven"
+  },
+  {
+   "n": 16,
+   "state": "in part",
+   "says": "Seven people are there, each with a song. That part is proved. None has a rune or a crown, and none has enough breath to sing.",
+   "from": [
+    2,
+    15
+   ],
+   "needs": [
+    "runes-held",
+    "kings-breath"
+   ],
+   "lines": [
+    {
+     "song": "Lo ma la lem pu mu pa me",
+     "gloss": "With the Singer, nothing becomes a person, seven times",
+     "role": "making",
+     "ok": true,
+     "why": "",
+     "made": "7 new things",
+     "face": 5
+    }
+   ],
+   "claim": {
+    "phrase": "lem pa me",
+    "on": "whether seven people are there besides the Singer",
+    "before": false,
+    "after": true,
+    "withoutCalling": true
+   }
+  },
+  {
+   "n": 17,
+   "state": "in part",
+   "says": "The Singer is bound to time. There is no ring and no hourglass, and the healing touch went to the last of the seven, where it can't work.",
+   "from": [
+    2,
+    4,
+    9,
+    12
+   ],
+   "needs": [
+    "naming",
+    "whole",
+    "whose-law"
+   ],
+   "lines": [
+    {
+     "song": "Pi lep le lom mu mu mu lep leam pu mu",
+     "gloss": "When a living thing touches this thing, the living thing becomes whole",
+     "role": "law",
+     "ok": true,
+     "why": "",
+     "made": "a when given to thing 14 only",
+     "face": 14
+    },
+    {
+     "song": "Lo pi mu",
+     "gloss": "The Singer, bound to time",
+     "role": "change",
+     "ok": true,
+     "why": "",
+     "made": "changed: thing 2",
+     "face": 14
+    }
+   ]
+  },
+  {
+   "n": 18,
+   "state": "gap",
+   "says": "There are no mountains and no seas.",
+   "from": [
+    2
+   ],
+   "needs": [
+    "place-form"
+   ],
+   "lines": [
+    {
+     "song": "Lo mo le mu mu",
+     "gloss": "The singer gives the world form",
+     "role": "",
+     "ok": false,
+     "why": "nothing here answers",
+     "made": "",
+     "face": 14
+    }
+   ]
+  },
+  {
+   "n": 19,
+   "state": "in part",
+   "says": "The world has the word mud. There is no mud.",
+   "from": [
+    4,
+    6,
+    9
+   ],
+   "needs": [
+    "naming"
+   ],
+   "lines": [
+    {
+     "song": "Leal leip mu leum mep mu mu",
+     "gloss": "Water with stone is the soul of mud",
+     "role": "definition",
+     "ok": true,
+     "why": "",
+     "made": "names leum (mud)",
+     "face": 14
+    }
+   ]
+  },
+  {
+   "n": 20,
+   "state": "in part",
+   "says": "The world has the word plant. Nothing is green yet.",
+   "from": [
+    4,
+    19
+   ],
+   "needs": [
+    "naming"
+   ],
+   "lines": [
+    {
+     "song": "Leum pe mu muep mep mu mu",
+     "gloss": "Mud with breath is the soul of a plant",
+     "role": "definition",
+     "ok": true,
+     "why": "",
+     "made": "names muep (plant)",
+     "face": 14
+    }
+   ]
+  },
+  {
+   "n": 21,
+   "state": "in part",
+   "says": "The world has the word tree. There is no tree.",
+   "from": [
+    4,
+    20
+   ],
+   "needs": [
+    "naming"
+   ],
+   "lines": [
+    {
+     "song": "Muep pi mu peip mep mu mu",
+     "gloss": "Plant with time is the soul of a tree",
+     "role": "definition",
+     "ok": true,
+     "why": "",
+     "made": "names peip (tree)",
+     "face": 14
+    }
+   ]
+  },
+  {
+   "n": 22,
+   "state": "proved",
+   "says": "The fire has become water, and the water has become fire. Both were called up by beat 11.",
+   "from": [
+    6,
+    7,
+    11
+   ],
+   "needs": [],
+   "lines": [
+    {
+     "song": "Peal leal pu",
+     "gloss": "Fire becomes water",
+     "role": "change",
+     "ok": true,
+     "why": "",
+     "made": "changed: thing 6",
+     "face": 14
+    },
+    {
+     "song": "Leal peal pu",
+     "gloss": "Water becomes fire",
+     "role": "change",
+     "ok": true,
+     "why": "",
+     "made": "changed: thing 5",
+     "face": 14
+    }
+   ],
+   "claim": {
+    "phrase": "peal",
+    "on": "whether the thing that was water is now fire",
+    "before": false,
+    "after": true,
+    "withoutCalling": false
+   }
+  },
+  {
+   "n": 23,
+   "state": "in part",
+   "says": "The world has the word wood. No tree was felled, and wood can't be made.",
+   "from": [
+    2,
+    4,
+    21
+   ],
+   "needs": [
+    "naming",
+    "deed-things"
+   ],
+   "lines": [
+    {
+     "song": "Lo peip lu peul mep mu mu",
+     "gloss": "A tree broken is the soul of wood",
+     "role": "definition",
+     "ok": true,
+     "why": "",
+     "made": "names peul (wood)",
+     "face": 14
+    }
+   ]
+  },
+  {
+   "n": 24,
+   "state": "proved",
+   "says": "The law of falling holds here: what can't last falls to the world. It is stricter than the tale needs, as beat 29 shows.",
+   "from": [],
+   "needs": [],
+   "lines": [
+    {
+     "song": "Pi le ma la mu le pi la mu li mu le mo mu mu mi mu",
+     "gloss": "When nothing holds a thing, or it can't last, it falls to the world, and this is bound to law",
+     "role": "law",
+     "ok": true,
+     "why": "",
+     "made": "a law of the place",
+     "face": 14
+    }
+   ],
+   "claim": {
+    "phrase": "le pi la mu le mo mu",
+    "on": "whether what can't last falls out of what holds it",
+    "before": false,
+    "after": true,
+    "withoutCalling": true
+   }
+  },
+  {
+   "n": 25,
+   "state": "in part",
+   "says": "Death comes for one of the seven only. On the next turn they lose their only breath.",
+   "from": [
+    4
+   ],
+   "needs": [
+    "whose-law",
+    "death"
+   ],
+   "lines": [
+    {
+     "song": "Pi lep pi mu mu lep pe la mu mu",
+     "gloss": "When time passes over life, it is without breath",
+     "role": "law",
+     "ok": true,
+     "why": "",
+     "made": "a when given to thing 14 only",
+     "face": 14
+    }
+   ]
+  },
+  {
+   "n": 26,
+   "state": "in part",
+   "says": "The world has the word harmony. No two songs have met.",
+   "from": [
+    4
+   ],
+   "needs": [
+    "choir"
+   ],
+   "lines": [
+    {
+     "song": "Me me mu mem mep mu mu",
+     "gloss": "Song with song is the soul of harmony",
+     "role": "definition",
+     "ok": true,
+     "why": "",
+     "made": "names mem (harmony)",
+     "face": 14
+    }
+   ]
+  },
+  {
+   "n": 27,
+   "state": "gap",
+   "says": "Nothing changes. Any of the seven could still leave, if there were a way out.",
+   "from": [
+    4,
+    16
+   ],
+   "needs": [
+    "binding",
+    "path"
+   ],
+   "lines": [
+    {
+     "song": "Mep mo mu pa me",
+     "gloss": "Soul tied to world, seven times",
+     "role": "claim",
+     "ok": true,
+     "why": "",
+     "made": "already so, nothing new",
+     "face": 14
+    }
+   ]
+  },
+  {
+   "n": 28,
+   "state": "proved",
+   "says": "The Singer has no song any more, and is still bound to time. From here on a second singer, the teller, sings.",
+   "from": [
+    2
+   ],
+   "needs": [],
+   "lines": [
+    {
+     "song": "Lo me la mu",
+     "gloss": "The Singer, without a song",
+     "role": "change",
+     "ok": true,
+     "why": "",
+     "made": "changed: thing 2",
+     "face": 14
+    },
+    {
+     "song": "Lo pi mu",
+     "gloss": "The Singer, still bound to time",
+     "role": "change",
+     "ok": true,
+     "why": "",
+     "made": "changed: thing 15",
+     "face": 14
+    }
+   ],
+   "claim": {
+    "phrase": "lo me la mu",
+    "on": "whether the Singer is without a song",
+    "before": false,
+    "after": true,
+    "withoutCalling": true
+   }
+  },
+  {
+   "n": 29,
+   "state": "in part",
+   "says": "The world has the word gem. No queen is in a stone, and if one were put there she would fall out.",
+   "from": [
+    4,
+    9,
+    15
+   ],
+   "needs": [
+    "naming",
+    "law-of-falling"
+   ],
+   "lines": [
+    {
+     "song": "Leip lem mu piem mep mu mu",
+     "gloss": "Stone with a person in it is the soul of the gem",
+     "role": "definition",
+     "ok": true,
+     "why": "",
+     "made": "names piem (gem)",
+     "face": 14
+    }
+   ],
+   "part": "The Marring"
+  },
+  {
+   "n": 30,
+   "state": "in part",
+   "says": "The world has the words ring and helm. There is no helm, and a helm couldn't carry its rune.",
+   "from": [
+    4,
+    29
+   ],
+   "needs": [
+    "naming",
+    "runes-held"
+   ],
+   "lines": [
+    {
+     "song": "Le le mu lel mep mu mu",
+     "gloss": "Form joined to form is the soul of a ring",
+     "role": "definition",
+     "ok": true,
+     "why": "",
+     "made": "names lel (ring)",
+     "face": 14
+    },
+    {
+     "song": "Lel me mu piem mu muem mep mu mu",
+     "gloss": "A ring with a rune, and with a gem, is the soul of the helm",
+     "role": "definition",
+     "ok": true,
+     "why": "",
+     "made": "names muem (helm)",
+     "face": 14
+    }
+   ]
+  },
+  {
+   "n": 31,
+   "state": "gap",
+   "says": "Nobody is in stone. The song waits for a queen to be broken, and the first law never lets that happen.",
+   "from": [
+    2,
+    9,
+    15
+   ],
+   "needs": [
+    "first-law",
+    "whose-law",
+    "law-of-falling"
+   ],
+   "lines": [
+    {
+     "song": "Pi lo lem lu mu leip lem mu pa me mu",
+     "gloss": "When the singer breaks a person, stone holds a person, seven times",
+     "role": "law",
+     "ok": true,
+     "why": "",
+     "made": "a when given to thing 14 only",
+     "face": 14
+    }
+   ]
+  },
+  {
+   "n": 32,
+   "state": "in part",
+   "says": "The world has the word daemon. It fits anything that isn't a person, and none can be made.",
+   "from": [
+    4,
+    15
+   ],
+   "needs": [
+    "daemon"
+   ],
+   "lines": [
+    {
+     "song": "Lem la mual mep mu mu",
+     "gloss": "Person, not, is the soul of a daemon",
+     "role": "definition",
+     "ok": true,
+     "why": "",
+     "made": "names mual (daemon)",
+     "face": 14
+    }
+   ]
+  },
+  {
+   "n": 33,
+   "state": "gap",
+   "says": "Nothing is new. There are no daemons, and no songs that could be in harmony.",
+   "from": [
+    26,
+    32
+   ],
+   "needs": [
+    "daemon",
+    "choir"
+   ],
+   "lines": [
+    {
+     "song": "Mual me mu mem la mu",
+     "gloss": "The daemons' song has no harmony",
+     "role": "",
+     "ok": false,
+     "why": "the engine has no way to do that",
+     "made": "",
+     "face": 14
+    }
+   ]
+  },
+  {
+   "n": 34,
+   "state": "gap",
+   "says": "Nobody comes. There are no daemons and there is no path.",
+   "from": [
+    2,
+    6,
+    32
+   ],
+   "needs": [
+    "daemon",
+    "path"
+   ],
+   "lines": [
+    {
+     "song": "Mual mom pu pa lo",
+     "gloss": "Four daemons take the path",
+     "role": "",
+     "ok": false,
+     "why": "nothing here answers",
+     "made": "",
+     "face": 14
+    }
+   ],
+   "part": "The Three"
+  },
+  {
+   "n": 35,
+   "state": "gap",
+   "says": "Water, air and fire touch the nearest thing that isn't a person. No sea is drunk and no fire goes out.",
+   "from": [
+    6,
+    7,
+    8,
+    11,
+    15,
+    16,
+    32
+   ],
+   "needs": [
+    "daemon"
+   ],
+   "lines": [
+    {
+     "song": "Leal mual mu",
+     "gloss": "Water goes to the daemons",
+     "role": "claim",
+     "ok": true,
+     "why": "",
+     "made": "already so, nothing new",
+     "face": 14
+    },
+    {
+     "song": "Lial mual mu",
+     "gloss": "Air goes to the daemons",
+     "role": "claim",
+     "ok": true,
+     "why": "",
+     "made": "already so, nothing new",
+     "face": 14
+    },
+    {
+     "song": "Peal mual mu",
+     "gloss": "Fire goes to the daemons",
+     "role": "claim",
+     "ok": true,
+     "why": "",
+     "made": "already so, nothing new",
+     "face": 14
+    },
+    {
+     "song": "Lal lem mu",
+     "gloss": "Dark comes to the people",
+     "role": "claim",
+     "ok": true,
+     "why": "",
+     "made": "already so, nothing new",
+     "face": 14
+    }
+   ]
+  },
+  {
+   "n": 36,
+   "state": "gap",
+   "says": "People can still sing. The refusal was given to the last of the seven, and no law can hear a song.",
+   "from": [
+    15
+   ],
+   "needs": [
+    "hearing-songs",
+    "whose-law"
+   ],
+   "lines": [
+    {
+     "song": "Pi lem me mu mu me la mu",
+     "gloss": "When people sing, no song comes",
+     "role": "law",
+     "ok": true,
+     "why": "",
+     "made": "a when given to thing 14 only",
+     "face": 14
+    }
+   ]
+  },
+  {
+   "n": 37,
+   "state": "in part",
+   "says": "Three new people are there, and three helms, each with a stone. But the people are outside them, because the law of falling dropped them out.",
+   "from": [
+    15,
+    30
+   ],
+   "needs": [
+    "law-of-falling"
+   ],
+   "lines": [
+    {
+     "song": "Lem muem mu pa mo",
+     "gloss": "Three people, each with a helm",
+     "role": "making",
+     "ok": true,
+     "why": "",
+     "made": "9 new things",
+     "face": 14
+    }
+   ]
+  },
+  {
+   "n": 38,
+   "state": "gap",
+   "says": "Nobody flees. There are no daemons and there is no path.",
+   "from": [
+    6,
+    32
+   ],
+   "needs": [
+    "daemon",
+    "path"
+   ],
+   "lines": [
+    {
+     "song": "Mual mom pu pa mo",
+     "gloss": "Three daemons take the path",
+     "role": "",
+     "ok": false,
+     "why": "nothing here answers",
+     "made": "",
+     "face": 24
+    }
+   ]
+  },
+  {
+   "n": 39,
+   "state": "in part",
+   "says": "A stone and a plant are there. The gate isn't forbidden, because that law went to the plant. Sung as a law of the place, it works.",
+   "from": [
+    4,
+    6,
+    9,
+    20
+   ],
+   "needs": [
+    "whose-law"
+   ],
+   "lines": [
+    {
+     "song": "Ma la leip pu",
+     "gloss": "Make stone",
+     "role": "making",
+     "ok": true,
+     "why": "",
+     "made": "1 new thing",
+     "face": 24
+    },
+    {
+     "song": "Ma la muep pu",
+     "gloss": "Make a plant",
+     "role": "making",
+     "ok": true,
+     "why": "",
+     "made": "2 new things",
+     "face": 25
+    },
+    {
+     "song": "Pi lep mom pu mu me la mu",
+     "gloss": "When anyone takes the path, refuse",
+     "role": "law",
+     "ok": true,
+     "why": "",
+     "made": "a when given to thing 26 only",
+     "face": 26
+    }
+   ]
+  },
+  {
+   "n": 40,
+   "state": "in part",
+   "says": "The stone counts as a wall, because no path runs through it. Nothing lies on the other side.",
+   "from": [
+    4,
+    6,
+    9
+   ],
+   "needs": [
+    "path"
+   ],
+   "lines": [
+    {
+     "song": "Leip mom la mu moal mep mu mu",
+     "gloss": "Stone with no path is the soul of the wall",
+     "role": "definition",
+     "ok": true,
+     "why": "",
+     "made": "names moal (wall)",
+     "face": 26
+    }
+   ]
+  },
+  {
+   "n": 41,
+   "state": "in part",
+   "says": "Two more people stand by the wall. Nobody has been led home, because everyone is still in one place.",
+   "from": [
+    15,
+    40
+   ],
+   "needs": [
+    "path"
+   ],
+   "lines": [
+    {
+     "song": "Lem lem mu moal mu",
+     "gloss": "Person with person, against the wall",
+     "role": "making",
+     "ok": true,
+     "why": "",
+     "made": "2 new things",
+     "face": 26
+    }
+   ]
+  },
+  {
+   "n": 42,
+   "state": "proved",
+   "says": "Someone is here, and someone touches the wall. Both were already true after beat 41, so this line confirms and adds nothing new.",
+   "from": [
+    9,
+    15,
+    40
+   ],
+   "needs": [],
+   "lines": [
+    {
+     "song": "Lem lom mu",
+     "gloss": "A person is here",
+     "role": "claim",
+     "ok": true,
+     "why": "",
+     "made": "already so, nothing new",
+     "face": 29
+    },
+    {
+     "song": "Lem moal mu",
+     "gloss": "A person touches the wall",
+     "role": "claim",
+     "ok": true,
+     "why": "",
+     "made": "already so, nothing new",
+     "face": 29
+    }
+   ]
+  },
+  {
+   "n": 43,
+   "state": "proved",
+   "says": "A light with breath in it is there.",
+   "from": [
+    8
+   ],
+   "needs": [],
+   "lines": [
+    {
+     "song": "Ma la peil pe mu pu",
+     "gloss": "Nothing becomes light with breath",
+     "role": "making",
+     "ok": true,
+     "why": "",
+     "made": "2 new things",
+     "face": 29
+    }
+   ],
+   "claim": {
+    "phrase": "peil pe mu",
+    "on": "whether a light made from nothing is there",
+    "before": false,
+    "after": true,
+    "withoutCalling": true
+   }
+  },
+  {
+   "n": 44,
+   "state": "gap",
+   "says": "The song waits, and can never wake. It needs most people, in harmony, to make the world whole.",
+   "from": [
+    10,
+    12,
+    15,
+    26
+   ],
+   "needs": [
+    "most",
+    "choir",
+    "whole"
+   ],
+   "lines": [
+    {
+     "song": "Pi lem mem mu pam mu mu po mo leam pu mu mu",
+     "gloss": "When most people join in harmony, the one who did it makes the world whole",
+     "role": "law",
+     "ok": true,
+     "why": "",
+     "made": "a when given to thing 30 only",
+     "face": 30
+    }
+   ],
+   "part": "The Gift"
+  },
+  {
+   "n": 45,
+   "state": "gap",
+   "says": "The song waits, and can never wake. No law hears a song, and nothing can be made whole.",
+   "from": [
+    12,
+    15
+   ],
+   "needs": [
+    "hearing-songs",
+    "whole"
+   ],
+   "lines": [
+    {
+     "song": "Pi lem me mu mu po lem leam pu mu mu",
+     "gloss": "When a person sings, the one who did it makes a person whole",
+     "role": "law",
+     "ok": true,
+     "why": "",
+     "made": "a when given to thing 30 only",
+     "face": 30
+    }
+   ]
+  }
+ ],
+ "needs": {
+  "first-breath": {
+   "name": "Something before the song",
+   "missing": "The song can't start from nothing at all. The run begins with one empty place and one singer who already has breath.",
+   "choice": "A song costs breath, and someone has to sing it.",
+   "kind": "song",
+   "change": "Keep it as an assumption. A proof has to start from something, and \"a singer, with breath, in an empty place\" is the least it can start from.",
+   "checked": "No change needed.",
+   "beats": [
+    1
+   ]
+  },
+  "bare-words": {
+   "name": "A name on its own",
+   "missing": "A name sung alone, such as \"Lo\" or \"Le\", is heard and does nothing.",
+   "choice": "A song has to ask for something.",
+   "kind": "language",
+   "change": "Let a line that asks for nothing be a claim. The world checks it, and the line stands if it is true. A bare name would claim that such a thing exists.",
+   "checked": "Not built or tested.",
+   "beats": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "statements": {
+   "name": "Saying that something is so",
+   "missing": "A song can make or change a thing. It can't simply state a truth and have the world hold on to it, such as \"the Singer is the watcher\".",
+   "choice": "The world keeps only things, amounts, laws and deeds.",
+   "kind": "language",
+   "change": "The same change as a name on its own: a line that asks for nothing is a claim that the world checks.",
+   "checked": "Not built or tested.",
+   "beats": [
+    2,
+    5,
+    14
+   ]
+  },
+  "naming": {
+   "name": "Naming isn't making",
+   "missing": "The song gives the thing a word, and the world has the word but not the thing.",
+   "choice": "Naming and making are two separate songs. One more line, \"Ma la\" the word \"pu\", makes most of these things.",
+   "kind": "song",
+   "change": "Add one short making line, \"Ma la\" the word \"pu\", wherever the tale says the thing is there.",
+   "checked": "Tested for 16 words. 12 come out right.",
+   "beats": [
+    4,
+    6,
+    7,
+    8,
+    15,
+    17,
+    19,
+    20,
+    21,
+    23,
+    29,
+    30
+   ]
+  },
+  "path": {
+   "name": "A way between places",
+   "missing": "Naming a path never opens one, so everything in the run happens in one place. Nobody can come, flee or be walled off.",
+   "choice": "A song may call up a thing it names, but never a way out.",
+   "kind": "song",
+   "change": "Add one line at beat 6, \"Ma la mom pu\", so the way is opened as well as named.",
+   "checked": "Tested. The line opens a way, and water and people can then go through it.",
+   "beats": [
+    6,
+    27,
+    34,
+    38,
+    40,
+    41
+   ]
+  },
+  "most": {
+   "name": "Enough and most",
+   "missing": "The song can't count how many of something there are, so \"enough\" and \"most\" can't be asked about the world or a crowd.",
+   "choice": "Only amounts inside one thing are counted today.",
+   "kind": "language",
+   "change": "Let a song count the things that fit a description, not only the amounts inside one thing.",
+   "checked": "Not built or tested.",
+   "beats": [
+    10,
+    44
+   ]
+  },
+  "whole": {
+   "name": "Whole",
+   "missing": "Nothing remembers how much it was before it broke, so nothing can be mended.",
+   "choice": "A broken thing keeps no trace of its lost part. The likely answer is that the pieces stay with it.",
+   "kind": "language",
+   "change": "Keep the broken-off pieces with the thing, so that being whole means having them all back.",
+   "checked": "Not built or tested.",
+   "beats": [
+    12,
+    17,
+    44,
+    45
+   ]
+  },
+  "leaving": {
+   "name": "Letting go",
+   "missing": "When a thing changes into another, it keeps what it was holding. The steam still holds the fire, and the rain still holds the air.",
+   "choice": "A change adds what the new thing needs and takes nothing out.",
+   "kind": "language",
+   "change": "When a thing becomes something else, let it let go of what the new thing isn't made of.",
+   "checked": "Not built or tested.",
+   "beats": [
+    11
+   ]
+  },
+  "runes-held": {
+   "name": "Holding a rune",
+   "missing": "A person can't hold a rune, so a king can't be given one, and a crown can't carry one.",
+   "choice": "Everyone can sing every rune they know how to spell.",
+   "kind": "language",
+   "change": "Wait. Nothing in the proof depends on it except the crowns, and a crown could hold words etched on it, which already works.",
+   "checked": "Etching works. A crown made this way hasn't been tried.",
+   "beats": [
+    16,
+    30
+   ]
+  },
+  "kings-breath": {
+   "name": "The breath a new person gets",
+   "missing": "A person made by song gets one breath and no room for more. They can never sing.",
+   "choice": "Making gives only what the word asks for: one form, one breath and a song.",
+   "kind": "song",
+   "change": "Give each of the seven breath, and room for it, in a line of their own.",
+   "checked": "A line that gives one person two more breath runs. The full line isn't written.",
+   "beats": [
+    16
+   ]
+  },
+  "place-form": {
+   "name": "The shape of a place",
+   "missing": "A place has no form, so it can't have mountains or seas.",
+   "choice": "Places hold things and breath, and have no amounts of their own besides breath.",
+   "kind": "song",
+   "change": "Put the mountains in the world as stone, instead of giving the world itself a shape.",
+   "checked": "Making stone works. The new line isn't written.",
+   "beats": [
+    18
+   ]
+  },
+  "deed-things": {
+   "name": "Things made by a deed",
+   "missing": "Wood is \"a tree, broken\", and the world can't make or recognise a thing by what was done to it.",
+   "choice": "A thing is what it is now, not what happened to it.",
+   "kind": "language",
+   "change": "Let a description say what was done to a thing. The world already remembers deeds by whoever did them, but not by what they were done to.",
+   "checked": "Not built or tested.",
+   "beats": [
+    23
+   ]
+  },
+  "choir": {
+   "name": "Songs sung together",
+   "missing": "Two songs never meet. Each is sung, lands and is over before the next one.",
+   "choice": "Everything lands at once in this model. Nothing stays in the air.",
+   "kind": "language",
+   "change": "Let songs sung in the same turn meet before they land. The engine would change with it.",
+   "checked": "Not built or tested.",
+   "beats": [
+    26,
+    33,
+    44
+   ]
+  },
+  "binding": {
+   "name": "Holding a soul",
+   "missing": "Nothing can tie one soul to a place so that it can't leave.",
+   "choice": "Laws describe people. They can't yet hold on to one individual.",
+   "kind": "language",
+   "change": "Let a law hold on to one individual, not only a description that others also fit.",
+   "checked": "Not built or tested.",
+   "beats": [
+    27
+   ]
+  },
+  "whose-law": {
+   "name": "Who a law belongs to",
+   "missing": "A \"when\" that doesn't end in \"and this is bound to law\" is given to whatever the singer faces. In this run that is the last thing made, which is often the wrong one.",
+   "choice": "A when is a law, a ward or a creature's habit, depending on who it is given to.",
+   "kind": "song",
+   "change": "End the line with \"mi mu\", bound to law, wherever the tale means a law for everyone: beats 31, 36, 39, 44 and 45. Beat 25 needs it too, but only once it says how long death takes.",
+   "checked": "Tested for beat 39, which then works. Tested for beat 25, where it kills everyone at once.",
+   "beats": [
+    17,
+    25,
+    31,
+    36,
+    39
+   ]
+  },
+  "law-of-falling": {
+   "name": "Law pulls the gem apart",
+   "missing": "Beat 24 says that what can't last falls to the world. A person can't last, so a person put in a stone falls straight out of it. Without beat 24 the gem holds.",
+   "choice": "A place's law binds everything in it, the song's own later beats too.",
+   "kind": "song",
+   "change": "Say \"nothing holds it and it can't last\" instead of \"nothing holds it or it can't last\".",
+   "checked": "Tested. The gem then keeps the person inside it.",
+   "beats": [
+    29,
+    31,
+    37
+   ]
+  },
+  "first-law": {
+   "name": "The first law forbids the sacrifice",
+   "missing": "Beat 13 refuses anyone who breaks someone with a song. So nobody can break the queen in beat 31. Without beat 13 they can.",
+   "choice": "A law holds for good, and no later song can go around it.",
+   "kind": "song",
+   "change": "Have the queen give up her song rather than be broken. That fits \"a person without a song\", and the first law allows it.",
+   "checked": "Tested. The line \"le lom mu me la pu\" runs under the first law.",
+   "beats": [
+    31
+   ]
+  },
+  "death": {
+   "name": "Death all at once",
+   "missing": "Sung as a law, beat 25 takes all the breath of everyone alive on the first turn, the teller too.",
+   "choice": "The song says that when time passes, life is without breath. It doesn't say how long it takes.",
+   "kind": "song",
+   "change": "Say how long death takes to come.",
+   "checked": "Not written. How long a life lasts is yours to say.",
+   "beats": [
+    25
+   ]
+  },
+  "daemon": {
+   "name": "Not a person",
+   "missing": "\"Person, not\" fits anything that isn't a person: a stone, a fire, the air. So a daemon can't be made or picked out.",
+   "choice": "\"Not\" describes what a thing lacks. It doesn't make something new.",
+   "kind": "song",
+   "change": "Say what a daemon is, not only what it isn't.",
+   "checked": "Not written. What a daemon is, is yours to say.",
+   "beats": [
+    32,
+    33,
+    34,
+    35,
+    38
+   ]
+  },
+  "hearing-songs": {
+   "name": "Hearing a song",
+   "missing": "A law can hear a touch, a break, a change or a journey, but not that someone is singing.",
+   "choice": "Only what a song does is an event, never the singing itself.",
+   "kind": "language",
+   "change": "Let singing be something a law can hear, like a touch or a break.",
+   "checked": "Not built or tested.",
+   "beats": [
+    36,
+    45
+   ]
+  }
+ },
+ "tally": {
+  "proved": [
+   9,
+   13,
+   22,
+   24,
+   28,
+   42,
+   43
+  ],
+  "in part": [
+   1,
+   2,
+   4,
+   5,
+   6,
+   7,
+   8,
+   10,
+   11,
+   15,
+   16,
+   17,
+   19,
+   20,
+   21,
+   23,
+   25,
+   26,
+   29,
+   30,
+   32,
+   37,
+   39,
+   40,
+   41
+  ],
+  "gap": [
+   3,
+   12,
+   14,
+   18,
+   27,
+   31,
+   33,
+   34,
+   35,
+   36,
+   38,
+   44,
+   45
+  ]
+ },
+ "setting": "Songs call up what they name. That is what I recommend, and it is still yours to choose.",
+ "other": "With calling, 67 of 85 lines are accepted. Without it, 52 are, and beats 9 and 22 are no longer proved.",
+ "checks": [
+  "No line uses a word before the song has named it.",
+  "\"from\" was found by machine: each earlier beat was left out in turn, and the later beats whose results changed are the ones that rest on it. Words count from where they were named.",
+  "A definition proves only that the word is known. It doesn't prove that the thing exists.",
+  "Beat 42 has no claim, because it was already true before it was sung."
+ ],
+ "recording": [
+  [
+   "place",
+   100000,
+   1
+  ],
+  [
+   "singer",
+   {
+    "at": 1,
+    "le": 3,
+    "pe": 100000,
+    "te": 100000
+   },
+   2
+  ],
+  [
+   "sing",
+   2,
+   1,
+   "Ma la",
+   false
+  ],
+  [
+   "sing",
+   2,
+   1,
+   "Lo",
+   false
+  ],
+  [
+   "sing",
+   2,
+   1,
+   "Me",
+   false
+  ],
+  [
+   "sing",
+   2,
+   1,
+   "Lo me mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   1,
+   "Pi",
+   false
+  ],
+  [
+   "sing",
+   2,
+   1,
+   "Me pi mu",
+   false
+  ],
+  [
+   "sing",
+   2,
+   1,
+   "Pi ma la mu lo me mu mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   1,
+   "Me pa pa",
+   false
+  ],
+  [
+   "sing",
+   2,
+   1,
+   "Le",
+   false
+  ],
+  [
+   "sing",
+   2,
+   1,
+   "Pe",
+   false
+  ],
+  [
+   "sing",
+   2,
+   1,
+   "Me pe mu mep me mu mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   1,
+   "Le pe mu lep mep mu mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   1,
+   "Pi le mu piel mep mu mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   1,
+   "Pi le la mu pial mep mu mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   1,
+   "Pi pe mu piep mep mu mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   1,
+   "Piel piep mu pial mu",
+   false
+  ],
+  [
+   "sing",
+   2,
+   1,
+   "Le pi la mu pe la mu leal mep mu mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   1,
+   "Mo",
+   false
+  ],
+  [
+   "sing",
+   2,
+   1,
+   "Mo mo mu mom mep mu mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   1,
+   "Leal mom mu",
+   false
+  ],
+  [
+   "sing",
+   2,
+   1,
+   "Pe le la mu peal mep mu mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   1,
+   "Le pe li la lial mep mu mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   1,
+   "Peal lial mu peil mep mu mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   1,
+   "Lial peal la mu lal mep mu mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   1,
+   "Le pi mu pe la mu leip mep mu mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   1,
+   "Leip ti mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   3,
+   "Lo mo mu lom mep mu mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   3,
+   "Leip lom mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   3,
+   "Lo ma la mo pu mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   4,
+   "Mo ta mu",
+   false
+  ],
+  [
+   "sing",
+   2,
+   4,
+   "Le pa ma pa pa pa ta pam mep mu mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   4,
+   "Leal mo mu pam mu",
+   false
+  ],
+  [
+   "sing",
+   2,
+   4,
+   "Leal peal mu leal lial mu pu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   5,
+   "Leal lial mu leal pu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   5,
+   "Leip leal tu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   5,
+   "Peal leip lu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   5,
+   "Leal peal mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   5,
+   "Pi peal leip lu mu po peal mep mu mu mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   5,
+   "Le ma mu leam mep mu mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   5,
+   "Lo leip leam pu mu",
+   false
+  ],
+  [
+   "sing",
+   2,
+   5,
+   "Lo te mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   5,
+   "Pi lep me lu mu me la mu mi mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   5,
+   "Lo to mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   5,
+   "Lo me mu mo mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   5,
+   "Le mep mu lem mep mu mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   5,
+   "Lo ma la lem pu mu pa me",
+   true
+  ],
+  [
+   "sing",
+   2,
+   14,
+   "Pi lep le lom mu mu mu lep leam pu mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   14,
+   "Lo pi mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   14,
+   "Lo mo le mu mu",
+   false
+  ],
+  [
+   "sing",
+   2,
+   14,
+   "Leal leip mu leum mep mu mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   14,
+   "Leum pe mu muep mep mu mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   14,
+   "Muep pi mu peip mep mu mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   14,
+   "Peal leal pu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   14,
+   "Leal peal pu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   14,
+   "Lo peip lu peul mep mu mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   14,
+   "Pi le ma la mu le pi la mu li mu le mo mu mu mi mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   14,
+   "Pi lep pi mu mu lep pe la mu mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   14,
+   "Me me mu mem mep mu mu",
+   true
+  ],
+  [
+   "sing",
+   2,
+   14,
+   "Mep mo mu pa me",
+   true
+  ],
+  [
+   "sing",
+   2,
+   14,
+   "Lo me la mu",
+   true
+  ],
+  [
+   "singer",
+   {
+    "at": 1,
+    "le": 3,
+    "pe": 100000,
+    "te": 100000
+   },
+   15
+  ],
+  [
+   "sing",
+   15,
+   14,
+   "Lo pi mu",
+   true
+  ],
+  [
+   "sing",
+   15,
+   14,
+   "Leip lem mu piem mep mu mu",
+   true
+  ],
+  [
+   "sing",
+   15,
+   14,
+   "Le le mu lel mep mu mu",
+   true
+  ],
+  [
+   "sing",
+   15,
+   14,
+   "Lel me mu piem mu muem mep mu mu",
+   true
+  ],
+  [
+   "sing",
+   15,
+   14,
+   "Pi lo lem lu mu leip lem mu pa me mu",
+   true
+  ],
+  [
+   "sing",
+   15,
+   14,
+   "Lem la mual mep mu mu",
+   true
+  ],
+  [
+   "sing",
+   15,
+   14,
+   "Mual me mu mem la mu",
+   false
+  ],
+  [
+   "sing",
+   15,
+   14,
+   "Mual mom pu pa lo",
+   false
+  ],
+  [
+   "sing",
+   15,
+   14,
+   "Leal mual mu",
+   true
+  ],
+  [
+   "sing",
+   15,
+   14,
+   "Lial mual mu",
+   true
+  ],
+  [
+   "sing",
+   15,
+   14,
+   "Peal mual mu",
+   true
+  ],
+  [
+   "sing",
+   15,
+   14,
+   "Lal lem mu",
+   true
+  ],
+  [
+   "sing",
+   15,
+   14,
+   "Pi lem me mu mu me la mu",
+   true
+  ],
+  [
+   "sing",
+   15,
+   14,
+   "Lem muem mu pa mo",
+   true
+  ],
+  [
+   "sing",
+   15,
+   24,
+   "Mual mom pu pa mo",
+   false
+  ],
+  [
+   "sing",
+   15,
+   24,
+   "Ma la leip pu",
+   true
+  ],
+  [
+   "sing",
+   15,
+   25,
+   "Ma la muep pu",
+   true
+  ],
+  [
+   "sing",
+   15,
+   26,
+   "Pi lep mom pu mu me la mu",
+   true
+  ],
+  [
+   "sing",
+   15,
+   26,
+   "Leip mom la mu moal mep mu mu",
+   true
+  ],
+  [
+   "sing",
+   15,
+   26,
+   "Lem lem mu moal mu",
+   true
+  ],
+  [
+   "sing",
+   15,
+   29,
+   "Lem lom mu",
+   true
+  ],
+  [
+   "sing",
+   15,
+   29,
+   "Lem moal mu",
+   true
+  ],
+  [
+   "sing",
+   15,
+   29,
+   "Ma la peil pe mu pu",
+   true
+  ],
+  [
+   "sing",
+   15,
+   30,
+   "Pi lem mem mu pam mu mu po mo leam pu mu mu",
+   true
+  ],
+  [
+   "sing",
+   15,
+   30,
+   "Pi lem me mu mu po lem leam pu mu mu",
+   true
+  ]
+ ]
+}

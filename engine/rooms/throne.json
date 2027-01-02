@@ -1,0 +1,298 @@
+{
+  "title": "The throne room",
+  "opening": 128,
+  "grows": 10,
+  "things": [
+    {
+      "place": true,
+      "breath": 4000,
+      "rest": 256
+    },
+    {
+      "in": 1,
+      "breath": 60
+    },
+    {
+      "in": 1,
+      "form": 5,
+      "time": 1
+    },
+    {
+      "in": 1,
+      "form": 3,
+      "time": 1
+    },
+    {
+      "in": 1,
+      "form": 3,
+      "breath": 200,
+      "rest": 200,
+      "sings": true
+    },
+    {
+      "in": 1,
+      "form": 3,
+      "breath": 200,
+      "rest": 200,
+      "sings": true
+    }
+  ],
+  "you": 6,
+ "facing": 2,
+ "spots": {"2": [120, 150], "3": [330, 120], "4": [360, 250], "5": [590, 262]},
+  "laws": [
+    {
+      "says": "When fire touches a thing, fire breaks one form from it.",
+      "song": "pi le peal mu mu peal le le pa pa mu lu mu mi mu"
+    },
+    {
+      "says": "When time passes over fire that nothing has stirred, one breath goes from the fire to the room.",
+      "song": "pi peal ti mu mu peal pe pa pa mu mo pe pa pa mu pu mu mi mu"
+    },
+    {
+      "says": "When a soul is without form, all its breath goes to the room.",
+      "song": "pi mep le la mu mu mep pe ma mu mu mo pe ma mu mu pu mu mi mu"
+    },
+    {
+      "says": "When a song is without form, it becomes something without a song.",
+      "song": "pi me le la mu mu me me la pu mu mi mu"
+    },
+    {
+      "says": "When a song comes to have no room for breath, it becomes something without a song.",
+      "song": "pi me me te la mu pu mu me me la pu mu mi mu"
+    },
+    {
+      "says": "When a song that isn't stone is still and short of breath, one breath goes from the room to it.",
+      "song": "pi me la leip li la ti mu mu pi me pe ta mu mu la mu mo pe pa pa mu me pe pa pa mu pu mu mu mi mu"
+    },
+    {
+      "says": "When a song ends another's song, or its form, or turns it to stone, the singer is remembered for it.",
+      "song": "pi me po la mu me la le la li leip li pu mu po po me po la mu me la le la li leip li pu mu pu mu mi mu"
+    },
+    {
+      "says": "No song opens a new way here.",
+      "song": "pi ma la mom pu mu me la mu mi mu"
+    },
+    {
+      "says": "This room takes no new laws.",
+      "song": "pi mo mi pu mu me la mu mi mu"
+    },
+    {
+      "says": "When fire becomes water, a way opens.",
+      "song": "pi peal leal pu mu ma la mom pu mu mi mu",
+      "carved": 3
+    }
+  ],
+  "enter": "You wake on cold flagstones with your hands tied to nothing. One torch burns. There is a throne with no one on it, and a wall where a door ought to be, and somebody in the corner who hasn't decided about you yet.",
+  "names": {
+    "1": "the throne room",
+    "2": "the torch",
+    "3": "the wall",
+    "4": "the throne",
+    "5": "the prisoner",
+    "6": "you"
+  },
+  "kinds": [
+    {
+      "rune": "lem",
+      "noun": "person",
+      "one": "a person"
+    },
+    {
+      "rune": "leal leip mu pe mu pi mu peal mu",
+      "noun": "burning tree",
+      "one": "a burning tree",
+      "become": "{T} goes up with a crack like a flag in the wind, spitting sparks."
+    },
+    {
+      "rune": "leal leip mu pe mu pi mu",
+      "noun": "tree",
+      "one": "a young tree",
+      "become": "{T} shoulders upward, creaking, and pulls bark around itself ring by ring."
+    },
+    {
+      "rune": "leal leip mu pe mu peal mu",
+      "noun": "burning plant",
+      "one": "a burning plant",
+      "become": "{T} curls and spits, and fire runs along the edge of every leaf."
+    },
+    {
+      "rune": "leal leip mu pe mu",
+      "noun": "plant",
+      "one": "a small plant",
+      "become": "One curled leaf shoves up through {t}, then a hundred, all unrolling at once."
+    },
+    {
+      "rune": "leal leip mu pi mu peal mu",
+      "noun": "glowing clay",
+      "one": "a lump of glowing clay",
+      "become": "{T} flushes red from the middle out, and the air above it buckles."
+    },
+    {
+      "rune": "leal leip mu pi mu lial mu",
+      "noun": "brick",
+      "one": "a brick",
+      "become": "{T} ticks, rings, and hardens to brick."
+    },
+    {
+      "rune": "leal leip mu pi mu",
+      "noun": "clay",
+      "one": "a lump of dried clay",
+      "become": "{T} pales, shrinks, and splits like a riverbed in August."
+    },
+    {
+      "rune": "leal leip mu peal mu",
+      "noun": "steaming mud",
+      "one": "a lump of steaming mud",
+      "become": "{T} spits, bubbles, and belches steam."
+    },
+    {
+      "rune": "leal leip mu",
+      "noun": "mud",
+      "one": "a lump of mud",
+      "become": "{T} slumps and darkens, and the room fills with the smell of a riverbank."
+    },
+    {
+      "rune": "leip peal mu",
+      "noun": "glowing stone",
+      "one": "a glowing stone",
+      "become": "{T} drinks the heat, dull red, then orange, and the air above it buckles."
+    },
+    {
+      "rune": "leip leal mu",
+      "noun": "wet stone",
+      "one": "a wet stone",
+      "become": "{T} darkens, and water beads on it and trickles off."
+    },
+    {
+      "rune": "leip lial mu",
+      "noun": "pumice",
+      "one": "a lump of pumice",
+      "become": "{T} hisses and swells as bubbles push through it, and it cools there, light as bread."
+    },
+    {
+      "rune": "leal peal mu",
+      "noun": "steaming water",
+      "one": "a pool of steaming water",
+      "become": "{T} shudders, hisses, and throws up steam."
+    },
+    {
+      "rune": "leal lial mu",
+      "noun": "foam",
+      "one": "a heap of foam",
+      "become": "{T} froths up white, climbs over itself, and sighs."
+    },
+    {
+      "rune": "peal leal mu",
+      "noun": "steam",
+      "one": "a cloud of steam",
+      "become": "{T} hisses up in a white rush of steam."
+    },
+    {
+      "rune": "peal leip mu",
+      "noun": "heap of embers",
+      "one": "a heap of embers",
+      "become": "{T} caves in on itself, and glows in the cracks."
+    },
+    {
+      "rune": "lial leal mu",
+      "noun": "mist",
+      "one": "a drift of mist",
+      "become": "{T} lifts off the floor, and hangs there, drifting."
+    },
+    {
+      "rune": "lial leip mu",
+      "noun": "dust",
+      "one": "a drift of dust",
+      "become": "{T} crumbles, and the dust goes wheeling through the light."
+    },
+    {
+      "rune": "leip pe mu",
+      "noun": "living stone",
+      "one": "a living stone",
+      "become": "{T} shudders, heaves, and drags in a breath."
+    },
+    {
+      "rune": "leal me mu",
+      "noun": "breathless person",
+      "one": "someone with no breath left"
+    },
+    {
+      "rune": "lep",
+      "noun": "living thing",
+      "one": "a small warm body"
+    },
+    {
+      "rune": "peal",
+      "noun": "fire",
+      "new": "A spark bites on nothing and holds, and a fire scrambles up off the flagstones.",
+      "become": "{T} catches and roars up, and every shadow in the room jumps back.",
+      "one": "a small fire",
+      "person": "Light splits {t} from the inside, and what stands there now crackles and leans.",
+      "me": "Heat climbs your throat and keeps climbing. You throw sparks where you had hands, and the dark backs away from you."
+    },
+    {
+      "rune": "leal",
+      "noun": "water",
+      "new": "The air sweats, then lets go, and water runs for the low places between the stones.",
+      "become": "{T} shines, sags, and pours itself across the flagstones.",
+      "one": "a pool of water",
+      "person": "{T} runs. Hair, hands, the start of a word, all of it slides down and spreads shining across the floor.",
+      "me": "Your knees go, and then there are no knees. You spill across the flagstones and feel every crack between them."
+    },
+    {
+      "rune": "leip",
+      "noun": "stone",
+      "new": "The floor jolts. A stone squats there as if it always had.",
+      "become": "{T} clenches and greys, and whatever was soft in it grinds and locks.",
+      "one": "a stone",
+      "person": "{T} stiffens. Fingers, then shoulders, creak into place, and the look on that face sets in stone.",
+      "me": "Your fingers stiffen around the last note. Knees, ribs and jaw creak into place, and your face sets as it is, mouth open, still singing."
+    },
+    {
+      "rune": "lial",
+      "noun": "air",
+      "new": "A breath of air shoulders past you, and smells of somewhere else.",
+      "become": "{T} frays, lifts, and blows away in threads, until you are staring at the wall behind it.",
+      "one": "a breath of air",
+      "person": "{T} breathes out, and goes on breathing out, thinner and thinner, until you can see the wall.",
+      "me": "You breathe out and can't stop. Your hands go, then your weight, and you drift up, turning over slowly."
+    }
+  ],
+  "telling": {
+    "person": "{T} gasps, blinks, and finds you.",
+    "living": "{T} breathes on, slack, eyes sliding past you, with nobody in there to sing.",
+    "gone": "{T} folds. Everything that held it up rushes out at once, and the room rings with the quiet.",
+    "broken": "A piece cracks off {t} and rings across the floor.",
+    "hurt": "It drives through you, white and close, and takes a piece of you with it.",
+    "way": "Stone grinds on stone. The wall splits where there was never a door, and drags itself open on the dark.",
+    "shut": "The wall grinds together. The dark narrows to a line, and then the line goes.",
+    "left": "You squeeze through the gap. Behind you the room lets out its breath.",
+    "back": "You push back through, and the old cold takes hold of your wrists.",
+    "marked": "Something sifts down on you, light as ash. You scrub at it, and it stays.",
+    "seen": "You squeeze your eyes shut, and it burns there still, every line of it.",
+    "shown": "{T} looks, looks away, and looks again, and something shifts behind the eyes.",
+    "taught": "The song sinks into {t} and hooks itself there, listening.",
+    "rubbed": "The song peels off {t} like old paint, and flakes away before it lands.",
+    "gift": "Warmth runs out through your fingers and into {t}.",
+    "moved": "{T} slips away, and leaves the floor bare.",
+    "quiet": "The last note hangs, hums in the stones, and whatever it touched keeps it to itself.",
+    "failed": "The throne shivers.",
+    "spent": "You open your mouth, and your chest clenches on nothing.",
+    "dead": "The last note tears loose from you, and you have no other.",
+    "rest": [
+      "You wait, and your breath slows to the drip of the walls.",
+      "Somewhere you can't see, a drop lets go and smacks on stone.",
+      "You count the stones, lose your place, and start again.",
+      "Dust wheels through the light.",
+      "You drop your head to your knees, and breath creeps back into you."
+    ],
+    "new": "The air knots, and where there was only floor, there is {one}.",
+    "winded": "{T} sways, grabs at nothing, and goes slack.",
+    "my breath": [
+      "The song drags the last breath out of you, and the room tilts.",
+      "You haul in air so cold it hurts, and the room rights itself."
+    ],
+    "me": "You hold up your hands, and they are no hands you know."
+  }
+}

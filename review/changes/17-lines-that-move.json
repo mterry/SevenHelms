@@ -1,0 +1,52 @@
+{
+ "pulls": [
+  17
+ ],
+ "title": "The lines move",
+ "says": "Every line in the throne room is rewritten so that something happens in it. Turning to stone, water, fire or air now reads one way for a thing, another for a person, and another for you.",
+ "principles": {
+  "show": "Each line does something instead of describing something. A person freezes as they are, and so do you, mid-song."
+ },
+ "scenes": [
+  {
+   "look": "Turn yourself to stone.",
+   "steps": [
+    [
+     null,
+     "lo leip pu"
+    ]
+   ]
+  },
+  {
+   "look": "Turn the prisoner to stone, then the torch to water.",
+   "steps": [
+    [
+     5,
+     "le lom mu leip pu"
+    ],
+    [
+     2,
+     "le lom mu leal pu"
+    ]
+   ]
+  },
+  {
+   "look": "Take a piece off the prisoner with fire, then give up all your breath and wait.",
+   "steps": [
+    [
+     5,
+     "le lom mu peal mu"
+    ],
+    [
+     null,
+     "lo pe la pu"
+    ],
+    null
+   ]
+  }
+ ],
+ "tests": [],
+ "unsure": [
+  "A face sets as it was, mid-song. It can't yet know whether you were afraid or calm, because the world holds no mood."
+ ]
+}

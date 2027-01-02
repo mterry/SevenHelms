@@ -1,0 +1,27 @@
+{
+ "pulls": [
+  11
+ ],
+ "title": "A song is paid whole, and a try can be answered",
+ "says": "A tired singer could take a life and have no breath left for the law that remembers it, so the mark never landed. Now a song pays for everything it wakes, or none of it happens and the breath is gone. Places can also answer a song they refused: remember who tried, ask a price, or strike back. Checking this also found that a song breaking something through a doorway asked the wrong room's laws, and that is fixed too.",
+ "principles": {
+  "cost": "The price of a song includes every law it wakes. Nothing is done on credit.",
+  "unsung": "A killing and its mark come together or not at all.",
+  "space": "What a place does to someone who tried is the place's own law. Nothing answers unless a law says so.",
+  "simple": "The language's model changed first, and the engine matches it step for step."
+ },
+ "scenes": [],
+ "tests": [
+  "nobody_takes_a_life_and_misses_the_mark_by_being_tired",
+  "a_song_is_paid_whole_or_it_doesnt_happen",
+  "a_refused_song_is_still_answered",
+  "a_try_to_kill_is_no_killing",
+  "answers_to_tries_come_to_an_end"
+ ],
+ "unsure": [
+  "You can't see this one in the throne room yet: the hole needed a near-empty singer, and none of the room's laws answer a try.",
+  "The mark test fails on the version before this one and passes now.",
+  "Running out of breath halfway loses the breath you had. That is harsh on purpose, but it is a choice.",
+  "A game saved before this is set aside, because the rules changed."
+ ]
+}

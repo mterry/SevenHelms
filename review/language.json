@@ -1,0 +1,44 @@
+{
+ "choices": [
+  {
+   "id": "all-sung",
+   "title": "Everything is sung",
+   "says": "The engine knows nothing about fire, people, doors or death. It knows runes, amounts and who sang. Every material, creature and law is a song that someone could have sung, and that anyone could read.",
+   "gives": "The First Song can really be the program of the world, because there is nowhere else for the world to come from. Players and builders use the same tools.",
+   "costs": "Nothing can be added by a quiet rule in the code. If a song can't say it, the world can't have it until the language grows, which is why ten of the gaps are in the language.",
+   "ask": "Should the world have no powers outside its songs, even for the people who make it?"
+  },
+  {
+   "id": "four-amounts",
+   "title": "A thing is four amounts and a song",
+   "says": "Everything is some amount of form, breath, rest and time, and either has a song or doesn't. Stone is form that lasts, without breath. Fire is breath without form.",
+   "gives": "There are very few rules, and materials nobody planned can appear. Any two things can meet, and the result follows from what they are.",
+   "costs": "Things with the same amounts are the same to the world. A ring and a drop of water are both plain form, so only their history or our eyes can tell them apart. Wood can't be made, because it is only \"a tree, broken\".",
+   "ask": "Should a ring and a drop of water be different to the world, or only to the people in it?"
+  },
+  {
+   "id": "naming-making",
+   "title": "Naming is not making",
+   "says": "The First Song names most things: water, fire, gem, helm, wall. Naming gives the world a word. A separate line has to make the thing.",
+   "gives": "Words are free to learn and share, and making always costs breath. A word means the same whether or not the thing exists yet.",
+   "costs": "The song as written defines far more than it creates. Twelve of its 45 beats have a word for something that was never made, so the proof needs more lines than the sung version does.",
+   "ask": "When the First Song names a thing, should the thing be there, or only the word?"
+  },
+  {
+   "id": "calling",
+   "title": "A song can call up what it names",
+   "says": "If a song names a stone and there isn't one, the stone comes, and the singer pays for it. The other way is that nothing answers.",
+   "gives": "The First Song works far better. 67 of its 85 lines are accepted with calling and 52 without it. The first stone and the trade between fire and water depend on it.",
+   "costs": "A singer with enough breath never has to find what a puzzle hides. Scarcity comes from breath, not from what is in the room, unless the place has a law against calling things up.",
+   "ask": "If a singer names fire in a cold, empty room, should fire come?"
+  },
+  {
+   "id": "when-stays",
+   "title": "A \"when\" is a law, a ward and a creature, and it stays",
+   "says": "\"When this happens, do that\" is one idea. Given to a place it is a law, given to a thing it is a ward, and given to a body it is a habit or a life. What has been sung is never unsung.",
+   "gives": "One rule to learn covers all three. The world grows in layers, and old places become dense with what people once sang there.",
+   "costs": "An early law binds every later beat. The first law says nobody may break someone with a song, so the song can't break the queen in beat 31. Laws can be answered or worked around, but never repealed.",
+   "ask": "When a later song runs into an older law, should the older law always win?"
+  }
+ ]
+}

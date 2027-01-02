@@ -1,0 +1,36 @@
+{
+ "pulls": [
+  3
+ ],
+ "title": "The throne room runs on its own engine",
+ "says": "A small engine runs songs as programs, keeps a signed log of every turn, and can live through that log again to check it. The throne room plays on it, alone, in a browser. It has no network yet.",
+ "principles": {
+  "songs": "The room and its laws are a file of runes. The engine only counts, runs and records.",
+  "nobody": "The room is rebuilt from its own log, and a changed, cut or reordered log is caught.",
+  "simple": "It matches the language's own model step for step, on thousands of recorded songs."
+ },
+ "scenes": [
+  {
+   "look": "The intended way out: put out the fire with water, then walk.",
+   "steps": [
+    [
+     2,
+     "le lom mu leal pu"
+    ],
+    [
+     2,
+     "lo mom pu"
+    ]
+   ]
+  }
+ ],
+ "tests": [
+  "a_write_cut_short_anywhere_loses_only_itself",
+  "only_the_singer_sings_and_only_once",
+  "time_only_goes_forward_and_songs_never_see_it"
+ ],
+ "unsure": [
+  "What the runes mean in code is still a proposal you haven't approved. It is data, so it can change without changing the engine.",
+  "Anyone holding the log can tell that two characters came from one key."
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "pulls": [
+  6
+ ],
+ "title": "A room is not a fire, and a wall is not a door",
+ "says": "Places looked like fires to the language, so a hot stone could come alive and songs could join a room to a wall. Places are now known as places, and only places can be joined.",
+ "principles": {
+  "clever": "Joining the room to any stone was a way around every door.",
+  "simple": "Three odd behaviours went away with one idea: a place is a place."
+ },
+ "scenes": [
+  {
+   "look": "Join the room to the wall, then walk into the wall.",
+   "steps": [
+    [
+     3,
+     "mo le lom mu mu"
+    ],
+    [
+     3,
+     "lo mom pu"
+    ]
+   ]
+  }
+ ],
+ "tests": [
+  "a_place_is_not_a_fire",
+  "only_places_can_be_joined",
+  "the_world_in_a_law_is_the_place_whose_law_it_is"
+ ],
+ "unsure": []
+}

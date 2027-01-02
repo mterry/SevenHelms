@@ -1,0 +1,21 @@
+{
+ "pulls": [
+  18
+ ],
+ "title": "Start with nothing but a voice",
+ "says": "The page now opens in an empty space with no laws. You sing water, stone and fire into being, open a way and walk through it. Every song that works is written in your spell book with what it did and what it cost. The throne room is still there.",
+ "principles": {
+  "discovery": "The spell book starts empty and fills only with what you have sung. A list of things to try shows a song when you ask for it, like someone teaching you.",
+  "songs": "The space starts with no laws and no things. All that is in it, you sang.",
+  "show": "The first water gives you a down. The first fire shows you your own hands.",
+  "simple": "One file holds the use case. The machine test, the list of things to try and the names in the spell book all read it."
+ },
+ "scenes": [],
+ "tests": [
+  "every_use_case_plays_as_it_is_written"
+ ],
+ "unsure": [
+  "Singing a name alone doesn't make the thing for fire: you have to sing 'nothing becomes fire'. You said naming creates the thing, and the language's next draft does that.",
+  "The things to try are all shown from the start. They could appear one at a time."
+ ]
+}
