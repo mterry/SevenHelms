@@ -1,0 +1,21 @@
+{
+ "pulls": [
+  22
+ ],
+ "title": "See inside a song",
+ "says": "The page can take any song apart: how its runes are read, every step the machine takes, what the song asks for, which laws are asked and what they say, and what changes. Before you sing, it runs in a copy of the world. After you sing, it shows what the engine noted while it ran.",
+ "principles": {
+  "show": "Nobody has to take it on trust that songs are computed. Any song can be tried, also one made up by chance, and followed step by step.",
+  "cost": "The steps shown are the steps paid for, and they add up to the breath a song costs.",
+  "simple": "The engine's rules didn't change. It only writes down what it does when someone is watching."
+ },
+ "scenes": [],
+ "tests": [
+  "watching_changes_nothing_and_shows_what_happened",
+  "a_line_is_read_a_rune_at_a_time",
+  "a_tree_can_be_sung_back"
+ ],
+ "unsure": [
+  "It shows every law in full, so a secret law would be given away by it. That is right for testing. A finished game would show only what the singer may know."
+ ]
+}

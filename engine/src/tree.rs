@@ -24,6 +24,11 @@ impl Default for Trees {
     fn default() -> Self { Trees { node: vec![(NONE, NONE)], at: HashMap::from([((NONE, NONE), LEAF)]) } }
 }
 
+/// The five things the machine can do in a step: keep one part and drop the other, give the same thing to two parts,
+/// or look at something and find a leaf, a stem or a fork.
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+pub enum Rule { Keep, Share, Leaf, Stem, Fork }
+
 /// What a tree looks like from outside.
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum Shape { Leaf, Stem(Tree), Fork(Tree, Tree) }
@@ -117,6 +122,33 @@ impl Trees {
         let answer = ok.then(|| self.lines(f));
         self.node.truncate(keep);
         (answer.map(|l| self.read(&l).expect("a tree can be read from its own lines")), steps)
+    }
+    /// Runs the same run again, and shows every step before it is taken: which of the five rules it is, and the two trees it is about.
+    /// Stops early when `see` says no. Nothing is kept.
+    pub fn watch(&mut self, f: Tree, inputs: &[Tree], fuel: u64, mut see: impl FnMut(&Trees, u64, Rule, Tree, Tree) -> bool) -> u64 {
+        let keep = self.node.len();
+        let (mut f, mut steps) = (f, 0);
+        'all: for (i, x) in inputs.iter().enumerate() {
+            let mut r = Run::new(f, *x, if i + 1 == inputs.len() { fuel } else { u64::MAX });
+            r.steps = steps;
+            while r.go(self, Some(steps)) == End::Paused {
+                let Now::Apply(f, x) = r.now else { unreachable!("a run only stops before a step") };
+                let (a, _) = self.node[f as usize];
+                let rule = match (self.node[a as usize], self.node[x as usize]) {
+                    ((NONE, _), _) => Rule::Keep,
+                    ((_, NONE), _) => Rule::Share,
+                    (_, (NONE, _)) => Rule::Leaf,
+                    (_, (_, NONE)) => Rule::Stem,
+                    _ => Rule::Fork,
+                };
+                if !see(self, steps, rule, f, x) { break 'all }
+                steps += 1;
+            }
+            steps = r.steps;
+            match r.answer() { Some(v) => f = v, None => break }
+        }
+        self.node.truncate(keep);
+        steps
     }
 }
 

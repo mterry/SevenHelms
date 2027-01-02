@@ -12,7 +12,7 @@ const PLAY = [[3, 'le lom mu peal mu'], [5, 'le lom mu leip pu'], null, [2, 'lo 
   const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: 390, height: 844 } }), wrong = [];
   page.on('pageerror', e => wrong.push(e.message));
   // a known key, so that the native engine can make the same world
-  await page.addInitScript(() => { crypto.getRandomValues = a => a.fill(7); Date.now = () => 0 });
+  await page.addInitScript(() => { crypto.getRandomValues = a => a.fill(7); Date.now = () => 0; let n = 1; Math.random = () => (n = n * 16807 % 2147483647) / 2147483647 });
   await page.goto(`http://localhost:${server.address().port}/#throne`);
   await page.waitForSelector('#faces button');
   const state = () => page.evaluate(() => document.getElementById('state').textContent);
@@ -50,6 +50,48 @@ const PLAY = [[3, 'le lom mu peal mu'], [5, 'le lom mu leip pu'], null, [2, 'lo 
   await page.reload();
   await page.waitForSelector('#faces button');
   assert.match(await page.evaluate(() => document.getElementById('told').textContent), /set aside/);
+  // inside a song: what the page shows before anything is sung is exactly what singing it then does, also for songs made up by chance
+  const inside = () => page.locator('#inside').innerText(), world = async () => (await inside()).match(/world (?:would be|is now) ([0-9a-f]{16})/)[1];
+  await page.unroute('**/throne.json');
+  await page.reload();
+  await page.waitForSelector('#faces button');
+  const fresh = () => page.evaluate(() => { for (const _ of [0, 1]) document.getElementById('again').click() });
+  await fresh();
+  await page.click('#watch');
+  for (let i = 0; i < 15; i++) {
+    if (i === 3) await page.click('[data-go="case-1"]');      // three in the throne room, with its laws, and the rest in the dark
+    const before = await state();
+    await page.click('[data-wild]');
+    const song = (await page.inputValue('#song')).trim(), foretold = await world(), came = await page.locator('#came').innerText();
+    assert.match(await inside(), /would sing this/);
+    assert.strictEqual(await state(), before, `looking inside ${song} changed the world`);
+    await page.click('#sing');
+    assert.match(await inside(), /engine sang this/);
+    assert.strictEqual(await world(), foretold, `${song} did something else when it was sung`);
+    assert.strictEqual((await state()).slice(0, 16), foretold);
+    assert.strictEqual(await page.locator('#came').innerText(), came);
+  }
+  // every rune, every law and every step can be looked at
+  await fresh();
+  await page.click('[data-go="throne"]');
+  await fresh();
+  await page.click('#faces [data-id="2"]');
+  await page.fill('#song', 'le lom mu leal pu');
+  await page.waitForFunction(() => document.querySelector('#inside code')?.textContent === 'le lom mu leal pu');
+  await page.click('[data-rune="2"]');
+  assert.match(await page.locator('#built0').innerText(), /So far: what I face\./);
+  assert.match(await page.locator('#came').innerText(), /When fire becomes water, a way opens/);
+  await page.locator('#came li:has-text("wakes a law") [data-run]').click();
+  assert.match(await page.locator('#run').innerText(), /This is a law\. When fire becomes water, a way opens/);
+  await page.click('[data-by="look"]'); await page.click('[data-by="1"]');
+  const end = await page.evaluate(() => { const s = document.getElementById('step'); s.value = s.max; s.oninput(); return +s.max + 1 });
+  await page.waitForFunction(n => document.getElementById('one').textContent.startsWith(`Step ${n.toLocaleString()}.`), end);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the walk-through is wider than a phone');
+  await page.fill('#song', 'me la pu');
+  await page.waitForFunction(() => /Here it stops/.test(document.getElementById('inside').textContent));
+  if (process.env.SHOT) await page.locator('#inside').screenshot({ path: process.env.SHOT.replace('.png', '-inside.png') });
+  await page.fill('#song', '');
+  await page.click('#watch');
   // the use cases, played only by pressing what the page shows
   const cases = JSON.parse(fs.readFileSync(path.join(dist, 'cases.json')));
   for (const [i, c] of cases.entries()) {
