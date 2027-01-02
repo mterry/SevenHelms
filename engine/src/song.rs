@@ -33,6 +33,10 @@ impl std::fmt::Display for Fizzle {
     }
 }
 
+/// A piece of a song: a rune, a word, a new name, or runes that do something with the pieces before them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Part { Rune(&'static str), Word(String), Name(String), Act(&'static str, Vec<Tree>), Count(Tree, u64), Share(Tree, u64, u64), Strange }
+
 /// Where everything small stands: each rune is a stem holding its consonant and its vowel, and each deed is a fork.
 #[derive(Clone)]
 pub struct Signs { small: [Tree; 6], pa: Tree, name: Tree, share: Tree, pub runes: [Tree; 20], pub refuse: Tree }
@@ -115,6 +119,45 @@ impl Signs {
         whens.iter().fold(0, |n, w| n.saturating_add(known[&(*w, false)]))
     }
     fn both(&self, t: &Trees, d: Tree, tag: usize) -> Option<(Tree, Tree)> { t.pair(d).filter(|p| p.0 == self.small[tag]).and_then(|p| t.pair(p.1)) }
+    /// Which quality of a thing a rune is about: form, breath, rest, time, song, stillness, or being a place.
+    pub fn quality(&self, q: Tree) -> Option<usize> { ["le", "pe", "te", "pi", "me", "ti", "mo"].iter().position(|r| self.rune(r) == Some(q)) }
+    /// What a piece of a song is, and what it is made of. `open` looks inside a word.
+    pub fn part(&self, t: &Trees, words: &Words, x: Tree, open: bool) -> Part {
+        if let Some(i) = self.runes.iter().position(|r| *r == x) { return Part::Rune(RUNES[i]) }
+        if let Some((w, _)) = words.iter().find(|(_, w)| **w == x).filter(|_| !open) { return Part::Word(w.clone()) }
+        let Some((tag, (a, b))) = t.pair(x).and_then(|(g, ab)| Some((g, t.pair(ab)?))) else { return Part::Strange };
+        if tag == self.small[5] { return Part::Act("la", vec![a]) }
+        if let Some(i) = self.small[..5].iter().position(|s| *s == tag) { return Part::Act(["mu", "lu", "pu", "tu", "li"][i], vec![a, b]) }
+        if tag == self.name { return spelled(t, x).map_or(Part::Strange, Part::Name) }
+        if tag == self.pa { return t.unnat(b).map_or(Part::Strange, |n| Part::Count(a, n)) }
+        if tag == self.share { return t.pair(b).and_then(|(n, m)| Some(Part::Share(a, t.unnat(n)?, t.unnat(m)?))).unwrap_or(Part::Strange) }
+        Part::Strange
+    }
+    /// The runes and words that sing a tree. None if it isn't a song, or if it is a very long one.
+    pub fn sung(&self, t: &Trees, words: &Words, song: Tree) -> Option<String> {
+        enum Left { Sing(Tree), Say(String) }
+        let (mut o, mut left) = (vec![], vec![Left::Sing(song)]);
+        while let Some(x) = left.pop() {
+            if o.len() > 500 { return None }
+            let x = match x { Left::Say(s) => { o.push(s); continue } Left::Sing(x) => x };
+            let digit = |n: u64| DIGITS.get(n as usize).map(|d| d.to_string());
+            let (of, end) = match self.part(t, words, x, false) {
+                Part::Rune(r) => (vec![], r.to_string()),
+                Part::Word(w) | Part::Name(w) => (vec![], w),
+                Part::Act(r, of) => (of, r.to_string()),
+                Part::Count(a, mut n) => {
+                    let mut ds = vec![digit(n % 19)?];
+                    while n >= 19 { n /= 19; ds.push(digit(n % 19)?) }
+                    (vec![a], ds.iter().rev().map(|d| format!("pa {d}")).collect::<Vec<_>>().join(" "))
+                }
+                Part::Share(a, n, m) => (vec![a], format!("pa ma pa {} pa {}", digit(n)?, digit(m)?)),
+                Part::Strange => return None,
+            };
+            left.push(Left::Say(end));
+            left.extend(of.into_iter().rev().map(Left::Sing));
+        }
+        Some(o.join(" "))
+    }
     /// The words of a space nobody has added to.
     pub fn words(&self, t: &mut Trees) -> Words {
         let mut w = Words::new();
@@ -122,7 +165,9 @@ impl Signs {
         w
     }
 
-    pub fn assemble(&self, t: &mut Trees, words: &Words, line: &str) -> Result<Tree, Fizzle> {
+    pub fn assemble(&self, t: &mut Trees, words: &Words, line: &str) -> Result<Tree, Fizzle> { self.assemble_seen(t, words, line, |_, _| {}) }
+    /// The same, telling after each rune or word how many have been sung and what has been built.
+    pub fn assemble_seen(&self, t: &mut Trees, words: &Words, line: &str, mut see: impl FnMut(usize, &[Tree])) -> Result<Tree, Fizzle> {
         let sung = tokens(line).ok_or(Fizzle::NotRunes)?;
         let said = |i: usize| sung.get(i).map_or("", |s| s.as_str());
         let digit = |i: usize| DIGITS.iter().position(|d| *d == said(i)).map(|d| d as u64);
@@ -164,6 +209,7 @@ impl Signs {
                 }
             }
             i += 1;
+            see(i, &st);
         }
         match st[..] { [one] => Ok(one), _ => Err(Fizzle::LeftOver) }
     }
@@ -208,6 +254,17 @@ mod tests {
         }
         assert_eq!(tokens("hello"), None);
         assert_eq!(tokens(""), Some(vec![]));
+    }
+
+    #[test]
+    fn a_tree_can_be_sung_back() {
+        let mut t = Trees::default();
+        let s = Signs::new(&mut t);
+        let w = s.words(&mut t);
+        for l in ["ma la leal pu", "le lom mu leip pu", "lo peal tu", "pi peal ti mu mu peal pe pa pa mu mo pe pa pa mu pu mu mi mu", "le pe pa pa pa ma mu", "le pa ma pa pa pa ta", "leal leip li la", "peal leit mep mu mu"] {
+            let x = s.assemble(&mut t, &w, l).unwrap();
+            assert_eq!(s.sung(&t, &w, x).as_deref(), Some(l));
+        }
     }
 
     #[test]

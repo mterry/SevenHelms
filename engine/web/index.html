@@ -25,6 +25,10 @@ button.main{background:#ff7a2f;color:#1c1322;font-weight:700}button:disabled{opa
 dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:8px 0}dt{color:#c9a9d8}dd{margin:0;overflow-wrap:anywhere}
 li{margin:0 0 8px}li button{min-height:44px;text-align:left}li.done{color:#8fc7d9}[hidden]{display:none}ul{padding-left:20px}code{font:inherit;color:#ffb14a}summary{cursor:pointer;min-height:44px;padding-top:10px}
 svg [data-id]{cursor:pointer}
+#inside{background:#140d19;margin:12px -16px 20px;padding:4px 16px 16px}#inside h2{margin-top:22px}#inside svg{background:none;aspect-ratio:auto;max-height:none}
+.runes button{min-width:44px}.p{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;border-radius:6px;background:#33243c;padding:3px 7px;margin:2px}.p .p{background:#4a3557}.p .p .p{background:#63486f}.p b{color:#ffb14a;font-weight:400}.p.lit{background:#ffb14a!important;color:#1c1322}.p.lit>b{color:#1c1322}
+#inside ol{list-style:none;padding:0;margin:8px 0}#inside li{padding:8px 0;border-top:1px solid #33243c;margin:0}#inside li ul{list-style:disc;padding-left:20px;margin:4px 0}#inside li li{border:0;padding:0}
+#inside input[type=range]{width:100%;min-height:44px;accent-color:#ff7a2f;margin:0}.dim{color:#c9a9d8}#score{height:34px}#one{min-height:330px}
 </style></head><body>
 <svg id="scene" viewBox="0 0 720 320" preserveAspectRatio="xMidYMax slice" role="img" aria-label="The room you are in"></svg>
 <main>
@@ -33,7 +37,8 @@ svg [data-id]{cursor:pointer}
 <div id="breath"></div><div class="bar"><b id="full"></b></div>
 <div class="row" id="faces" role="group" aria-label="Who or what you face"></div>
 <div class="row"><input id="song" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Your song" placeholder="Your song, in runes"><button id="back">Undo</button></div>
-<div class="row"><button id="sing" class="main">Sing</button><button id="rest">Rest</button></div>
+<div class="row"><button id="sing" class="main">Sing</button><button id="rest">Rest</button><button id="watch" aria-expanded="false" aria-controls="inside">See inside the song</button></div>
+<section id="inside" aria-label="Inside the song" hidden></section>
 <div id="keys" role="group" aria-label="Runes"></div>
 <div class="row" id="words" role="group" aria-label="Words"></div>
 <div id="wall"><h2>Carved in the wall</h2>
@@ -150,13 +155,14 @@ function show(){
   $('book').innerHTML=book().length?book().map((b,i)=>`<li><button data-page="${i}"><code>${esc(b.song)}</code></button>${b.name?` ${esc(b.name)}.`:''} <i>${esc(b.text)}</i> ${b.cost} breath.</li>`).join(''):'<li>Empty. Every new song that works is written here, with what it did.</li>';
   draw();cost()}
 function cost(){
+  if(!$('inside').hidden){clearTimeout(later);later=setTimeout(inside,200)}
   const s=$('song').value.trim();if(!s||!me(now).sings){$('sing').textContent='Sing';return}
   const n=ask({do:'price',facing:face,song:s}).breath;
   $('sing').textContent=n===null?'Sing, and it may end you':n?`Sing, for ${n} breath`:'Sing'}
 const found=()=>save.found??=[],book=()=>save.book??=[];
 const keep=()=>{save.lines=lines.slice(-40);save.face=face;save.song=$('song').value;if(!store.set(save))$('said').textContent='This browser won’t keep the log, so the room is lost when you close the page.'};
 function act(q,song){
-  const a=now,r=ask({...q,now:Math.floor(Date.now()/1000)}),b=look(),T=room.telling;save.log+=r.add;save.turns=r.turns;save.state=r.state;
+  const a=now,r=ask({...q,watch:!!song,now:Math.floor(Date.now()/1000)}),b=look(),T=room.telling;save.log+=r.add;save.turns=r.turns;save.state=r.state;
   const o=tell(a,b);now=b;
   for(const t of b.things){const was=thing(a,t.id);if(t.kind!==null&&!t.beside&&!t.place&&t.id!==b.me&&(!was||was.kind!==t.kind)&&!found().includes(t.kind))found().push(t.kind)}
   if(r.why)o.unshift(r.why==='no song left'?T.spent:T.failed);
@@ -165,7 +171,112 @@ function act(q,song){
   lines.push({song,text:o.join(' ')});
   // a song that worked goes in the book once, in the words it was first told in
   const s1=song?.split(/\s+/).join(' ');if(s1&&!r.why&&!book().some(p=>p.song===s1))book().push({song:s1,name:plan?.spells.find(p=>p.song===s1)?.name,text:o.join(' '),cost:Math.max(0,spent)});if(q.do==='sing'&&!r.why)$('song').value='';
-  show();keep()}
+  show();keep();if(song)sung=true;if(!$('inside').hidden)inside(!!song)}
+// ---- inside a song. Everything here is what the engine noted while it ran: none of it is known beforehand
+let T,run,ran,tick,later,tried=false,sung=false;
+const NOUN={mep:'a soul',lep:'life',leal:'water',leip:'stone',peal:'fire',lial:'air',mom:'a space beside this one',lom:'here',lem:'a person'};
+const RUNE={ma:['anything','any, or all of it'],la:['nothing','none of what comes before it'],pa:['some','how many, in the rune after it'],ta:['enough','as much as it can hold'],mo:['this space','the space you are in'],lo:['me','whoever sings'],po:['whoever did it','whoever did it'],to:['whoever hears it','whoever carries the words'],me:['a song','a song'],le:['form','form, a body'],pe:['breath','breath'],te:['room for breath','room for breath'],
+  mu:['','ties the two pieces before it together'],lu:['','the first breaks the second'],pu:['','the first becomes the second'],tu:['','the first holds out against the second'],mi:['words that last','words that last, a law'],li:['','either of the two before it'],pi:['time','time, or when'],ti:['stillness','stillness']};
+const sing1=p=>p.sung||p.word||p.name||p.rune||'?';
+// what a piece says, word for word, from what it is made of
+function gloss(p){
+  if(p.word||p.name)return NOUN[p.word]||(p.word?p.word:`a new word, ${p.name}`);
+  if(!p.of)return RUNE[p.rune]?.[0]||p.rune||'something';
+  const[a,b]=p.of,A=gloss(a),B=b&&gloss(b),s=sing1(a);
+  if(p.m!==undefined)return`${p.n} in ${p.m} of ${A}`;
+  if(p.n!==undefined)return`${p.n} ${A}`;
+  if(p.rune==='la')return s==='ma'?'nothing':`no ${A.replace(/^an? /,'')}`;
+  if(p.rune==='mu'){
+    if(s==='le'&&sing1(b)==='lom')return'what I face';
+    if(a.rune==='pi'&&!a.of)return`when ${B}`;
+    if(a.rune==='mu'&&a.of?.[0].rune==='pi'&&!a.of[0].of)return`${A}, ${sing1(b)==='me la'?'it may not be':B}`;
+    if(b.rune==='mi'&&!b.of)return`words that last, ${A}`;
+    return`${A} with ${B}`}
+  if(p.rune==='pu')return sing1(b)==='mom'&&A!=='nothing'?`${A==='me'?'I go':A+' goes'} into the space beside`:`${A==='me'?'I become':A+' becomes'} ${B}`;
+  if(p.rune==='lu')return`${A==='me'?'I break':A+' breaks'} ${B}`;
+  if(p.rune==='tu')return`${A==='me'?'I hold':A+' holds'} out against ${B}`;
+  return`${A} or ${B}`}
+const block=p=>`<span class="p" data-s="${esc(sing1(p))}">${p.of?p.of.map(block).join(''):''}<b>${esc(p.word||p.name||(p.n!==undefined&&p.m===undefined?'pa, '+p.n:p.rune)||'?')}</b></span>`;
+// the name of a thing as the world was then
+const at=(w,f)=>{const n=now;now=T.worlds[w];try{return f(now)}finally{now=n}};
+const called=(w,i)=>at(w,n=>{if(i===n.me)return'you';if(i===n.here)return i===1?room.title[0].toLowerCase()+room.title.slice(1):'the space you are in';const t=thing(n,i);return t?name(t):'something out of sight'});
+function wish(q,w){
+  const who=x=>x==='new'?'the new thing':x.called!==undefined?`the ${x.called} it names`:called(w,x),x=who(q.x),y=who(q.y),be=x==='you'?'are':'is',has=x==='you'?'have':'has';
+  return{make:q.song?`There is a new thing, ${q.song}.`:'There is a new thing.',least:q.quality==='space'?`${x} ${be} a space.`:q.quality==='stillness'?`${x} ${be} still.`:q.quality==='song'?`${x} can sing.`:`${x} ${has} ${q.n} ${q.quality} or more.`,no:q.quality==='song'?`${x} cannot sing.`:`${x} ${has} no ${q.quality}.`,
+    take:`${y} ${y==='you'?'break':'breaks'} ${q.n} ${q.quality} from ${x}.`,move:`${q.n} ${q.quality} goes from ${x} to ${y}.`,tie:`${x} ${x==='you'?'go':'goes'} into ${y}.`,teach:`${x} ${x==='you'?'carry':'carries'} the words ${q.song}.`,touch:`${y} and ${x} touch.`,name:`${q.song} gets a name of its own.`,refuse:'No.',join:`A way opens to ${x}.`,part:`The way to ${x} closes.`,mark:`${x} ${be} remembered for ${q.song}.`,efface:`The words ${q.song} are rubbed off ${x}.`}[q.what]??(q.what==='done'?'':'Something the engine has no way to do.')}
+const up=s=>s&&s[0].toUpperCase()+s.slice(1);
+const list=(q,w)=>`<ul>${q.map(q=>wish(q,w)).filter(Boolean).map(s=>`<li>${esc(up(s))}</li>`).join('')}</ul>`;
+// what is different between two worlds, counted
+function changed(a,b){
+  const A=T.worlds[a],B=T.worlds[b],o=[];
+  for(const t of B.things){
+    const was=thing(A,t.id),n=called(b,t.id);
+    if(!was){o.push(`New: ${t.beside?'a way to another space':n}. Form ${t.form}, breath ${t.breath}.`);continue}
+    const d=['form','breath','rest','time'].filter(k=>was[k]!==t[k]).map(k=>`${k==='rest'?'room for breath':k} ${was[k]} to ${t[k]}`);
+    if(was.sings!==t.sings)d.push(t.sings?'it can sing now':'its song is gone');if(was.in!==t.in)d.push('it is somewhere else');if(was.songs!==t.songs)d.push(`lines of words carried ${was.songs} to ${t.songs}`);if(was.deeds+was.seen!==t.deeds+t.seen)d.push('something is remembered of it');
+    if(d.length){const k=was.kind!==t.kind&&!t.place?`, now ${at(b,()=>kind(t))}`:'';o.push(`${up(called(a,t.id))}${k}: ${d.join(', ')}.`)}}
+  for(const t of A.things)if(!thing(B,t.id))o.push(`${up(called(a,t.id))} is out of sight.`);
+  return o}
+const EVENT={time:'time passes over {x}','time, still':'time passes over {x}, which nothing has stirred',touch:'{y} and {x} touch',change:'{x} changes',break:'{x} breaks something off {y}',go:'{x} goes into {y}',rub:'{x} rubs words off {y}',take:'{x} takes in new words',see:'{x} is shown something'};
+const lawOf=l=>l.known===null?`<code>${esc(l.song||'a long law')}</code>`:esc(room.laws[l.known].says);
+// how the last song went, or how this one would go
+function inside(real){
+  clearTimeout(later);const s=$('song').value.trim(),trying=!real&&!!s;tried=trying;
+  if(trying)ask({do:'try',facing:face,song:s,now:Math.floor(Date.now()/1000)});
+  if(!trying&&!sung){T=null;$('inside').innerHTML='<h2>Inside the song</h2><p>Write a song above, any song, and it is taken apart here as you write. Nothing happens until you sing it.</p><div class="row"><button data-wild>Make up a song for me</button></div>';return}
+  T=ask({do:'told',tried,kinds:room.kinds.map(k=>k.rune),laws:room.laws.map(l=>l.song)});
+  const sang=T.notes.find(n=>n.note==='sang'),heard=(n,w)=>up(EVENT[n.event.what].replace('{x}',called(w,n.event.x)).replace('{y}',n.event.y?called(w,n.event.y):'nobody'))+(n.event.refused?', and it is refused':'');
+  // the order things went in, with the laws that had nothing to say put together
+  let w=T.first,silent=[],o=[],after=false;
+  const quiet=()=>{if(silent.length)o.push(`<li class="dim"><details><summary>${silent.length===1?'One law was':silent.length+' times a law was'} asked and had nothing to say.</summary>${silent.map(n=>`<p>${heard(n,w)}. ${lawOf(n.law)} <button data-run="${n.run}">${n.steps.toLocaleString()} steps</button></p>`).join('')}</details></li>`);silent=[]};
+  for(const[i,n]of T.notes.entries()){
+    if(n.note==='heard'&&!n.asked){silent.push(n);continue}
+    // a law's answer stands beside what came of it
+    const soon=T.notes.slice(i).find(m=>m.note==='done'),v=soon?soon.before:w;quiet();
+    if(n.note==='sang')o.push(`<li>The song runs, in <button data-run="${n.run}">${n.steps.toLocaleString()} steps</button>${n.asked?` and asks for this:${list(n.asked,v)}`:n.cut?' and is cut off, because that is all the breath there is.':', and nothing here answers to it.'}</li>`);
+    else if(n.note==='heard')o.push(`<li>${heard(n,w)}, and that wakes a law. ${lawOf(n.law)} <button data-run="${n.run}">${n.steps.toLocaleString()} steps</button>${n.asked.some(q=>q.what==='refuse')?' It says no.':` It asks for this:${list(n.asked,v)}`}</li>`);
+    else if(n.note==='done'){const c=changed(n.before,n.after);w=n.after;o.push(`<li>${n.why?`None of it happens: ${esc(n.why)}.`:c.length?`${n.held?'What was refused stays as it was. The rest happens':'The engine does all of it'}:<ul>${c.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:n.held?'So it stays as it was.':'Everything was already so, and nothing changes.'}</li>`)}
+    else if(n.note==='late')o.push('<li>A law that says more about this had already settled it, so this one does nothing.</li>');
+    else if(n.note==='checked')o.push(`<li class="dim">The engine checks the words themselves, in ${n.steps.toLocaleString()} steps.</li>`);
+    else if(n.note==='paid'){const was=me(T.worlds[T.first]),is=me(T.worlds[n.after]);w=n.after;o.push(`<li>${n.why&&n.why!=='something here refuses'?'The song fails, and everything it did is undone. ':''}That was ${n.steps.toLocaleString()} steps. Every 1,024 cost a breath, and what is left over waits for the next song. Your breath goes from ${was.breath} to ${is.breath}.</li>`)}
+    else if(n.note==='time'){o.push(`<li>${T.song&&!sang?`Nothing runs${T.why?`: ${esc(T.why)}`:''}. `:''}Then a moment passes.</li>`)}}
+  quiet();
+  $('inside').innerHTML=`<h2>${trying?'How the engine would sing this':'How the engine sang this'}</h2><p><code>${esc(T.song)}</code></p><p class="dim">${trying?'This ran just now in a copy of the world, so nothing here has changed. Change a rune and look again.':'This is what the engine noted while you sang.'} The engine holds no list of songs. Only the lines of the story are written beforehand, and they are picked by what changed.</p><div class="row"><button data-wild>Make up a song for me</button></div>
+  <h2>1. It reads the runes</h2>${T.lines.map((l,i)=>`<div class="row runes" role="group" aria-label="Runes of line ${i+1}">${(l.runes||[]).map((r,k)=>`<button data-line="${i}" data-rune="${k}"${k<l.built.length?'':' disabled'}>${esc(r)}</button>`).join('')}</div><div id="built${i}" aria-live="polite"></div>`).join('')}
+  ${sang?'<h2>2. It runs what they built</h2><div id="run"></div>':''}
+  <h2>${sang?3:2}. What comes of it</h2><ol id="came">${o.join('')}</ol><p class="dim">${trying?'The world would be':'The world is now'} ${esc(T.state.slice(0,16))}…</p>`;
+  T.lines.forEach((l,i)=>built(i,l.built.length-1));if(sang)show1(sang.run)}
+function built(i,k){
+  const l=T.lines[i],r=l.runes?.[k],st=l.built[k]||[];
+  $('inside').querySelectorAll(`[data-line="${i}"]`).forEach((b,j)=>b.setAttribute('aria-pressed',j===k));
+  $('built'+i).innerHTML=`${st.map(block).join(' ')}${r?`<p><code>${esc(r)}</code> ${esc(NOUN[r]||RUNE[r]?.[1]||'a word of this space')}. So far: ${st.map(p=>esc(gloss(p))).join('; ')}.</p>`:''}${l.bad&&k===l.built.length-1?`<p>Here it stops: ${esc(l.bad)}.</p>`:''}`}
+// one run of the machine, a step at a time
+const STEP={keep:'It keeps one thing and lets the other go.',share:'It hands the same thing to two parts of the program.',leaf:'It looks at something, and it is empty.',stem:'It looks at something, and there is one thing in it.',fork:'It looks at something, and there are two things in it.'};
+function show1(n){
+  run=n;ran=ask({do:'steps',tried,run:n});const note=T.notes.find(m=>m.run===n),law=note.law,end=ran.steps-1,near=note.sees.map(i=>called(T.first,i));
+  $('run').innerHTML=`<p>${law?`This is a law. ${lawOf(law)}`:'The song is a program.'} What runes mean is a program too. It is given ${law?'the law':'the song'} and what is near: ${esc(near.join(', '))}. Drag to follow it through ${ran.steps.toLocaleString()} steps. The marks are where it looks at the ${law?'law':'song'}.</p>
+  <div id="sung">${block(ran.song)}</div><svg id="score" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true">${ran.looks.map(([s,p])=>`<path d="M${s/end*1000} 0v${34-Math.min(26,p*3)}" stroke="#ffb14a" stroke-width="2" opacity=".7"/>`).join('')}</svg>
+  <input type="range" id="step" min="0" max="${end}" value="${ran.looks[0]?.[0]||0}" aria-label="Step"><div class="row"><button data-by="-1">One back</button><button data-by="1">One on</button><button data-by="look">Next look at the ${law?'law':'song'}</button></div><div id="one" aria-live="polite"></div>`;
+  $('step').oninput=()=>{cancelAnimationFrame(tick);tick=requestAnimationFrame(one)};one()}
+// trees as the machine has them: a dot is empty, a line is something inside, and a word is a piece that can be sung
+function tree(t){
+  const wide=t=>t===null?26:typeof t==='string'?Math.max(30,t.length*8+10):t.length?Math.max(22,t.reduce((n,x)=>n+wide(x),0)):22;let o='',deep=0;
+  const put=(t,x,y)=>{const w=wide(t),m=x+w/2;deep=Math.max(deep,y);
+    if(t===null)o+=`<text x="${m}" y="${y+5}" text-anchor="middle" fill="#c9a9d8" font-size="16">…</text>`;
+    else if(typeof t==='string')o+=`<text x="${m}" y="${y+5}" text-anchor="middle" fill="#ffb14a" font-size="15">${esc(t)}</text>`;
+    else{let k=x+(w-t.reduce((n,c)=>n+wide(c),0))/2;for(const c of t){const q=wide(c);o+=`<path d="M${m} ${y}L${k+q/2} ${y+24}" stroke="#63486f" stroke-width="2"/>`;put(c,k,y+32);k+=q}o+=`<circle cx="${m}" cy="${y}" r="4" fill="#f1e6dc"/>`}};
+  put(t,0,10);const w=wide(t);return`<svg viewBox="0 0 ${w} ${deep+16}" style="width:min(100%,${w}px)" aria-hidden="true">${o}</svg>`}
+function one(){
+  const n=+$('step').value,s=ask({do:'step',tried,run,at:n}),seen=ran.looks.findLast(l=>l[0]<=n),p=seen&&ran.pieces[seen[1]],here=seen?.[0]===n;
+  $('sung').querySelectorAll('.p').forEach(b=>b.classList.toggle('lit',p!==undefined&&b.dataset.s===p));
+  $('one').innerHTML=`<p>Step ${(n+1).toLocaleString()}. ${here?`It looks at <code>${esc(p)}</code>${s.rule==='leaf'?', and it is empty':s.rule==='stem'?', and it is a single rune':', and it has parts'}.`:STEP[s.rule]}</p><div class="row" style="align-items:flex-start;gap:20px"><div><span class="dim">The program here</span>${tree(s.f)}</div><div><span class="dim">What it is given</span>${tree(s.x)}</div></div>`}
+// a song nobody wrote: runes put together by chance, until one does something here
+function wild(){
+  const any=a=>a[Math.floor(Math.random()*a.length)],N=['leal','leip','peal','lial','lep','mom'],a=()=>any(['ma la','le lom mu',any(N)]),b=()=>any([any(N),`${any(N)} ${any(N)} mu`,`${any(N)} pe mu`]);let s='';
+  for(let i=0;i<60;i++){s=any([()=>`${a()} ${b()} pu`,()=>`${a()} ${b()} pu`,()=>`${a()} ${a()} lu`,()=>`lo ${any(N)} tu`])();if(book().some(p=>p.song===s)||plan?.spells.some(p=>p.song===s))continue;
+    if(ask({do:'try',facing:face,song:s,now:Math.floor(Date.now()/1000)}).why)continue;
+    T=ask({do:'told',tried:true,kinds:[],laws:[]});const d=T.notes.find(n=>n.note==='done');if(d&&changed(d.before,d.after).length)break}
+  $('song').value=s+' ';cost();keep();inside()}
 // a room that was begun keeps the laws and the words it was founded with, whatever the file says now
 function furnish(r){
   room=r;
@@ -175,10 +286,10 @@ function furnish(r){
   ask({do:'begin',room,key:'01'.repeat(32)});first=Object.fromEntries(look().things.map(t=>[t.id,t.kind]));}
 function begin(fresh){
   const old=fresh?null:store.get();furnish(old?.room||file);
-  if(old?.log)try{const r=ask({do:'resume',log:old.log,key:old.key});save={...old,...r};lines=old.lines||[];face=old.face||0;$('song').value=old.song||'';now=look();show();return}catch(e){furnish(file);store.set({...old,broken:true});try{localStorage.setItem(SAVE+'-broken',JSON.stringify(old))}catch{}lines=[{text:/OtherEngine/.test(e.message)?'Your old room was founded on an older engine, which this page no longer has. It is set aside, and this is a new one.':'The old log could not be read. It is set aside, and this is a new room.'}]}
+  if(old?.log)try{const r=ask({do:'resume',log:old.log,key:old.key});save={...old,...r};lines=old.lines||[];sung=false;face=old.face||0;$('song').value=old.song||'';now=look();show();return}catch(e){furnish(file);store.set({...old,broken:true});try{localStorage.setItem(SAVE+'-broken',JSON.stringify(old))}catch{}lines=[{text:/OtherEngine/.test(e.message)?'Your old room was founded on an older engine, which this page no longer has. It is set aside, and this is a new one.':'The old log could not be read. It is set aside, and this is a new room.'}]}
   else lines=[];
   const key=[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,'0')).join('');
-  save={key,room,...ask({do:'begin',room,key})};face=room.facing||0;$('song').value='';lines.push({text:room.enter});now=look();show();keep()}
+  save={key,room,...ask({do:'begin',room,key})};sung=false;face=room.facing||0;$('song').value='';lines.push({text:room.enter});now=look();show();keep()}
 // a space can be like another one: it has the same words for things, except where it has its own
 function like(r){
   const o=r.like&&all[r.like];if(!o)return r;
@@ -197,6 +308,10 @@ async function start(){
   for(const i of['keys','words'])$(i).onclick=e=>e.target.dataset.w&&put(e.target.dataset.w);
   for(const i of['faces','scene'])$(i).onclick=e=>{const g=e.target.closest('[data-id]');if(g){face=+g.dataset.id;show();keep()}};
   const sing=()=>{const s=$('song').value.trim();if(s&&me(now).sings)act({do:'sing',facing:face,song:s},s)};
+  $('watch').onclick=()=>{const s=$('inside');s.hidden=!s.hidden;$('watch').setAttribute('aria-expanded',!s.hidden);$('watch').textContent=s.hidden?'See inside the song':'Close the song';if(!s.hidden)inside()};
+  $('inside').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+    if(d.wild!==undefined)wild();else if(d.rune)built(+d.line,+d.rune);else if(d.run){show1(+d.run);$('run').scrollIntoView({block:'start'})}
+    else if(d.by){const s=$('step'),n=+s.value;s.value=d.by==='look'?(ran.looks.find(l=>l[0]>n)||ran.looks[0]||[0])[0]:n+ +d.by;one()}};
   $('sing').onclick=sing;$('song').onkeydown=e=>{if(e.key==='Enter')sing()};$('song').oninput=()=>{cost();keep()};
   $('rest').onclick=()=>act({do:'rest'});
   $('back').onclick=()=>{$('song').value=$('song').value.trim().split(/\s+/).slice(0,-1).join(' ');cost();keep()};

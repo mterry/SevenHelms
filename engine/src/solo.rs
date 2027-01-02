@@ -3,11 +3,12 @@
 
 use crate::log;
 use crate::space::{Deed, Founding, Space, Start};
+use crate::watch::Seen;
 use crate::world::{Id, Ways, World};
 use ed25519_dalek::SigningKey;
 use serde_json::{Value, json};
 
-pub struct Solo { key: SigningKey, pub space: Space, pub log: Vec<u8> }
+pub struct Solo { key: SigningKey, pub space: Space, pub log: Vec<u8>, seen: Option<Seen>, tried: Option<Seen> }
 
 pub fn hex(b: &[u8]) -> String { b.iter().map(|b| format!("{b:02x}")).collect() }
 pub fn unhex(s: &str) -> Option<Vec<u8>> {
@@ -55,13 +56,13 @@ impl Solo {
     pub fn begin(room: &Value, key: SigningKey) -> Result<Solo, String> {
         let written = Space::plan(&founding(room, &key)?);
         let space = Space::found(&written).map_err(|e| format!("{e:?}"))?;
-        Ok(Solo { key, space, log: log::record(&written) })
+        Ok(Solo { key, space, log: log::record(&written), seen: None, tried: None })
     }
     /// Lives a log again. What was never finished at its end is left off.
     pub fn resume(log: &[u8], key: SigningKey) -> Result<Solo, String> {
         let (space, end) = log::replay(log).map_err(|e| format!("{e:?}"))?;
         if !space.singers.contains_key(key.verifying_key().as_bytes()) { return Err("nobody here has that key".into()) }
-        Ok(Solo { key, space, log: log[..end].to_vec() })
+        Ok(Solo { key, space, log: log[..end].to_vec(), seen: None, tried: None })
     }
     pub fn me(&self) -> Id { self.space.singers[self.key.verifying_key().as_bytes()].id }
     /// Does one thing, as a turn of its own. `now` is the clock in seconds since 1970; one that was set back doesn't stop anything.
@@ -73,6 +74,19 @@ impl Solo {
         let record = log::record(&turn);
         self.log.extend(&record);
         Ok((done[0].2.as_ref().err().map(|w| w.to_string()), record))
+    }
+    /// The same, with everything that happens inside noted down. Only the noting is extra: the world comes out the same.
+    pub fn act_seen(&mut self, now: u64, deed: Deed) -> Result<(Option<String>, Vec<u8>), String> {
+        let (me, before) = (self.me(), (self.space.world.things.clone(), self.space.world.words.clone()));
+        let (faced, song) = match &deed { Deed::Sing { faced, song } => (*faced, Some(song.clone())), Deed::Rest => (0, None) };
+        self.space.world.notes = Some(vec![]);
+        let done = self.act(now, deed);
+        let world = self.space.world.clone();
+        self.space.world.notes = None;
+        self.space.tidy();
+        let done = done?;
+        self.seen = Some(Seen::new(world, before, me, faced, song, done.0.clone(), hex(&self.space.state())));
+        Ok(done)
     }
 }
 
@@ -90,18 +104,34 @@ fn one(at: &mut Option<Solo>, asked: &str) -> Result<Value, String> {
         _ => {}
     }
     let s = at.as_mut().ok_or("nothing has begun")?;
+    let all = |k: &str| q[k].as_array().into_iter().flatten().filter_map(|k| k.as_str().map(String::from)).collect::<Vec<_>>();
     let (me, faced, song) = (s.me(), num(&q, "facing")?, q["song"].as_str().unwrap_or(""));
     Ok(match what {
         "sing" | "rest" => {
             let deed = if what == "rest" { Deed::Rest } else { Deed::Sing { faced, song: song.into() } };
-            let (why, record) = s.act(num(&q, "now")?, deed)?;
+            let (why, record) = if q["watch"] == true { s.act_seen(num(&q, "now")?, deed)? } else { s.act(num(&q, "now")?, deed)? };
             json!({ "why": why, "add": hex(&record), "turns": s.space.turns, "state": hex(&s.space.state()) })
         }
         "look" => {
-            let kinds: Vec<String> = q["kinds"].as_array().into_iter().flatten().filter_map(|k| k.as_str().map(String::from)).collect();
-            facts(&mut s.space.world, me, &kinds)
+            facts(&mut s.space.world, me, &all("kinds"))
         }
         "price" => json!({ "breath": s.space.world.price(me, faced, song) }),
+        // the same song in a copy of this world, so nothing here changes
+        "try" => {
+            let mut copy = Solo { key: s.key.clone(), space: s.space.clone(), log: vec![], seen: None, tried: None };
+            let (why, _) = copy.act_seen(num(&q, "now")?, Deed::Sing { faced, song: song.into() })?;
+            s.tried = copy.seen;
+            json!({ "why": why, "turns": copy.space.turns, "state": hex(&copy.space.state()) })
+        }
+        // what was noted of the last song that was watched, or tried: all of it, then one run of the machine, then one step of that run
+        "told" | "steps" | "step" => {
+            let w = if q["tried"] == true { &mut s.tried } else { &mut s.seen }.as_mut().ok_or("nothing was watched")?;
+            match what {
+                "told" => w.told(&all("kinds"), &all("laws")),
+                "steps" => w.steps(num(&q, "run")? as usize).ok_or("there is no such run")?,
+                _ => w.step(num(&q, "run")? as usize, num(&q, "at")?).ok_or("there is no such step")?,
+            }
+        }
         // whether the log alone leads to the same world, lived from the start
         "check" => { let (again, _) = log::replay(&s.log).map_err(|e| format!("{e:?}"))?; json!({ "same": again.state() == s.space.state(), "turns": again.turns, "state": hex(&again.state()), "bytes": s.log.len() }) }
         _ => return Err(format!("there is nothing called {what}")),

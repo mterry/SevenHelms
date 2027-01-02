@@ -211,9 +211,11 @@ impl Space {
         self.world.turn();
         self.turns += 1;
         self.last = fingerprint(payload);
-        if self.world.trees.len() > SWEEP { self.sweep() }
+        if self.world.notes.is_none() { self.tidy() }
         Ok(done)
     }
+    /// Sweeps when there is enough to sweep.
+    pub fn tidy(&mut self) { if self.world.trees.len() > SWEEP { self.sweep() } }
     /// Keeps only the trees the world still uses. Nothing anyone can notice changes.
     pub fn sweep(&mut self) {
         let mut w = Writer::default();

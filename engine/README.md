@@ -22,12 +22,17 @@ Materials are the same. Mud is water that holds a stone (`leal leip mu`), a plan
 | `src/space.rs` | Foundings and turns, and checking them |
 | `src/log.rs` | The log as bytes and as a file, and living it again |
 | `src/sign.rs` | Signatures |
+| `src/watch.rs` | What someone looking inside a song is shown: how it was read, each step, each law asked, what changed |
 | `src/solo.rs`, `src/web.rs` | One person playing alone, and the door a browser uses |
 | `core/` | The model of the language in Python, and the script that records what it does |
 
 ## Use cases
 
 Each file in `cases/` is one thing a person should be able to do: the space it happens in, and the spells that do it, with what each costs and leaves behind. `tests/cases.rs` plays it, and the page shows the same file as a list of things to try. A song that works is written in the player's spell book. A new use case is a new file, and the old ones keep being played, so the world grows without starting again.
+
+## Inside a song
+
+"See inside the song" on the page takes any song apart: the runes as they are read, every step of the machine, what the song asked for, each law that was asked and what it said, and what changed. While you write, the song runs in a copy of the world, and after you sing, it shows what was noted while the real one ran. The engine only notes things down when asked to. `tests/watch.rs` checks that noting changes no world and no cost, and that every step paid for is one that is shown. The lines of the story are written beforehand in the room's file, and are picked by what changed.
 
 ## Standards
 
