@@ -582,6 +582,42 @@ def or_lets_more_through_and_neither_does_not():
     x=lambda s:exact(assemble(f'pi {s} mu me la mu'))
     assert x('ma')==0<x('peal')<x('peal leip mu') and x('peal leal li')==x('peal') and x('le pe li la')>x('le pe mu la') and x('le la')==x('le')
     assert exact(assemble('pi peal mu pi peal mu me la mu mu'))==x('peal')          # saying it twice adds nothing
+@test
+def a_sanctuary_stops_a_strangers_fire_and_not_a_blade():
+    def dead(how):
+        w,r=room(HAVEN,BURN,DIE1,DIE2,DIE3); a=person(w,r); b=person(w,r,le=1); w.add(r,pe=3)
+        w.strike(a,b) if how=='blade' else w.sing(a,b,'le lom mu peal mu') if how=='fire' else w.sing(b,b,'lo peal mu'); assert w.t[b].song==(w.t[b].q['le']>0); return not w.t[b].song
+    assert not dead('fire') and dead('blade') and dead('own')
+@test
+def opening_a_space_has_one_price_and_it_is_the_new_space_s_room():
+    for song in('ma la mom pu','ma la mo pu'):           # a way beside this space, and a space inside it
+        w,r=room(); w.opening=128; w.free=False; a=person(w,r); x=w.add(r,le=2); tot=w.breath(); b=w.t[a].q['pe']
+        assert w.sing(a,x,song),w.why
+        n=[i for i,t in w.t.items() if t.place and i!=r]; assert len(n)==1,(song,n); q=w.t[n[0]].q; assert q['te']==128==q['pe'] and b-w.t[a].q['pe'] in range(128,132) and w.breath()==tot,(song,q,b-w.t[a].q['pe'])
+        before=w.t[a].q['pe']; assert before<128 and not w.sing(a,x,'ma la mom pu') and w.why=='not enough breath' and w.breath()==tot and w.t[a].q['pe']>before-5 and sum(t.place for t in w.t.values())==2
+    w,r=room('pi ma la mom pu mu me la mu mi mu'); w.opening=128; w.free=False; a=person(w,r); tot=w.breath(); assert not w.sing(a,a,'ma la mom pu') and w.why=='refused' and w.t[a].q['pe']>190 and w.breath()==tot      # refused, and the price comes back
+@test
+def a_law_that_opens_a_way_has_the_space_pay():
+    for air in(4000,50):
+        w=World(); r=w.place(air); assert w.law(r,'pi peal leal pu mu ma la mom pu mu mi mu'); w.opening=128; a=person(w,r); f=w.add(r,pe=1); tot=w.breath(); assert w.sing(a,f,'peal leal pu') and w.t[a].q['pe']>160 and w.breath()==tot
+        assert bool(w.t[r].joined)==(air==4000)
+@test
+def laws_take_up_room():
+    w,r=room(); w.opening=128; w.free=False; w.t[r].q['te']=40; a=person(w,r); L1='pi le peal mu mu peal le le pa pa mu lu mu mi mu'; n=runes(assemble(L1[:-6])); assert n==19
+    assert w.law(r,L1) and w.sing(a,a,'pi peal leal pu mu me la mu mi mu'); left=40-sum(runes(x[0]) for x in w.t[r].rules); assert 0<left<19
+    p=len(w.t[r].rules); assert not w.sing(a,a,L1.replace('pa pa','pa ta')) and w.why=='no room for more laws' and not w.law(r,L1.replace('pa pa','pa ta')) and len(w.t[r].rules)==p
+    assert w.sing(a,a,'lo '+L1[:-6]+' mu'),w.why                            # a person carries words as before
+    w.t[r].q['te']+=19-left; assert w.sing(a,a,L1.replace('pa pa','pa ta'))
+@test
+def more_room_costs_a_breath_each():
+    for on,song in(('a','lo te pa ti pa ti mu'),('r','mo te pa ti mu')):
+        w,r=room(); w.free=False; a=person(w,r); i=dict(a=a,r=r)[on]; w.t[a].q['te']=300; tot=w.breath(); had=w.t[i].q['te']; b=w.t[a].q['pe']; ok=w.sing(a,a,song); new=w.t[i].q['te']-had; assert ok and w.breath()==tot and b-w.t[a].q['pe'] in range(new,new+4) and new>0,(on,w.why,new,b-w.t[a].q['pe'])
+@test
+def spaces_grow_with_time_and_wake_nobody():
+    w,r=room('pi ma te mu mu ma la leip pu mu mi mu'); a=person(w,r); d=w.place(5); w.grows=10; st=[(w.t[i].q['te'],len(w.t)) for i in(r,d)]; te=w.t[a].q['te']
+    for k in range(35): w.turn()
+    assert [(w.t[i].q['te'],len(w.t)) for i in(r,d)]==[(x+3,n) for x,n in st] and w.t[a].q['te']==te
+    w.grows=0; w.turn(); assert w.t[d].q['te']==st[1][0]+3
 if __name__=='__main__':
     from multiprocessing import Pool
     want=[k for k,f in enumerate(T) if not [a for a in sys.argv[1:] if a!='calls'] or any(a in f.__name__ for a in sys.argv[1:])]

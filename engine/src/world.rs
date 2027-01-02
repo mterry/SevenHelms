@@ -68,7 +68,7 @@ impl Event {
 
 /// Why nothing happened.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Why { NoSong, Fizzled(crate::song::Fizzle), OutOfBreath, NoAnswer, CantBe, WordTaken, Refused, NothingThere, NotYours, NotEnough, NotEnoughBreath, HasBreath, NeverBecomes, NoneToGive, Itself, Nowhere, NoWay, Held, NoRefusingTime, NeverHappened, TooFar, NotAPlace, OnlyPlacesGuard, LawsHold, NoSuchWords, NobodyToGiveTo }
+pub enum Why { NoSong, Fizzled(crate::song::Fizzle), OutOfBreath, NoAnswer, CantBe, WordTaken, Refused, NothingThere, NotYours, NotEnough, NotEnoughBreath, HasBreath, NeverBecomes, NoneToGive, Itself, Nowhere, NoWay, Held, NoRefusingTime, NeverHappened, TooFar, NotAPlace, OnlyPlacesGuard, LawsHold, NoSuchWords, NobodyToGiveTo, NoRoom }
 
 impl std::fmt::Display for Why {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
@@ -99,6 +99,7 @@ impl std::fmt::Display for Why {
             Why::LawsHold => "a place's laws hold",
             Why::NoSuchWords => "no such words there",
             Why::NobodyToGiveTo => "a place has nobody to give it to",
+            Why::NoRoom => "no room for more laws",
         })
     }
 }
@@ -122,9 +123,9 @@ struct By<'a> { pays: Id, doer: Id, law: bool, rule: Option<(Id, &'a Rule)>, cau
 #[derive(Clone)]
 struct Answer { from: Id, rule: Rule, asked: Option<Vec<Request>>, steps: u64, pays: Id, law: bool, did: Id, tried: Event, doer: Id, known: Vec<Tree> }
 
-/// Whoever is singing now: what they have paid in steps, and the most they can.
+/// Whoever is singing now: what they have paid in steps, and the most they can. `given` is whole breaths the song asked for, and they are in `spent` too.
 #[derive(Clone, Copy)]
-struct Singer { id: Id, spent: u64, purse: u64 }
+struct Singer { id: Id, spent: u64, purse: u64, given: u64 }
 impl Singer { fn over(&self) -> bool { self.spent > self.purse } }
 
 /// What a run was shown, and which thing each short number in it meant.
@@ -141,10 +142,15 @@ pub struct Ways {
     pub guard: bool,
     /// Songs cost no breath. Only for tests.
     pub free: bool,
+    /// What it costs in breath to open a space. The new one begins with that much breath, and with that much room for laws.
+    /// If it is 0, spaces are free and hold any number of laws.
+    pub opening: u64,
+    /// Every so many turns each space gains room for one more rune of law. Never, if it is 0.
+    pub grows: u64,
 }
 
 #[derive(Clone)]
-pub struct World { pub trees: Trees, pub core: Core, pub ways: Ways, pub things: BTreeMap<Id, Thing>, pub next: Id, pub words: Words, pub steps: u64, late: u64, heard: u64, answers: Vec<Answer>, answering: bool, singer: Option<Singer>,
+pub struct World { pub trees: Trees, pub core: Core, pub ways: Ways, pub things: BTreeMap<Id, Thing>, pub next: Id, pub words: Words, grown: u64, pub steps: u64, late: u64, heard: u64, answers: Vec<Answer>, answering: bool, singer: Option<Singer>,
     /// What happened inside, in order, if someone is watching. It changes nothing and is never written down.
     pub notes: Option<Vec<Note>> }
 
@@ -170,8 +176,8 @@ pub enum Note {
     Late { at: Id, song: Tree },
     /// The engine asked its own programs something else: what wakes a new law, or whether a deed was really done.
     Checked { steps: u64 },
-    /// The song was paid for, in steps, and this is the world after it.
-    Paid { steps: u64, why: Option<Why>, after: Things },
+    /// The song was paid for, in steps and in whole breaths it asked for, and this is the world after it.
+    Paid { steps: u64, given: u64, why: Option<Why>, after: Things },
     /// The song is over, and a moment passes.
     Time,
 }
@@ -197,7 +203,7 @@ impl World {
         let mut trees = Trees::default();
         let core = Core::load(&mut trees);
         let words = core.signs.words(&mut trees);
-        World { trees, core, ways, things: BTreeMap::new(), next: 1, words, steps: 0, late: 0, heard: 0, answers: vec![], answering: false, singer: None, notes: None }
+        World { trees, core, ways, things: BTreeMap::new(), next: 1, words, grown: 0, steps: 0, late: 0, heard: 0, answers: vec![], answering: false, singer: None, notes: None }
     }
     pub fn add(&mut self, at: Id, song: bool, q: [u64; 4]) -> Id {
         let i = self.next;
@@ -211,6 +217,27 @@ impl World {
         self.thing(i).place = true;
         i
     }
+    /// Breath that goes from whoever pays to something else, a whole breath at a time.
+    fn spend(&mut self, by: Id, to: Id, n: u64) -> Result<(), Why> {
+        let b = self.thing(by);
+        b.q[BREATH] = b.q[BREATH].checked_sub(n).ok_or(Why::NotEnoughBreath)?;
+        self.thing(to).q[BREATH] += n;
+        if let Some(s) = self.singer.as_mut().filter(|s| s.id == by) { s.spent += n * UNIT; s.given += n }
+        Ok(())
+    }
+    /// A thing becomes a space. Whoever opens it pays for the room in it, and the breath is there from then on.
+    /// A founder pays nothing, and gets no more than the founding says.
+    fn open(&mut self, i: Id, by: Id, founding: bool) -> Result<(), Why> {
+        if self.things[&i].place || founding { self.thing(i).place = true; return Ok(()) }
+        let n = self.ways.opening;
+        self.spend(by, i, n)?;
+        let t = self.thing(i);
+        t.q[REST] += n;
+        t.place = true;
+        Ok(())
+    }
+    /// How much of a space's room its laws take: one for every rune.
+    pub fn filled(&self, i: Id) -> u64 { self.things[&i].rules.iter().map(|r| self.core.signs.length(&self.trees, r.song)).sum() }
     pub fn breath(&self) -> u64 { self.things.values().map(|t| t.q[BREATH]).sum() }
     /// Two places, side by side.
     pub fn join(&mut self, a: Id, b: Id) {
@@ -386,6 +413,7 @@ impl World {
         let By { pays: by, doer, law, rule, cause, known, .. } = b;
         let (mut ev, mut made, mut stack, mut called) = (vec![], 0, vec![], vec![]);
         let here = if law { by } else { self.scope(by)[0] };
+        let founding = law && cause.is_none();
         let signs = self.core.signs.clone();
         const SONG: usize = 4;
         const STILL: usize = 5;
@@ -457,6 +485,8 @@ impl World {
                     if waits_for == 5 && self.refuses(r.q) { return Err(Why::NoRefusingTime) }
                     // or two lines that guard each other could never be broken
                     if waits_for == 8 && self.refuses(r.q) && !self.things[&i].place { return Err(Why::OnlyPlacesGuard) }
+                    let t = &self.things[&i];
+                    if t.place && self.ways.opening > 0 && self.filled(i) + signs.length(&self.trees, r.q) > t.q[REST] { return Err(Why::NoRoom) }
                     // what a place's founder adds isn't judged
                     let e = Event::Took { x: i, words: r.q };
                     if (rule.is_some() || !law) && self.barred(e.clone(), i, b) { *held = true; continue }
@@ -467,7 +497,7 @@ impl World {
                 }
                 LEAST => match k.unwrap() {
                     STILL => self.thing(i).busy = false,
-                    PLACE => self.thing(i).place = true,
+                    PLACE => self.open(i, by, founding)?,
                     SONG => if !self.things[&i].song { self.thing(i).song = true; ev.push(Event::changed(i)) },
                     k => {
                         let has = self.things[&i].q[k];
@@ -476,6 +506,8 @@ impl World {
                                 let b = self.thing(by);
                                 b.q[BREATH] = b.q[BREATH].checked_sub(n - has).ok_or(Why::NotEnoughBreath)?;
                             }
+                            // room is bought, one breath for one. A space keeps what its own room cost
+                            if k == REST && !founding { let to = if self.things[&i].place { i } else { here }; self.spend(by, to, n - has)? }
                             self.thing(i).q[k] = n;
                             ev.push(Event::changed(i));
                         }
@@ -527,7 +559,8 @@ impl World {
                     if !before.0.contains_key(&i) {
                         // a new place lies beside this one, not in it
                         let at = self.things[&here].at;
-                        (self.thing(i).at, self.thing(i).place) = (at, true);
+                        self.thing(i).at = at;
+                        self.open(i, by, founding)?;
                     } else if !self.things[&i].place { return Err(Why::NotAPlace) }
                     self.join(here, i);
                     ev.extend(Event::at_both_ends(here, i));
@@ -554,10 +587,7 @@ impl World {
                     let e = Event::Rubbed { by: j, x: i, words: r.q };
                     if self.barred(e.clone(), i, b) { *held = true; continue }
                     let n = self.core.signs.length(&self.trees, r.q);
-                    let t = self.thing(by);
-                    t.q[BREATH] = t.q[BREATH].checked_sub(n).ok_or(Why::NotEnoughBreath)?;
-                    self.thing(here).q[BREATH] += n;
-                    if let Some(s) = self.singer.as_mut().filter(|s| s.id == by) { s.spent += n * UNIT }
+                    self.spend(by, here, n)?;
                     self.thing(i).rules.remove(at);
                     ev.extend([e, Event::changed(i)]);
                 }
@@ -781,7 +811,7 @@ impl World {
         self.answers.clear();
         // a song is paid whole, with every law it wakes, or it doesn't happen
         let purse = if self.ways.free { u64::MAX } else { (self.things[&me].q[BREATH] + 1) * UNIT - owe - 1 };
-        self.singer = Some(Singer { id: me, spent: 0, purse });
+        self.singer = Some(Singer { id: me, spent: 0, purse, given: 0 });
         let mut sung = (|| {
             for line in lines {
                 let here = self.scope(me)[0];
@@ -816,12 +846,12 @@ impl World {
             self.thing(me).owe = owe;
             self.pay(Some(me), if over { purse } else { owed + self.late });
             let steps = if over { purse } else { owed + self.late };
-            if self.notes.is_some() { let after = self.things.clone(); self.note(Note::Paid { steps, after, why: Some(if over { Why::OutOfBreath } else { why.clone() }) }) }
+            if self.notes.is_some() { let after = self.things.clone(); self.note(Note::Paid { steps, given: 0, after, why: Some(if over { Why::OutOfBreath } else { why.clone() }) }) }
             self.thing(me).busy = true;
             self.answer();
             return Err(if over { Why::OutOfBreath } else { why });
         }
-        if self.notes.is_some() { let after = self.things.clone(); self.note(Note::Paid { steps: singer.map_or(0, |s| s.spent), why: held.then_some(Why::Held), after }) }
+        if self.notes.is_some() { let after = self.things.clone(); self.note(Note::Paid { steps: singer.map_or(0, |s| s.spent - s.given * UNIT), given: singer.map_or(0, |s| s.given), why: held.then_some(Why::Held), after }) }
         self.answer();
         if held { Err(Why::Held) } else { Ok(()) }
     }
@@ -854,6 +884,14 @@ impl World {
     /// Time passes over everything here.
     pub fn turn(&mut self) {
         self.note(Note::Time);
+        // room grows with time alone, and wakes nothing, or every space would wake everyone at once
+        if self.ways.grows > 0 {
+            self.grown += 1;
+            if self.grown >= self.ways.grows {
+                self.grown = 0;
+                for t in self.things.values_mut().filter(|t| t.place) { t.q[REST] += 1 }
+            }
+        }
         let still: Vec<(Id, bool)> = self.things.iter_mut().map(|(i, t)| (*i, !std::mem::take(&mut t.busy))).collect();
         for (x, still) in still {
             self.settle(vec![Event::Time { x, still }], None, 0);
@@ -865,7 +903,7 @@ impl World {
 
     /// Everything that can make a difference later, written the one right way.
     pub fn write(&self, w: &mut Writer) {
-        w.list(4).num(self.ways.calling as u64 | (self.ways.guard as u64) << 1 | (self.ways.free as u64) << 2).num(self.next);
+        w.list(7).num(self.ways.calling as u64 | (self.ways.guard as u64) << 1 | (self.ways.free as u64) << 2).num(self.ways.opening).num(self.ways.grows).num(self.grown).num(self.next);
         w.list(self.words.len());
         for (name, t) in &self.words { w.list(2).text(name); self.trees.lines(*t).write(w) }
         w.list(self.things.len());
@@ -883,10 +921,11 @@ impl World {
         }
     }
     pub fn from(r: &mut Reader) -> Result<World, Bad> {
-        r.exactly(4)?;
+        r.exactly(7)?;
         let ways = r.num()?;
         if ways > 7 { return Err(Bad::Wrong) }
-        let mut w = World::new(Ways { calling: ways & 1 > 0, guard: ways & 2 > 0, free: ways & 4 > 0 });
+        let mut w = World::new(Ways { calling: ways & 1 > 0, guard: ways & 2 > 0, free: ways & 4 > 0, opening: r.num()?, grows: r.num()? });
+        w.grown = r.num()?;
         w.next = r.num()?;
         w.words.clear();
         let mut last = String::new();

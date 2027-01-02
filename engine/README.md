@@ -26,6 +26,12 @@ Materials are the same. Mud is water that holds a stone (`leal leip mu`), a plan
 | `src/solo.rs`, `src/web.rs` | One person playing alone, and the door a browser uses |
 | `core/` | The model of the language in Python, and the script that records what it does |
 
+## What a space costs
+
+Opening a space takes one price, `opening` in the room's file: 128 breath here, out of a new singer's 200. All of it goes into the new space, as its breath and as its room for laws. Every rune of a law takes one of that room. The price is meant to hold the laws a new space needs in a world without any (rest, burning, no new laws, no new ways: about 90 runes) and one or two more. More room can be bought, one breath for one, and every `grows` turns each space gains one by itself. Halls that people built on for generations gained about 50 runes of law a generation, so an old place has room for its layers. When a space's own law opens a way, that space pays.
+
+Where `opening` is 0, spaces are free and hold any number of laws.
+
 ## Use cases
 
 Each file in `cases/` is one thing a person should be able to do: the space it happens in, and the spells that do it, with what each costs and leaves behind. `tests/cases.rs` plays it, and the page shows the same file as a list of things to try. A song that works is written in the player's spell book. A new use case is a new file, and the old ones keep being played, so the world grows without starting again.

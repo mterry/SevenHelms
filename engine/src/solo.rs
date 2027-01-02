@@ -26,7 +26,7 @@ pub fn founding(room: &Value, key: &SigningKey) -> Result<Founding, String> {
     let list = |k: &str| room[k].as_array().cloned().unwrap_or_default();
     let me = *key.verifying_key().as_bytes();
     Ok(Founding {
-        ways: Ways { calling: room["calling"] == true, guard: room["guard"] == true, free: false },
+        ways: Ways { calling: room["calling"] == true, guard: room["guard"] == true, free: false, opening: num(room, "opening")?, grows: num(room, "grows")? },
         things: list("things").iter().map(|t| Ok(Start { at: num(t, "in")?, q: [num(t, "form")?, num(t, "breath")?, num(t, "rest")?, num(t, "time")?], sings: t["sings"] == true, place: t["place"] == true })).collect::<Result<_, String>>()?,
         joined: list("joined").iter().map(|j| Some((j[0].as_u64()?, j[1].as_u64()?))).collect::<Option<_>>().ok_or("joined should be pairs of places")?,
         lines: list("laws").iter().map(|l| Ok((1, num(l, "facing")?.max(1), l["song"].as_str().ok_or("a law needs a song")?.into()))).collect::<Result<_, String>>()?,
@@ -44,8 +44,9 @@ pub fn facts(w: &mut World, me: Id, kinds: &[String]) -> Value {
         let kind = kinds.iter().position(|k| w.ask(me, i, k) == Ok(true));
         let t = &w.things[&i];
         let seen = t.did.iter().filter(|d| w.core.signs.seen(&w.trees, **d).is_some()).count();
+        let filled = if t.place { w.filled(i) } else { 0 };
         json!({
-            "id": i, "kind": kind, "in": t.at, "beside": beside.contains(&i), "sings": t.song, "place": t.place,
+            "filled": filled, "id": i, "kind": kind, "in": t.at, "beside": beside.contains(&i), "sings": t.song, "place": t.place,
             "form": t.q[0], "breath": t.q[1], "rest": t.q[2], "time": t.q[3], "songs": t.rules.len(), "deeds": t.did.len() - seen, "seen": seen,
         })
     }).collect();
