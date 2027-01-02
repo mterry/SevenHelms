@@ -42,6 +42,10 @@ class Thing:
     def __init__(s,at,song=False,**q): s.at=at; s.q={k:q.get(k,0) for k in Q}; s.song=song; s.rules=[]; s.busy=True; s.joined=[]; s.did=[]; s.borne=[]; s.place=False
 CALLING='calls' in sys.argv
 class World:
+    opening=0                                           # what opening a space costs, in breath. All of it goes into the new space, and is its room. At 0 spaces are free, and hold any number of laws
+    grows=0                                             # every so many turns each space gains one more room. At 0 none does
+    grown=0                                             # turns since they last did
+    founding=False
     def __init__(s,calls=CALLING): s.core=(SING_CALLS,RULE_CALLS) if calls else (SING,RULE); s.t={}; s.next=1; s.words={w:assemble(d) for w,d in WORDS.items()}; s.steps=0; s.why=''; s.free=False; s.guard=False; s.late=0; s.tries=[]; s.answering=False; s.singer=None; s.spent=0; s.purse=float('inf'); s.check=False; s.root=None; s.log=[]; s.heard=0
     def add(s,at,song=False,did=(),**q):
         """did is what it is born remembering. Only whoever keeps the space can give that: no request a song makes reaches it."""
@@ -50,6 +54,21 @@ class World:
     def join(s,a,b):
         for x,y in((a,b),(b,a)):
             if x!=y and y not in s.t[x].joined: s.t[x].joined.append(y)
+    def buy(s,by,i,n,here):
+        """Room for breath costs as much breath as it holds. For a space the breath goes into it, and for anything else to the space the song is in."""
+        if not n or s.founding: return True
+        if s.t[by].q['pe']<n: return False
+        if by==s.singer: s.spent+=n*UNIT
+        s.t[by].q['pe']-=n; s.t[i if s.t[i].place else here].q['pe']+=n; return True
+    def open(s,by,i,here):
+        """A new way, or a space inside this one: one price."""
+        t=s.t[i]
+        if t.place: return True
+        t.place=True
+        if s.founding: return True
+        if not s.buy(by,i,s.opening,here): return False
+        t.q['te']+=s.opening; return True
+    def full(s,i,q): return bool(s.opening) and sum(runes(r[0]) for r in s.t[i].rules)+runes(q)>s.t[i].q['te']      # a law takes up room, one for each of its runes
     def breath(s): return sum(t.q['pe'] for t in s.t.values())
     def alive(s,i): return bool(s.t[i].song)            # it can sing. Why it can't is a law's business
     def state(s): return repr([(i,t.at,sorted(t.q.items()),t.song,len(t.rules)) for i,t in s.t.items()])
@@ -128,16 +147,20 @@ class World:
                 k=s.key(q,by)
                 if k==5 and refuses(q): return undo('nobody can refuse time')
                 if k==8 and refuses(q) and not t.place: return undo('only a place can guard words')      # or two lines that guard each other could never be broken
+                if t.place and s.full(i,q): return undo('no room for more laws')
                 if (rule or not law) and s.barred(i,None,by,9,doer,q,rule=rule): s.why='held'; continue      # what a place's founder adds is not judged
                 t.rules.append((q,doer if doer in s.t else by,k)); ev+=[(9,i,q),(2,i,0)]
             elif op=='least':
                 if k=='ti': t.busy=False; continue
-                if k=='mo': t.place=True; continue
+                if k=='mo':
+                    if not s.open(by,i,here): return undo('not enough breath')
+                    continue
                 if k=='me':
                     if not t.song: t.song=True; ev.append((2,i,0))
                     continue
                 if t.q[k]<n:
                     d=n-t.q[k]
+                    if k=='te' and not s.buy(by,i,d,here): return undo('not enough breath')
                     if k=='pe':
                         if s.t[by].q['pe']<d: return undo('not enough breath')
                         s.t[by].q['pe']-=d
@@ -173,7 +196,7 @@ class World:
                 if i==here: return undo('a place is already itself')
                 if i in snap[0] and not t.place: return undo('only places can be joined')
                 if i not in snap[0]: t.at=s.t[here].at      # a new place lies beside this one, not in it
-                if i not in snap[0]: t.place=True
+                if i not in snap[0] and not s.open(by,i,here): return undo('not enough breath')
                 s.join(here,i); ev+=[(2,i,0,here),(2,here,0,i)]
             elif op=='part':
                 if i in s.t[here].joined: s.t[here].joined.remove(i); s.t[i].joined.remove(here); ev+=[(2,i,0,here),(2,here,0,i)]
@@ -330,10 +353,16 @@ class World:
         """A founder's line: sung by the place itself, before anyone is there to pay."""
         s.why=''; r,n=s.go(s.core[0],assemble(song,s.words),s.view(place,place,place,place,place),1<<24)
         if not r: return False
-        ev=s.apply(s.requests(r),place,True); return ev is not None
+        s.founding=True; ev=s.apply(s.requests(r),place,True); s.founding=False; return ev is not None
     def ask(s,me,faced,line):
         r,n=s.go(ASK,assemble(line,s.words),s.view(me,me,me,faced,s.scope(me)[0]),1<<24); return r==L
     def turn(s):
+        if s.grows:
+            s.grown+=1
+            if s.grown>=s.grows:                       # no law hears it, or every space would wake everything in it at once
+                s.grown=0
+                for i in sorted(s.t):
+                    if s.t[i].place: s.t[i].q['te']+=1
         ids=list(s.t); still={i:not s.t[i].busy for i in ids}
         for i in ids: s.t[i].busy=False
         for i in ids:

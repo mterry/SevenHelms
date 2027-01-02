@@ -35,6 +35,7 @@ svg [data-id]{cursor:pointer}
 <h1 id="where">The dark</h1>
 <div id="told" role="log" aria-live="polite"><p>Listening.</p></div>
 <div id="breath"></div><div class="bar"><b id="full"></b></div>
+<p id="room" class="dim"></p>
 <div class="row" id="faces" role="group" aria-label="Who or what you face"></div>
 <div class="row"><input id="song" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Your song" placeholder="Your song, in runes"><button id="back">Undo</button></div>
 <div class="row"><button id="sing" class="main">Sing</button><button id="rest">Rest</button><button id="watch" aria-expanded="false" aria-controls="inside">See inside the song</button></div>
@@ -141,6 +142,7 @@ function show(){
   const m=me(now),rest=m.rest||1;
   $('where').textContent=now.here===1?room.title:room.out||'Out';
   $('breath').textContent=m.sings?`Breath ${m.breath} of ${m.rest}. Body ${m.form}.`:room.telling.dead;
+  const h=thing(now,now.here);$('room').textContent=`This space holds ${h.breath} breath, ${room.opening?h.filled?`and its laws take ${h.filled} of the ${h.rest} runes it has room for.`:`no laws, and room for ${h.rest} runes of them.`:'and any number of laws.'}`;
   $('full').style.width=Math.min(100,m.breath/rest*100)+'%';
   const f=thing(now,face),open=f&&held(f)?f.in:face;      // what a thing holds is listed only while you face it
   const near=now.things.filter(t=>t.id!==now.me&&t.id!==now.here&&(!held(t)||t.in===open&&kind(t)!=='air'));if(!near.some(t=>t.id===face))face=near[0]?.id||0;
@@ -211,8 +213,8 @@ function changed(a,b){
   const A=T.worlds[a],B=T.worlds[b],o=[];
   for(const t of B.things){
     const was=thing(A,t.id),n=called(b,t.id);
-    if(!was){o.push(`New: ${t.beside?'a way to another space':n}. Form ${t.form}, breath ${t.breath}.`);continue}
-    const d=['form','breath','rest','time'].filter(k=>was[k]!==t[k]).map(k=>`${k==='rest'?'room for breath':k} ${was[k]} to ${t[k]}`);
+    if(!was){o.push(`New: ${t.beside?`a way to another space. Breath ${t.breath}, room for ${t.rest} runes of law`:`${n}. Form ${t.form}, breath ${t.breath}`}.`);continue}
+    const d=['form','breath','rest','time'].filter(k=>was[k]!==t[k]).map(k=>`${k==='rest'?t.place?'room for laws':'room for breath':k} ${was[k]} to ${t[k]}`);
     if(was.sings!==t.sings)d.push(t.sings?'it can sing now':'its song is gone');if(was.in!==t.in)d.push('it is somewhere else');if(was.songs!==t.songs)d.push(`lines of words carried ${was.songs} to ${t.songs}`);if(was.deeds+was.seen!==t.deeds+t.seen)d.push('something is remembered of it');
     if(d.length){const k=was.kind!==t.kind&&!t.place?`, now ${at(b,()=>kind(t))}`:'';o.push(`${up(called(a,t.id))}${k}: ${d.join(', ')}.`)}}
   for(const t of A.things)if(!thing(B,t.id))o.push(`${up(called(a,t.id))} is out of sight.`);
@@ -238,7 +240,7 @@ function inside(real){
     else if(n.note==='done'){const c=changed(n.before,n.after);w=n.after;o.push(`<li>${n.why?`None of it happens: ${esc(n.why)}.`:c.length?`${n.held?'What was refused stays as it was. The rest happens':'The engine does all of it'}:<ul>${c.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:n.held?'So it stays as it was.':'Everything was already so, and nothing changes.'}</li>`)}
     else if(n.note==='late')o.push('<li>A law that says more about this had already settled it, so this one does nothing.</li>');
     else if(n.note==='checked')o.push(`<li class="dim">The engine checks the words themselves, in ${n.steps.toLocaleString()} steps.</li>`);
-    else if(n.note==='paid'){const was=me(T.worlds[T.first]),is=me(T.worlds[n.after]);w=n.after;o.push(`<li>${n.why&&n.why!=='something here refuses'?'The song fails, and everything it did is undone. ':''}That was ${n.steps.toLocaleString()} steps. Every 1,024 cost a breath, and what is left over waits for the next song. Your breath goes from ${was.breath} to ${is.breath}.</li>`)}
+    else if(n.note==='paid'){const was=me(T.worlds[T.first]),is=me(T.worlds[n.after]);w=n.after;o.push(`<li>${n.why&&n.why!=='something here refuses'?'The song fails, and everything it did is undone. ':''}That was ${n.steps.toLocaleString()} steps. Every 1,024 cost a breath, and what is left over waits for the next song.${n.given?` And the song asked for ${n.given} breath of its own.`:''} Your breath goes from ${was.breath} to ${is.breath}.</li>`)}
     else if(n.note==='time'){o.push(`<li>${T.song&&!sang?`Nothing runs${T.why?`: ${esc(T.why)}`:''}. `:''}Then a moment passes.</li>`)}}
   quiet();
   $('inside').innerHTML=`<h2>${trying?'How the engine would sing this':'How the engine sang this'}</h2><p><code>${esc(T.song)}</code></p><p class="dim">${trying?'This ran just now in a copy of the world, so nothing here has changed. Change a rune and look again.':'This is what the engine noted while you sang.'} The engine holds no list of songs. Only the lines of the story are written beforehand, and they are picked by what changed.</p><div class="row"><button data-wild>Make up a song for me</button></div>

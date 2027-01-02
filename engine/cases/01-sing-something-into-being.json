@@ -6,7 +6,9 @@
 "out": "A younger dark",
 "like": "throne.json",
 "calling": true,
-"things": [{"place": true}, {"in": 1, "form": 3, "breath": 200, "rest": 200, "sings": true}],
+"opening": 128,
+"grows": 10,
+"things": [{"place": true, "rest": 128}, {"in": 1, "form": 3, "breath": 200, "rest": 200, "sings": true}],
 "you": 2,
 "laws": [],
 "names": {"1": "the dark", "2": "you"},
@@ -36,7 +38,7 @@
 {"name": "Find it again", "song": "leal", "says": "Water. It answers to its name, and no second one comes.", "then": {"leal": 1}},
 {"name": "Light a fire", "song": "ma la peal pu", "says": "Nothing becomes fire.", "then": {"peal": 1}},
 {"name": "Turn water to stone", "song": "le lom mu leip pu", "facing": "leal", "says": "What I face becomes stone.", "then": {"leip": 2, "leal": 0}},
-{"name": "Open a way", "song": "ma la mom pu", "says": "Nothing becomes a space beside this one.", "then": {"leip": 2}},
+{"name": "Open a way", "song": "ma la mom pu", "says": "Nothing becomes a space beside this one. The breath it takes stays in the new space, and is its room for laws.", "costs": 128, "then": {"leip": 2}},
 {"name": "Go through", "song": "lo mom pu", "says": "I become in the space beside.", "then": {"leip": 0, "peal": 0}}
 ]
 }

@@ -41,7 +41,7 @@ pub struct Founding {
 impl Founding {
     pub fn write(&self, core: &Hash) -> Vec<u8> {
         let mut w = Writer::default();
-        w.list(9).num(FORMAT).num(ENGINE).bytes(core).num(self.ways.calling as u64 | (self.ways.guard as u64) << 1);
+        w.list(11).num(FORMAT).num(ENGINE).bytes(core).num(self.ways.calling as u64 | (self.ways.guard as u64) << 1).num(self.ways.opening).num(self.ways.grows);
         w.list(self.things.len());
         for t in &self.things { w.list(4).num(t.at).list(4); for n in t.q { w.num(n); } w.yes(t.sings).yes(t.place); }
         w.list(self.joined.len());
@@ -56,12 +56,14 @@ impl Founding {
     }
     fn read(b: &[u8]) -> Result<(Founding, Hash), No> {
         let mut r = Reader::new(b);
-        r.exactly(9)?;
+        // an older founding has fewer parts, so its version is looked at first
+        let parts = r.list()?;
         if r.num()? != FORMAT || r.num()? != ENGINE { return Err(No::OtherEngine) }
+        if parts != 11 { return Err(Bad::Wrong.into()) }
         let core = r.fixed()?;
         let ways = r.num()?;
         if ways > 3 { return Err(Bad::Wrong.into()) }
-        let mut f = Founding { ways: Ways { calling: ways & 1 > 0, guard: ways & 2 > 0, free: false }, ..Founding::default() };
+        let mut f = Founding { ways: Ways { calling: ways & 1 > 0, guard: ways & 2 > 0, free: false, opening: r.num()?, grows: r.num()? }, ..Founding::default() };
         for _ in 0..r.list()? { r.exactly(4)?; let at = r.num()?; r.exactly(4)?; f.things.push(Start { at, q: [r.num()?, r.num()?, r.num()?, r.num()?], sings: r.yes()?, place: r.yes()? }) }
         for _ in 0..r.list()? { r.exactly(2)?; f.joined.push((r.num()?, r.num()?)) }
         for _ in 0..r.list()? { r.exactly(3)?; f.lines.push((r.num()?, r.num()?, r.text()?.into())) }

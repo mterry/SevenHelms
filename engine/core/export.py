@@ -21,7 +21,7 @@ class Book:
         if k not in s.at: s.at[k]=len(s.trees); s.trees.append([list(r) for r in k])
         return s.at[k]
     def state(s,w):
-        return dict(calls=w.core[0] is SING_CALLS,free=w.free,guard=w.guard,next=w.next,words=[[n,s.tree(t)] for n,t in sorted(w.words.items())],
+        return dict(calls=w.core[0] is SING_CALLS,free=w.free,guard=w.guard,opening=w.opening,grows=w.grows,grown=w.grown,next=w.next,words=[[n,s.tree(t)] for n,t in sorted(w.words.items())],
             things=[[i,t.at or 0,[t.q[k] for k in Q],t.song,[[s.tree(r),by,k] for r,by,k in t.rules],t.busy,list(t.joined),getattr(t,'owe',0),[s.tree(d) for d in t.did],[[s.tree(d),i] for d,i in t.borne],t.place] for i,t in sorted(w.t.items())])
 B=Book()
 def watch(name):
@@ -46,13 +46,14 @@ def songs(R):
     if k<.6: return act()
     if k<.8: return f"pi {act()} mu {act()} mu"+R.choice([' mi mu','',''])
     if k<.9: return f"{R.choice(['leal','le lom mu','lo'])} pi {act()} mu {act()} mu mu"
-    return R.choice(['mo mom mu','mo mom la mu','ma la mom pu','lo mom pu','peal leal pu. leal peal pu','ma la mom pu','ma la mom pu','le lom mu me la pu',test_core.RUB(test_core.CURSE),test_core.ETCH(test_core.CURSE),'le lom mu peal tu','lo le lom mu peal tu lu',test_core.SHOW(test_core.FIRED),f'ma {test_core.SEEN(test_core.FIRED)} pu',f'lo {test_core.SEEN(test_core.CURSE)} pu',test_core.SHOW(test_core.CURSE),'lo pi to ma to mu pu mu me la mu mu',f'lo pi to {test_core.SEEN(test_core.FIRED)} pu mu to po le pa pa mu lu mu mu','le leal mu pi la mu leit mep mu mu','leit lo mu','lo pu','me la','x',''])
+    return R.choice(['mo te pa ti mu','lo te pa ti pa ti mu','ma la mo pu','ma la mo pu','mo mom mu','mo mom la mu','ma la mom pu','lo mom pu','peal leal pu. leal peal pu','ma la mom pu','ma la mom pu','le lom mu me la pu',test_core.RUB(test_core.CURSE),test_core.ETCH(test_core.CURSE),'le lom mu peal tu','lo le lom mu peal tu lu',test_core.SHOW(test_core.FIRED),f'ma {test_core.SEEN(test_core.FIRED)} pu',f'lo {test_core.SEEN(test_core.CURSE)} pu',test_core.SHOW(test_core.CURSE),'lo pi to ma to mu pu mu me la mu mu',f'lo pi to {test_core.SEEN(test_core.FIRED)} pu mu to po le pa pa mu lu mu mu','le leal mu pi la mu leit mep mu mu','leit lo mu','lo pu','me la','x',''])
 def wild(n,seed):
     """Random songs in random rooms: most of them nonsense, because that is what an engine has to survive."""
     R=random.Random(seed); odd={}
     while n>0:
         w=World(R.random()<.3); r=w.place(R.choice([0,50,4000])); w.guard=R.random()<.3
         if R.random()<.5: w.join(r,w.place(100))
+        if R.random()<.5: w.opening,w.grows,w.t[r].q['te']=R.choice([5,40,128]),R.choice([0,1,3]),R.choice([0,40,300])      # spaces that cost something, hold so many laws, and grow
         for l in R.sample([test_core.BURN,test_core.FADE,test_core.DIE1,test_core.DIE2,test_core.DIE3,test_core.REST,'pi lep mom pu mu me la mu mi mu','pi lep me lu mu me la mu mi mu',test_core.NOWAY,test_core.NOTE,test_core.MARK2,test_core.UNRUB,'pi ma ma mi mu lu mu po po ma ma mi mu lu mu pu mu mi mu',test_core.FROZEN,test_core.WITNESS,'pi lep ma to mu pu mu me la mu mi mu','pi ma mi pu mu me la mu mi mu','pi mo mi pu me la mu mu po po mo mi pu me la mu mu pu mu mi mu'],R.randrange(6)): w.law(r,l)
         who=[test_core.person(w,r,le=R.choice([1,3]),pe=R.choice([5,60,200])) for _ in range(2)]
         for _ in range(R.randrange(5)): w.add(r,le=R.choice([0,1,5]),pe=R.choice([0,0,9]),pi=R.choice([0,1]))

@@ -45,7 +45,7 @@ fn the_machine_gives_the_same_answers_in_the_same_steps() {
 fn world(v: &Value, trees: &[Lines]) -> World {
     let mut w = sevenhelms_engine::cbor::Writer::default();
     let yes = |k: &str| v[k].as_bool().unwrap() as u64;
-    w.list(4).num(yes("calls") | yes("guard") << 1 | yes("free") << 2).num(n(&v["next"])).list(all(&v["words"]).len());
+    w.list(7).num(yes("calls") | yes("guard") << 1 | yes("free") << 2).num(n(&v["opening"])).num(n(&v["grows"])).num(n(&v["grown"])).num(n(&v["next"])).list(all(&v["words"]).len());
     for x in all(&v["words"]) { w.list(2).text(x[0].as_str().unwrap()); trees[n(&x[1]) as usize].write(&mut w) }
     w.list(all(&v["things"]).len());
     for t in all(&v["things"]) {

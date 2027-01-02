@@ -1,9 +1,12 @@
 {
   "title": "The throne room",
+  "opening": 128,
+  "grows": 10,
   "things": [
     {
       "place": true,
-      "breath": 4000
+      "breath": 4000,
+      "rest": 256
     },
     {
       "in": 1,
